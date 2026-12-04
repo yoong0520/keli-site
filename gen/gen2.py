@@ -1967,6 +1967,13 @@ for _ev in FEED.get('items', []):
         _ev['thumb'] = _p['thumb']; _ev['thumb_from'] = {'title': _p.get('title', ''), 'href': f'press-{_p["id"]}.html'}
         print('event photo from press:', _ev['id'], '<-', _p['id'])
 
+# 사무국이 직접 고른 행사 사진(content/event_photos.json)이 있으면 가장 먼저 쓴다 (2026-12-04 유은님 지시)
+_EV_PHOTOS = _load_json(os.path.join(OUT, 'content', 'event_photos.json'), {})
+for _ev in FEED.get('items', []):
+    _ph = [x for x in (_EV_PHOTOS.get(str(_ev.get('id'))) or []) if isinstance(x, dict) and x.get('src')]
+    if _ph:
+        _ev['thumb'] = _ph[0]['src']; _ev.pop('thumb_from', None); _ev['photos'] = _ph
+
 def pr_href(it):
     return it['url'] if it.get('src') == 'unn' else f'press-{it["id"]}.html'
 def pr_ext(it):
@@ -2905,7 +2912,7 @@ def page_feed_event(it):
 <div class="chips" style="justify-content:center"><span class="chip">{E(it.get('when') or '')}</span><span class="chip">{E(it.get('place') or '')}</span>{ev_badge(it)}</div>
 </div></section>
 <section class="sec" style="padding-top:16px"><div class="wrap narrow" style="max-width:900px">
-{('<figure class="cover"><img src="' + it["thumb"] + '" alt="' + E(it["title"]) + ' 대표 사진">' + ('<figcaption class="cover-src">사진: 보도자료 <a href="' + it["thumb_from"]["href"] + '">「' + E(it["thumb_from"]["title"]) + '」</a></figcaption>' if it.get('thumb_from') else '') + '</figure>') if it.get('thumb') else ''}
+{''.join('<figure class="cover"><img src="' + E(ph["src"]) + '" alt="' + E(ph.get("caption") or it["title"]) + '"' + (' loading="lazy"' if i else '') + '>' + ('<figcaption class="cover-src">' + E(ph["caption"]) + '</figcaption>' if ph.get('caption') else '') + '</figure>' for i, ph in enumerate(it['photos'])) if it.get('photos') else ('<figure class="cover"><img src="' + it["thumb"] + '" alt="' + E(it["title"]) + ' 대표 사진">' + ('<figcaption class="cover-src">사진: 보도자료 <a href="' + it["thumb_from"]["href"] + '">「' + E(it["thumb_from"]["title"]) + '」</a></figcaption>' if it.get('thumb_from') else '') + '</figure>') if it.get('thumb') else ''}
 <dl class="kv"><dt>게시일</dt><dd>{E(posted)}</dd><dt>일시</dt><dd>{E(it.get('when') or '')}</dd><dt>장소</dt><dd>{E(it.get('place') or '')}</dd><dt>출처</dt><dd>AI교육확산센터 소식 · <a href="{it['url']}" target="_blank" rel="noopener">원문 보기</a></dd></dl>
 {body_html}
 {related}
