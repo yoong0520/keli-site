@@ -78,20 +78,52 @@ def _meta(h, prop):
     m = re.search(r'<meta[^>]+(?:property|name)="' + re.escape(prop) + r'"[^>]+content="([^"]*)"', h) or re.search(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="' + re.escape(prop) + r'"', h)
     return html.unescape(m.group(1)).strip() if m else ''
 
-def _get_ky(url, data=None):
+import http.cookiejar
+_KY_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+_KY_WARM = []
+def _get_ky(url, data=None, referer=None):
+    if not _KY_WARM:   # 교수신문 검색은 첫 화면에서 받은 쿠키가 있어야 결과를 준다
+        _KY_WARM.append(1)
+        try:
+            _KY_OPENER.open(urllib.request.Request(KYOSU + '/', headers=dict(KY_UA, Accept='text/html,application/xhtml+xml')), timeout=40).read()
+        except Exception as e:
+            print('kyosu warm-up failed', e, file=sys.stderr)
     def go():
         body = urllib.parse.urlencode(data).encode() if data else None
-        hd = dict(KY_UA, **({'Content-Type': 'application/x-www-form-urlencoded'} if data else {}))
-        with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hd), timeout=40) as r:
+        hd = dict(KY_UA, Accept='text/html,application/xhtml+xml', **({'Content-Type': 'application/x-www-form-urlencoded'} if data else {}))
+        if referer:
+            hd['Referer'] = referer
+        with _KY_OPENER.open(urllib.request.Request(url, data=body, headers=hd), timeout=40) as r:
             return r.read().decode('utf-8', 'ignore')
     return _retry(go)
+
+def _ky_search(term, page):
+    """검색 결과 쪽. 몇 가지 방식으로 시도하고, 결과 수('총 N건')가 전체 기사 수보다 작은 쪽을 쓴다"""
+    lst = KYOSU + '/news/articleList.html'
+    tries = [('get', lst + '?' + urllib.parse.urlencode({'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page}), None),
+             ('get-ref', lst + '?' + urllib.parse.urlencode({'page': page, 'total': 0, 'sc_area': 'A', 'sc_word': term, 'view_type': 'sm', 'sc_order_by': 'E'}), lst),
+             ('post', lst, {'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page})]
+    first = None
+    for name, url, extra in tries:
+        try:
+            h = _get_ky(url, data=extra if name == 'post' else None, referer=lst if name != 'get' else None)
+        except Exception as e:
+            print('kyosu try', name, 'failed', e, file=sys.stderr); continue
+        tot = re.search(r'총\s*([\d,]+)\s*건', text(h))
+        n = int(tot.group(1).replace(',', '')) if tot else -1
+        print('kyosu try', name, term, page, 'total', n, 'term-count', text(h).lower().count(term.lower()), 'len', len(h), file=sys.stderr)
+        if 0 <= n < 100000:
+            return h
+        first = first or h
+    return None
 
 def fetch_kyosu():
     ids = []
     for term in KY_TERMS:
         for page in range(1, 6):
-            q = urllib.parse.urlencode({'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page})
-            h = _get_ky(KYOSU + '/news/articleList.html?' + q)   # 교수신문은 POST 검색을 무시하고 GET 주소만 받는다
+            h = _ky_search(term, page)
+            if h is None:
+                break
             i = h.find('section-list'); j = h.find('pagination', i if i > 0 else 0)
             part = h[i:j] if i > 0 and j > i else h
             got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
