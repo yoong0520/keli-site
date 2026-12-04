@@ -92,6 +92,7 @@ def fetch_kyosu():
             part = h[i:j] if i > 0 and j > i else h
             got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
             ids += got
+            print('kyosu list', term, page, 'len', len(h), 'section', i, 'ids', len(got), file=sys.stderr)
             if len(got) < 10:
                 break
     items = []
@@ -104,6 +105,7 @@ def fetch_kyosu():
         title = re.sub(r'\s*[-|<]\s*교수신문\s*$', '', _meta(a, 'og:title')).strip()
         desc = _meta(a, 'og:description') or _meta(a, 'description')
         if not title or not KEEP.search(title + ' ' + desc):
+            print('kyosu skip', idx, title[:40], file=sys.stderr)
             continue
         d = re.search(r'(\d{4})-(\d{2})-(\d{2})', _meta(a, 'article:published_time'))
         if not d:
