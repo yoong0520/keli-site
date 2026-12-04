@@ -70,6 +70,9 @@ def total_of(h):
 # ------------------------------------------------------------------ 교수신문(www.kyosu.net) — 같은 엔디소프트 기사 시스템
 KYOSU = 'https://www.kyosu.net'
 KY_UA = dict(UA, Referer=KYOSU + '/')
+KY_TERMS = ['KELI', '켈리']   # 교수신문은 낱말 하나로 찾아야 잘 나온다 (2026-12-04 유은님 확인)
+KY_KEEP = re.compile(r'KELI', re.I)
+KY_KEEP2 = re.compile(r'켈리.{0,40}(한림|AI|교육|대학|플랫폼|얼라이언스)|(한림|AI|교육|대학|플랫폼|얼라이언스).{0,40}켈리', re.S)
 
 def _meta(h, prop):
     m = re.search(r'<meta[^>]+(?:property|name)="' + re.escape(prop) + r'"[^>]+content="([^"]*)"', h) or re.search(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="' + re.escape(prop) + r'"', h)
@@ -85,20 +88,19 @@ def _get_ky(url, data=None):
 
 def fetch_kyosu():
     ids = []
-    for term in TERMS:
-        for page in range(1, 4):
-            q = urllib.parse.urlencode({'page': page, 'sc_section_code': '', 'sc_sub_section_code': '', 'sc_serial_code': '', 'sc_area': 'A', 'sc_level': '', 'sc_article_type': '',
-                                        'sc_view_level': '', 'sc_sdate': '', 'sc_edate': '', 'sc_serial_number': '', 'sc_word': term, 'sc_word2': '', 'sc_andor': '', 'sc_order_by': 'E', 'view_type': 'sm'})
+    for term in KY_TERMS:
+        for page in range(1, 6):
+            q = urllib.parse.urlencode({'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page})
             h = _get_ky(KYOSU + '/news/articleList.html?' + q)   # 교수신문은 POST 검색을 무시하고 GET 주소만 받는다
             i = h.find('section-list'); j = h.find('pagination', i if i > 0 else 0)
             part = h[i:j] if i > 0 and j > i else h
             got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
             ids += got
             print('kyosu list', term, page, 'len', len(h), 'section', i, 'ids', len(got), file=sys.stderr)
-            if len(got) < 10:
+            if len(got) < 10:   # 마지막 쪽
                 break
     items = []
-    for idx in ids[:60]:
+    for idx in ids[:120]:
         url = f'{KYOSU}/news/articleView.html?idxno={idx}'
         try:
             a = _get_ky(url)
@@ -106,7 +108,8 @@ def fetch_kyosu():
             print('kyosu article fetch failed', url, e, file=sys.stderr); continue
         title = re.sub(r'\s*[-|<]\s*교수신문\s*$', '', _meta(a, 'og:title')).strip()
         desc = _meta(a, 'og:description') or _meta(a, 'description')
-        if not title or not KEEP.search(title + ' ' + desc):
+        hay = title + ' ' + desc
+        if not title or not (KY_KEEP.search(hay) or KY_KEEP2.search(hay)):
             print('kyosu skip', idx, title[:40], file=sys.stderr)
             continue
         d = re.search(r'(\d{4})-(\d{2})-(\d{2})', _meta(a, 'article:published_time'))
@@ -120,7 +123,7 @@ def fetch_kyosu():
         if 'logo' in photo.lower():
             photo = ''
         it = {'id': 'k' + idx, 'title': text(title), 'summary': text(desc), 'category': sec, 'reporter': rep if rep and rep != '교수신문' else '',
-              'date': f'{d.group(1)}.{d.group(2)}.{d.group(3)}', 'url': url, 'source': '교수신문', 'term': '한림대 KELI · 한림대 켈리', 'photo_remote': photo}
+              'date': f'{d.group(1)}.{d.group(2)}.{d.group(3)}', 'url': url, 'source': '교수신문', 'term': 'KELI · 켈리', 'photo_remote': photo}
         it['thumb'] = (localize(photo, 'unn', it['id'], referer=KYOSU + '/') if photo else None) or ''
         it['summary'] = (it['summary'][:180] + '…') if len(it['summary']) > 180 else it['summary']
         items.append(it)
