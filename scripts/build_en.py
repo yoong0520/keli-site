@@ -232,7 +232,7 @@ PATTERNS += [
     (r'(\d+)주 전', lambda m: f'{m.group(1)} week{"s" if m.group(1) != "1" else ""} ago'),
     (r'(\d+)일 전', lambda m: f'{m.group(1)} day{"s" if m.group(1) != "1" else ""} ago'),
     (r'목록은 한림 AI 교육 포털\(ai\.hallym\.ac\.kr/hallym-ai\)에서 매일 자동으로 가져옵니다 · (\d{4})\. (\d+)\. (\d+)\. 기준\.', lambda m: f'The list is pulled automatically every day from the Hallym AI Education Portal (ai.hallym.ac.kr/hallym-ai) · as of {m.group(1)}.{int(m.group(2)):02d}.{int(m.group(3)):02d}.'),
-    (r'한림대학교 보도자료\(hallym\.ac\.kr › 홍보 › 보도자료\) 중 제목에 KELI 또는 켈리가 들어간 글 (\d+)건과, 한국대학신문\(news\.unn\.net\)에서 「한림대 KELI」·「한림대 켈리」로 검색한 기사 (\d+)건을 자동으로 가져옵니다\.', lambda m: f'Pulled automatically: {m.group(1)} Hallym University press releases (hallym.ac.kr › PR › Press releases) with KELI in the title, and {m.group(2)} Korea University News (news.unn.net) articles found by searching "Hallym KELI."'),
+    (r'한림대학교 보도자료\(hallym\.ac\.kr › 홍보 › 보도자료\) 중 제목에 KELI 또는 켈리가 들어간 글 (\d+)건과, 한국대학신문\(news\.unn\.net\)·교수신문\(kyosu\.net\)에서 「한림대 KELI」·「한림대 켈리」로 검색한 기사 (\d+)건을 자동으로 가져옵니다\.', lambda m: f'Pulled automatically: {m.group(1)} Hallym University press releases (hallym.ac.kr › PR › Press releases) with KELI in the title, and {m.group(2)} news articles from Korea University News (news.unn.net) and Kyosu Shinmun (kyosu.net) found by searching "Hallym KELI."'),
 ]
 def pattern(k, look=None):
     for rx, f in PATTERNS:

@@ -33,7 +33,7 @@ jobs:
         run: python3 scripts/fetch_events.py
       - name: Fetch KELI press releases from hallym.ac.kr
         run: python3 scripts/fetch_press.py
-      - name: Fetch KELI news articles from news.unn.net
+      - name: Fetch KELI news articles from news.unn.net + kyosu.net
         run: python3 scripts/fetch_unn.py
       - name: Fetch KELI videos from YouTube @HALLYMNEWS
         run: python3 scripts/fetch_videos.py

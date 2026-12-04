@@ -171,7 +171,7 @@
     sub('archive', cats('archive').map(function (c) { return [c.key, c.label, ac[c.key] || 0]; }));
     if (state.insight) sub('insight', (state.insight.series || []).map(function (s) { return [s.id, s.short || s.name, (state.insight.posts || []).filter(function (x) { return x.series === s.id; }).length]; }));
     var sv = state.feeds.services; if (sv) sub('services', (sv.categories || []).map(function (c) { return [c, c, (sv.items || []).filter(function (i) { return i.category === c; }).length]; }));
-    var pr = state.feeds.press, un = state.feeds.unn; if (pr || un) sub('press', [['press', '한림대 보도자료', pr ? (pr.items || []).length : 0], ['unn', '한국대학신문', un ? (un.items || []).length : 0]]);
+    var pr = state.feeds.press, un = state.feeds.unn; if (pr || un) sub('press', [['press', '한림대 보도자료', pr ? (pr.items || []).length : 0], ['unn', '한국대학신문·교수신문', un ? (un.items || []).length : 0]]);
   }
   function markSub(view, key) { qsa('.cms-nav .sub a').forEach(function (a) { a.classList.toggle('on', !!key && a.getAttribute('data-sub') === key && a.getAttribute('href').indexOf('#' + view + '/') === 0); }); }
   function route() {
@@ -198,7 +198,7 @@
         '<a class="stat" href="#archive"><span class="k">아카이브</span><span class="num">' + a.length + '</span><p>사례 ' + a.filter(function (x) { return x.cat === 'case'; }).length + ' · 동향 ' + a.filter(function (x) { return x.cat === 'trend'; }).length + ' · 매뉴얼 ' + a.filter(function (x) { return x.cat === 'manual'; }).length + '</p></a>' +
         '<a class="stat" href="#services"><span class="k">서비스(포털 연동)</span><span class="num">' + (svc.count || (svc.items || []).length) + '</span><p>운영 중 ' + (svc.live_count || 0) + ' · 준비 중 ' + (svc.coming_count || 0) + ' · ' + esc(svc.fetched_at || '') + '</p></a>' +
         '<a class="stat" href="#events"><span class="k">행사(센터 사이트 연동)</span><span class="num">' + (ev.items || []).length + '</span><p>' + esc(ev.fetched_at || '') + ' 수집</p></a>' +
-        '<a class="stat" href="#press"><span class="k">보도·언론 연동</span><span class="num">' + ((pr.items || []).length + (un.items || []).length) + '</span><p>한림대 보도자료 ' + (pr.items || []).length + ' · 한국대학신문 ' + (un.items || []).length + '</p></a>' +
+        '<a class="stat" href="#press"><span class="k">보도·언론 연동</span><span class="num">' + ((pr.items || []).length + (un.items || []).length) + '</span><p>한림대 보도자료 ' + (pr.items || []).length + ' · 신문 기사 ' + (un.items || []).length + '</p></a>' +
         '<a class="stat" href="#videos"><span class="k">영상(유튜브 연동)</span><span class="num">' + (vd.items || []).length + '</span><p>숨긴 자동 연동 글 ' + hidden + '건</p></a>' +
         '</div>' +
         '<div class="panel" style="margin-top:24px"><div class="ph"><div><h3>빠른 작업</h3><p>자주 하는 일입니다.</p></div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" href="#notices/new">새 소식 작성</a><a class="btn ghost sm" href="#archive/new">자료 추가</a><a class="btn ghost sm" href="#site">홈 문구·배너 고치기</a><button class="btn ghost sm" type="button" id="h-dispatch">지금 다시 수집·배포</button></div></div>' +
@@ -564,9 +564,9 @@
     sections: [{ key: 'services', label: '포털 등록 서비스', note: '숨기면 사이트 전체(Marketplace · 홈 · 도입 문의 폼)에서 빠집니다. 숨긴 서비스도 포털에는 그대로 있습니다.', feed: 'services', thumb: function (it) { return it.icon; }, meta: function (it) { return it.category + ' · ' + (it.status === 'live' ? '운영 중' : '준비 중') + (it.summary ? ' · ' + it.summary : ''); } }] }); }
   function vEvents() { return feedView({ title: '행사', desc: 'AI교육확산센터 사이트(aiadvcenter.csedu4all.com)의 [KELI] 글을 매일 가져와 행사 목록과 글 페이지를 만듭니다. 행사 안내를 직접 쓰려면 소식·공지에서 분류 "행사 안내"로 올리세요.',
     sections: [{ key: 'events', label: '센터 사이트 [KELI] 글', note: '제목 앞에 [KELI]가 붙은 글만 가져옵니다.', feed: 'events', thumb: function (it) { return it.thumb; }, meta: function (it) { return it.when || it.date || ''; } }] }); }
-  function vPress(args) { var only = (args && args[0] === 'c' && args[1]) ? decodeURIComponent(args[1]) : ''; return feedView({ title: '보도·언론', only: only, desc: '한림대학교 보도자료(KELI·켈리)와 한국대학신문 기사(한림대 KELI·켈리)를 매일 가져와 뉴스레터·보도자료 목록에 보여 줍니다.',
+  function vPress(args) { var only = (args && args[0] === 'c' && args[1]) ? decodeURIComponent(args[1]) : ''; return feedView({ title: '보도·언론', only: only, desc: '한림대학교 보도자료(KELI·켈리)와 한국대학신문·교수신문 기사(한림대 KELI·켈리)를 매일 가져와 뉴스레터·보도자료 목록에 보여 줍니다.',
     sections: [{ key: 'press', label: '한림대학교 보도자료', note: 'hallym.ac.kr › 홍보 › 보도자료 중 제목에 KELI 또는 켈리가 들어간 글. 사이트 안에 글 페이지가 만들어집니다.', feed: 'press', thumb: function (it) { return it.thumb; }, meta: function (it) { return (it.date || '') + (it.category ? ' · ' + it.category : ''); } },
-      { key: 'unn', label: '한국대학신문 기사', note: '제목·요약·사진만 보여 주고 원문(새 창)으로 연결합니다.', feed: 'unn', thumb: function (it) { return it.thumb; }, meta: function (it) { return (it.date || '') + (it.reporter ? ' · ' + it.reporter : ''); } }] }); }
+      { key: 'unn', label: '한국대학신문·교수신문 기사', note: '제목·요약·사진만 보여 주고 원문(새 창)으로 연결합니다.', feed: 'unn', thumb: function (it) { return it.thumb; }, meta: function (it) { return (it.date || '') + ' · ' + (it.source || '한국대학신문') + (it.reporter ? ' · ' + it.reporter : ''); } }] }); }
   function vVideos() { return feedView({ title: '영상', desc: '한림대학교 유튜브(@HALLYMNEWS)의 KELI·켈리 영상을 매일 가져옵니다. 서비스 데모 영상은 한림 AI 교육 포털에서 따로 가져옵니다(전체 데모 영상 페이지).',
     sections: [{ key: 'videos', label: '유튜브 KELI·켈리 영상', note: '숨기면 소식 · 영상 페이지에서 빠집니다.', feed: 'videos', thumb: function (it) { return it.thumb; }, meta: function (it) { return (it.published || it.date || '') + (it.group === 'keli' ? ' · KELI' : ' · 관련'); } }] }); }
 

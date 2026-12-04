@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""한국대학신문(news.unn.net)에서 '한림대 KELI' · '한림대 켈리' 로 검색한 기사를 모아 assets/unn.live.json 에 기록한다.
+"""한국대학신문(news.unn.net)과 교수신문(www.kyosu.net)에서 '한림대 KELI' · '한림대 켈리' 로 검색한 기사를 모아 assets/unn.live.json 에 기록한다.
+- 교수신문 기사는 id 앞에 k 를 붙이고(k213256) source 를 '교수신문'으로 적는다 (2026-12-04 유은님 지시).
 
 - 검색 결과(요약형 목록)에서 제목 · 요약(리드) · 날짜 · 기자 · 분류 · 썸네일을 읽는다 (POST /news/articleList.html).
 - 검색은 본문까지 찾아 주기 때문에, 제목이나 요약에 KELI 또는 켈리가 들어간 기사만 남긴다(사무국이 숨기기로 추가 조정).
@@ -66,7 +67,82 @@ def total_of(h):
     m = re.search(r'total=(\d+)', h)
     return int(m.group(1)) if m else 0
 
+# ------------------------------------------------------------------ 교수신문(www.kyosu.net) — 같은 엔디소프트 기사 시스템
+KYOSU = 'https://www.kyosu.net'
+KY_UA = dict(UA, Referer=KYOSU + '/')
+
+def _meta(h, prop):
+    m = re.search(r'<meta[^>]+(?:property|name)="' + re.escape(prop) + r'"[^>]+content="([^"]*)"', h) or re.search(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="' + re.escape(prop) + r'"', h)
+    return html.unescape(m.group(1)).strip() if m else ''
+
+def _get_ky(url, data=None):
+    def go():
+        body = urllib.parse.urlencode(data).encode() if data else None
+        hd = dict(KY_UA, **({'Content-Type': 'application/x-www-form-urlencoded'} if data else {}))
+        with urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hd), timeout=40) as r:
+            return r.read().decode('utf-8', 'ignore')
+    return _retry(go)
+
+def fetch_kyosu():
+    ids = []
+    for term in TERMS:
+        for page in range(1, 4):
+            h = _get_ky(KYOSU + '/news/articleList.html', {'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page})
+            i = h.find('section-list'); j = h.find('pagination', i if i > 0 else 0)
+            part = h[i:j] if i > 0 and j > i else h
+            got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
+            ids += got
+            if len(got) < 10:
+                break
+    items = []
+    for idx in ids[:60]:
+        url = f'{KYOSU}/news/articleView.html?idxno={idx}'
+        try:
+            a = _get_ky(url)
+        except Exception as e:
+            print('kyosu article fetch failed', url, e, file=sys.stderr); continue
+        title = re.sub(r'\s*[-|<]\s*교수신문\s*$', '', _meta(a, 'og:title')).strip()
+        desc = _meta(a, 'og:description') or _meta(a, 'description')
+        if not title or not KEEP.search(title + ' ' + desc):
+            continue
+        d = re.search(r'(\d{4})-(\d{2})-(\d{2})', _meta(a, 'article:published_time'))
+        if not d:
+            d = re.search(r'(\d{4})\.(\d{2})\.(\d{2})', text(a[a.find('<article'):][:20000]) if '<article' in a else '')
+        if not d:
+            continue
+        rep = _meta(a, 'dable:author') or _meta(a, 'author')
+        sec = _meta(a, 'article:section')
+        photo = _meta(a, 'og:image')
+        if 'logo' in photo.lower():
+            photo = ''
+        it = {'id': 'k' + idx, 'title': text(title), 'summary': text(desc), 'category': sec, 'reporter': rep if rep and rep != '교수신문' else '',
+              'date': f'{d.group(1)}.{d.group(2)}.{d.group(3)}', 'url': url, 'source': '교수신문', 'term': '한림대 KELI · 한림대 켈리', 'photo_remote': photo}
+        it['thumb'] = (localize(photo, 'unn', it['id'], referer=KYOSU + '/') if photo else None) or ''
+        it['summary'] = (it['summary'][:180] + '…') if len(it['summary']) > 180 else it['summary']
+        items.append(it)
+    return items
+
+def _previous(src):
+    try:
+        old = json.load(open(OUT, encoding='utf-8')).get('items', [])
+    except Exception:
+        return []
+    return [x for x in old if (x.get('source') or '한국대학신문') == src]
+
 def main():
+    try:
+        ky = fetch_kyosu()
+        print('kyosu ok', len(ky), [(i['date'], i['title'][:40]) for i in ky])
+    except Exception as e:
+        print('kyosu fetch failed, keeping previous kyosu items:', e, file=sys.stderr)
+        ky = _previous('교수신문')
+    try:
+        main_unn(ky)
+    except Exception as e:
+        print('fetch failed, keeping previous file:', e, file=sys.stderr)
+        sys.exit(0)
+
+def main_unn(ky):
     try:
         seen, items = set(), []
         for term in TERMS:
@@ -88,6 +164,14 @@ def main():
                 page += 1
         if not items:
             raise RuntimeError('no articles found')
+    except Exception as e:
+        print('unn fetch failed, keeping previous unn items:', e, file=sys.stderr)
+        items = None
+    if items is None:
+        items = _previous('한국대학신문')
+        if not items and not ky:
+            raise RuntimeError('no articles from either source')
+    else:
         for it in items:
             photo = ''
             try:
@@ -106,16 +190,14 @@ def main():
                 it['thumb'] = localize(it['thumb_small'], 'unn', it['id'], referer=BASE + '/') or ''
             it['summary'] = (it['summary'][:180] + '…') if len(it['summary']) > 180 else it['summary']
             it['source'] = '한국대학신문'
-        items.sort(key=lambda x: x['date'], reverse=True)
-        kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-        data = {'source': LIST, 'filter': '검색어 ' + ' · '.join(TERMS) + ' 결과 중 제목이나 요약에 KELI·켈리가 든 기사', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
-                'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items}
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
-        print('ok', len(items), [(i['date'], i['title'][:40]) for i in items])
-    except Exception as e:
-        print('fetch failed, keeping previous file:', e, file=sys.stderr)
-        sys.exit(0)
+    items = items + ky
+    items.sort(key=lambda x: x['date'], reverse=True)
+    kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
+    data = {'source': LIST + ' · ' + KYOSU + '/news/articleList.html', 'filter': '한국대학신문·교수신문에서 검색어 ' + ' · '.join(TERMS) + ' 결과 중 제목이나 요약에 KELI·켈리가 든 기사', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
+            'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items}
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    print('ok', len(items), [(i.get('source'), i['date'], i['title'][:40]) for i in items])
 
 if __name__ == '__main__':
     main()

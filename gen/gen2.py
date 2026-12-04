@@ -1216,8 +1216,8 @@ JS = r"""
     function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
     function href(it,p){ return it.src==='unn' ? it.url : (p.indexOf(String(it.id))>-1 ? 'press-'+it.id+'.html' : it.url); }
     function ext(it,p){ return (it.src==='unn' || p.indexOf(String(it.id))<0) ? ' target="_blank" rel="noopener"' : ''; }
-    function th(it){ return it.thumb ? '<span class="li-thumb"><img src="'+esc(it.thumb)+'" alt="" loading="lazy"></span>' : '<span class="li-thumb li-thumb-ph"><span>'+(it.src==='unn'?'한국대학신문':'한림대학교')+'</span></span>'; }
-    function meta(it){ return it.src==='unn' ? '언론 보도 · 한국대학신문'+(it.reporter?' · '+esc(it.reporter):'') : '보도자료 · 한림대학교'+(it.category?' · '+esc(it.category):''); }
+    function th(it){ return it.thumb ? '<span class="li-thumb"><img src="'+esc(it.thumb)+'" alt="" loading="lazy"></span>' : '<span class="li-thumb li-thumb-ph"><span>'+(it.src==='unn'?esc(it.source||'한국대학신문'):'한림대학교')+'</span></span>'; }
+    function meta(it){ return it.src==='unn' ? '언론 보도 · '+esc(it.source||'한국대학신문')+(it.reporter?' · '+esc(it.reporter):'') : '보도자료 · 한림대학교'+(it.category?' · '+esc(it.category):''); }
     function row(it,p,sum){ return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+'>'+th(it)+'<span><span class="m">'+meta(it)+'</span><br><span class="t">'+esc(it.title)+'</span>'+(sum&&it.summary?'<br><span class="m">'+esc(it.summary.slice(0,90))+'</span>':'')+'</span><span class="d">'+esc(it.date||'')+'</span></a>'; }
     function load(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {items:[]}; }).catch(function(){ return {items:[]}; }); }
     Promise.all([load('assets/press.live.json'), load('assets/unn.live.json')]).then(function(fs){
@@ -1940,7 +1940,7 @@ UNN = _load_json(os.path.join(OUT, 'assets', 'unn.live.json'), {"source": "https
 UNN_ITEMS = _not_hidden('unn', UNN.get('items', []))
 for _u in UNN_ITEMS:
     _u['src'] = 'unn'
-PRESS_ALL = sorted(PRESS_ITEMS + UNN_ITEMS, key=dkey, reverse=True)   # 한림대 보도자료 + 한국대학신문, 최신순
+PRESS_ALL = sorted(PRESS_ITEMS + UNN_ITEMS, key=dkey, reverse=True)   # 한림대 보도자료 + 한국대학신문·교수신문, 최신순
 
 # 행사 사진이 없으면(원본 게시판의 기본 마스코트 그림) 같은 행사를 다룬 한림대 보도자료의 대표 사진을 쓴다 (2026-11-24 유은님 지시)
 _EV_STOP = {'KELI', 'MOU', '업무협약', '협약', '체결', '한림대학교', '한림대', '방문', '행사', '개최', '및', '참여', '협의', '추진', '기관', '대학교', '협의체'}
@@ -1979,17 +1979,17 @@ def pr_href(it):
 def pr_ext(it):
     return ' target="_blank" rel="noopener"' if it.get('src') == 'unn' else ''
 def pr_thumb(it, cls='li-thumb'):
-    return f'<span class="{cls}"><img src="{E(it["thumb"])}" alt="" loading="lazy"></span>' if it.get('thumb') else f'<span class="{cls} li-thumb-ph"><span>{"한국대학신문" if it.get("src") == "unn" else "한림대학교"}</span></span>'
+    return f'<span class="{cls}"><img src="{E(it["thumb"])}" alt="" loading="lazy"></span>' if it.get('thumb') else f'<span class="{cls} li-thumb-ph"><span>{E(it.get("source") or "한국대학신문") if it.get("src") == "unn" else "한림대학교"}</span></span>'
 def pr_meta(it):
     if it.get('src') == 'unn':
-        return '언론 보도 · 한국대학신문' + ((' · ' + E(it['reporter'])) if it.get('reporter') else '')
+        return '언론 보도 · ' + E(it.get('source') or '한국대학신문') + ((' · ' + E(it['reporter'])) if it.get('reporter') else '')
     return '보도자료 · 한림대학교' + ((' · ' + E(it['category'])) if it.get('category') else '')
 
 def pr_row(it, summary=True):
     s = f'<br><span class="m">{E((it.get("summary") or "")[:90])}</span>' if summary and it.get('summary') else ''
     return f'<a class="li li-ev" href="{pr_href(it)}"{pr_ext(it)} data-pr="{it["id"]}">{pr_thumb(it)}<span><span class="m">{pr_meta(it)}</span><br><span class="t">{E(it["title"])}</span>{s}</span><span class="d">{E(it.get("date") or "")}</span></a>'
 
-PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로 검색한 기사 {len(UNN_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
+PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)·교수신문(kyosu.net)에서 「한림대 KELI」·「한림대 켈리」로 검색한 기사 {len(UNN_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
 
 # ------------------------------------------------------------------ 영상: 한림대학교 유튜브(@HALLYMNEWS)의 KELI 영상 연동
 def _load_videos():
