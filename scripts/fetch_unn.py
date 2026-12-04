@@ -87,7 +87,9 @@ def fetch_kyosu():
     ids = []
     for term in TERMS:
         for page in range(1, 4):
-            h = _get_ky(KYOSU + '/news/articleList.html', {'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page})
+            q = urllib.parse.urlencode({'page': page, 'sc_section_code': '', 'sc_sub_section_code': '', 'sc_serial_code': '', 'sc_area': 'A', 'sc_level': '', 'sc_article_type': '',
+                                        'sc_view_level': '', 'sc_sdate': '', 'sc_edate': '', 'sc_serial_number': '', 'sc_word': term, 'sc_word2': '', 'sc_andor': '', 'sc_order_by': 'E', 'view_type': 'sm'})
+            h = _get_ky(KYOSU + '/news/articleList.html?' + q)   # 교수신문은 POST 검색을 무시하고 GET 주소만 받는다
             i = h.find('section-list'); j = h.find('pagination', i if i > 0 else 0)
             part = h[i:j] if i > 0 and j > i else h
             got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
