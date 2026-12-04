@@ -72,7 +72,7 @@ KYOSU = 'https://www.kyosu.net'
 KY_UA = dict(UA, Referer=KYOSU + '/')
 KY_TERMS = ['KELI', '켈리']   # 교수신문은 낱말 하나로 찾아야 잘 나온다 (2026-12-04 유은님 확인)
 KY_KEEP = re.compile(r'KELI', re.I)
-KY_KEEP2 = re.compile(r'켈리.{0,40}(한림|AI|교육|대학|플랫폼|얼라이언스)|(한림|AI|교육|대학|플랫폼|얼라이언스).{0,40}켈리', re.S)
+KY_KEEP2 = re.compile(r'(?<![가-힣])켈리.{0,40}(한림|AI|교육|대학|플랫폼|얼라이언스)|(한림|AI|교육|대학|플랫폼|얼라이언스).{0,40}(?<![가-힣])켈리', re.S)   # '케켈리제' 같은 인명은 뺀다
 
 def _meta(h, prop):
     m = re.search(r'<meta[^>]+(?:property|name)="' + re.escape(prop) + r'"[^>]+content="([^"]*)"', h) or re.search(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="' + re.escape(prop) + r'"', h)
@@ -100,9 +100,8 @@ def _get_ky(url, data=None, referer=None):
 def _ky_search(term, page):
     """검색 결과 쪽. 몇 가지 방식으로 시도하고, 결과 수('총 N건')가 전체 기사 수보다 작은 쪽을 쓴다"""
     lst = KYOSU + '/news/articleList.html'
-    tries = [('get', lst + '?' + urllib.parse.urlencode({'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page}), None),
-             ('get-ref', lst + '?' + urllib.parse.urlencode({'page': page, 'total': 0, 'sc_area': 'A', 'sc_word': term, 'view_type': 'sm', 'sc_order_by': 'E'}), lst),
-             ('post', lst, {'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page})]
+    tries = [('post', lst, {'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page}),   # 2026-12-04 확인: 쿠키 + POST 일 때만 검색 결과가 나옴
+             ('get', lst + '?' + urllib.parse.urlencode({'sc_area': 'A', 'view_type': 'sm', 'sc_word': term, 'page': page}), None)]
     first = None
     for name, url, extra in tries:
         try:
@@ -111,7 +110,7 @@ def _ky_search(term, page):
             print('kyosu try', name, 'failed', e, file=sys.stderr); continue
         tot = re.search(r'총\s*([\d,]+)\s*건', text(h))
         n = int(tot.group(1).replace(',', '')) if tot else -1
-        print('kyosu try', name, term, page, 'total', n, 'term-count', text(h).lower().count(term.lower()), 'len', len(h), file=sys.stderr)
+        print('kyosu search', name, term, page, 'total', n, file=sys.stderr)
         if 0 <= n < 100000:
             return h
         first = first or h
@@ -128,11 +127,20 @@ def fetch_kyosu():
             part = h[i:j] if i > 0 and j > i else h
             got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
             ids += got
-            print('kyosu list', term, page, 'len', len(h), 'section', i, 'ids', len(got), file=sys.stderr)
             if len(got) < 10:   # 마지막 쪽
                 break
-    items = []
+    items, skip = [], set()
+    try:
+        old = json.load(open(OUT, encoding='utf-8'))
+    except Exception:
+        old = {}
+    known = {x['id']: x for x in old.get('items', []) if x.get('source') == '교수신문'}
+    old_skip = set(old.get('kyosu_skip', []))
     for idx in ids[:120]:
+        if 'k' + idx in known:   # 이미 가져온 기사는 다시 열지 않는다
+            items.append(known['k' + idx]); continue
+        if idx in old_skip:     # 관계없다고 본 기사도 다시 열지 않는다
+            skip.add(idx); continue
         url = f'{KYOSU}/news/articleView.html?idxno={idx}'
         try:
             a = _get_ky(url)
@@ -142,7 +150,7 @@ def fetch_kyosu():
         desc = _meta(a, 'og:description') or _meta(a, 'description')
         hay = title + ' ' + desc
         if not title or not (KY_KEEP.search(hay) or KY_KEEP2.search(hay)):
-            print('kyosu skip', idx, title[:40], file=sys.stderr)
+            skip.add(idx)
             continue
         d = re.search(r'(\d{4})-(\d{2})-(\d{2})', _meta(a, 'article:published_time'))
         if not d:
@@ -159,6 +167,7 @@ def fetch_kyosu():
         it['thumb'] = (localize(photo, 'unn', it['id'], referer=KYOSU + '/') if photo else None) or ''
         it['summary'] = (it['summary'][:180] + '…') if len(it['summary']) > 180 else it['summary']
         items.append(it)
+    fetch_kyosu.skip = sorted(skip)
     return items
 
 def _previous(src):
@@ -175,6 +184,10 @@ def main():
     except Exception as e:
         print('kyosu fetch failed, keeping previous kyosu items:', e, file=sys.stderr)
         ky = _previous('교수신문')
+        try:
+            fetch_kyosu.skip = json.load(open(OUT, encoding='utf-8')).get('kyosu_skip', [])
+        except Exception:
+            fetch_kyosu.skip = []
     try:
         main_unn(ky)
     except Exception as e:
@@ -233,7 +246,8 @@ def main_unn(ky):
     items.sort(key=lambda x: x['date'], reverse=True)
     kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
     data = {'source': LIST + ' · ' + KYOSU + '/news/articleList.html', 'filter': '한국대학신문·교수신문에서 검색어 ' + ' · '.join(TERMS) + ' 결과 중 제목이나 요약에 KELI·켈리가 든 기사', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
-            'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items}
+            'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items,
+            'kyosu_skip': getattr(fetch_kyosu, 'skip', [])}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print('ok', len(items), [(i.get('source'), i['date'], i['title'][:40]) for i in items])
