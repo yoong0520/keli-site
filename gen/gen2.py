@@ -495,7 +495,8 @@ a.card:hover { background: color-mix(in srgb, var(--bg2) 85%, var(--fg) 6%); }
 .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
 .tab { height: 40px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--bg2); color: var(--fg); font-size: 14px; font-weight: 500; }
 .sec.alt .tab { background: var(--bg); }
-.tab[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.tab[aria-pressed="true"], .sec.alt .tab[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.tab .tab-n { margin-left: 4px; font-size: 12px; opacity: .6; }
 @media (max-width: 640px) { .tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; } .tab { flex: 0 0 auto; } }
 /* service cards */
 .svc { display: flex; flex-direction: column; border-radius: 22px; background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%); border: 1px solid rgba(255,255,255,.8); box-shadow: inset 0 1px 0 #fff, 0 8px 28px rgba(20, 40, 80, .06); color: inherit; padding: 10px 10px 0; transition: transform .25s ease, box-shadow .25s ease, background .25s ease; }
@@ -1104,6 +1105,20 @@ JS = r"""
     if(h && qs('.tab[data-val="'+h+'"]',bar)) init=h;
     apply(init);
   });
+  // 보도자료 출처 탭(뉴스레터): 한림대학교(기본) · 한국대학신문 · 교수신문 (2026-12-07 유은님 지시)
+  (function(){
+    var bar=qs('[data-press-tabs]'); if(!bar) return;
+    var list=qs('[data-press="list"]'), cnt=qs('[data-press-count]'), cur='hallym';
+    var h=location.hash.replace('#',''); if(qs('.tab[data-val="'+h+'"]',bar)) cur=h;
+    function apply(){
+      var n={hallym:0,unn:0,kyosu:0}, shown=0;
+      qsa('[data-src]',list).forEach(function(el){ var k=el.getAttribute('data-src'); n[k]=(n[k]||0)+1; var on=(k===cur); el.hidden=!on; if(on) shown++; });
+      qsa('.tab',bar).forEach(function(t){ var v=t.getAttribute('data-val'); t.setAttribute('aria-pressed',String(v===cur)); var c=qs('[data-n]',t); if(c) c.textContent=n[v]||0; });
+      if(cnt) cnt.textContent=shown+'건';
+    }
+    qsa('.tab',bar).forEach(function(t){ t.addEventListener('click',function(){ cur=t.getAttribute('data-val'); apply(); }); });
+    window.KELI_pressFilter=apply; apply();
+  })();
   // forms (demo: validate, show receipt)
   function validate(f){ var ok=true; qsa('.field',f).forEach(function(fd){ var inp=qs('input,select,textarea',fd); if(!inp) return; var bad=false; if(inp.required && !inp.value.trim()) bad=true; if(inp.type==='email' && inp.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value)) bad=true; fd.classList.toggle('err',bad); if(bad) ok=false; }); var ag=qs('input[type=checkbox][required]',f); if(ag&&!ag.checked){ ok=false; ag.focus(); } return ok; }
   qsa('form[data-demo]').forEach(function(f){
@@ -1218,7 +1233,8 @@ JS = r"""
     function ext(it,p){ return (it.src==='unn' || p.indexOf(String(it.id))<0) ? ' target="_blank" rel="noopener"' : ''; }
     function th(it){ return it.thumb ? '<span class="li-thumb"><img src="'+esc(it.thumb)+'" alt="" loading="lazy"></span>' : '<span class="li-thumb li-thumb-ph"><span>'+(it.src==='unn'?esc(it.source||'한국대학신문'):'한림대학교')+'</span></span>'; }
     function meta(it){ return it.src==='unn' ? '언론 보도 · '+esc(it.source||'한국대학신문')+(it.reporter?' · '+esc(it.reporter):'') : '보도자료 · 한림대학교'+(it.category?' · '+esc(it.category):''); }
-    function row(it,p,sum){ return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+'>'+th(it)+'<span><span class="m">'+meta(it)+'</span><br><span class="t">'+esc(it.title)+'</span>'+(sum&&it.summary?'<br><span class="m">'+esc(it.summary.slice(0,90))+'</span>':'')+'</span><span class="d">'+esc(it.date||'')+'</span></a>'; }
+    function key(it){ return it.src!=='unn' ? 'hallym' : (it.source==='교수신문' ? 'kyosu' : 'unn'); }
+    function row(it,p,sum){ return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+' data-src="'+key(it)+'">'+th(it)+'<span><span class="m">'+meta(it)+'</span><br><span class="t">'+esc(it.title)+'</span>'+(sum&&it.summary?'<br><span class="m">'+esc(it.summary.slice(0,90))+'</span>':'')+'</span><span class="d">'+esc(it.date||'')+'</span></a>'; }
     function load(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {items:[]}; }).catch(function(){ return {items:[]}; }); }
     Promise.all([load('assets/press.live.json'), load('assets/unn.live.json')]).then(function(fs){
       var a=hid('press', fs[0].items||[]), b=hid('unn', (fs[1].items||[]).map(function(x){ x.src='unn'; return x; }));
@@ -1227,6 +1243,7 @@ JS = r"""
         if(kind==='rows') bx.innerHTML=items.slice(0,3).map(function(it){ return row(it,p,false); }).join('');
         else if(kind==='list') bx.innerHTML=items.map(function(it){ return row(it,p,true); }).join('');
       });
+      if(window.KELI_pressFilter) window.KELI_pressFilter();
       var fd=qs('[data-press-date]'); if(fd&&fs[0].fetched_at) fd.textContent=fs[0].fetched_at;
     });
   })();
@@ -1985,9 +2002,15 @@ def pr_meta(it):
         return '언론 보도 · ' + E(it.get('source') or '한국대학신문') + ((' · ' + E(it['reporter'])) if it.get('reporter') else '')
     return '보도자료 · 한림대학교' + ((' · ' + E(it['category'])) if it.get('category') else '')
 
+def pr_key(it):
+    """보도자료 목록의 출처 탭: hallym(한림대학교) · unn(한국대학신문) · kyosu(교수신문)"""
+    if it.get('src') != 'unn': return 'hallym'
+    return 'kyosu' if (it.get('source') or '') == '교수신문' else 'unn'
+PRESS_TABS = [('hallym', '한림대학교'), ('unn', '한국대학신문'), ('kyosu', '교수신문')]
+
 def pr_row(it, summary=True):
     s = f'<br><span class="m">{E((it.get("summary") or "")[:90])}</span>' if summary and it.get('summary') else ''
-    return f'<a class="li li-ev" href="{pr_href(it)}"{pr_ext(it)} data-pr="{it["id"]}">{pr_thumb(it)}<span><span class="m">{pr_meta(it)}</span><br><span class="t">{E(it["title"])}</span>{s}</span><span class="d">{E(it.get("date") or "")}</span></a>'
+    return f'<a class="li li-ev" href="{pr_href(it)}"{pr_ext(it)} data-pr="{it["id"]}" data-src="{pr_key(it)}">{pr_thumb(it)}<span><span class="m">{pr_meta(it)}</span><br><span class="t">{E(it["title"])}</span>{s}</span><span class="d">{E(it.get("date") or "")}</span></a>'
 
 PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
 
@@ -2940,7 +2963,9 @@ def page_feed_event(it):
     write(ev_href(it), f'{it["title"]} · KELI', body)
 
 def page_newsletter():
-    rows = ''.join(pr_row(it) for it in PRESS_ALL)
+    rows = ''.join(pr_row(it) if pr_key(it) == 'hallym' else pr_row(it).replace('<a ', '<a hidden ', 1) for it in PRESS_ALL)   # 기본 탭은 한림대학교
+    _n = {k: len([x for x in PRESS_ALL if pr_key(x) == k]) for k, _ in PRESS_TABS}
+    press_tabs = '<div class="tabs" role="group" aria-label="보도자료 출처" data-press-tabs>' + ''.join(f'<button type="button" class="tab" data-val="{k}" aria-pressed="{"true" if k == "hallym" else "false"}">{v} <span class="tab-n" data-n>{_n[k]}</span></button>' for k, v in PRESS_TABS) + '</div>'
     body = crumb(('news.html', '소식'), (None, '뉴스레터')) + f'''
 <section class="hero" style="padding-top:48px"><div class="wrap"><span class="eyebrow">뉴스레터</span><h1>KELI 소식을<br>이메일로 받아 보세요.</h1><p class="lead">새 서비스, 행사, 보도자료를 발행호마다 정리해 보냅니다. 언제든 해지할 수 있습니다.</p></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
@@ -2955,7 +2980,7 @@ def page_newsletter():
 </form>
 </div></section>
 <section class="sec alt" id="press"><div class="wrap narrow" style="max-width:900px">
-<div class="row" style="margin-bottom:16px"><h2 style="font-size:28px">보도자료</h2><span class="muted small">{len(PRESS_ALL)}건</span></div>
+<div class="row press-head" style="margin-bottom:16px;gap:16px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap"><h2 style="font-size:28px">보도자료</h2>{press_tabs}</div><span class="muted small" data-press-count>{len([x for x in PRESS_ALL if pr_key(x) == 'hallym'])}건</span></div>
 <div class="list" data-press="list" data-pages="{PRESS_IDS}">{rows}</div>
 <p class="note" style="margin-top:16px">{PRESS_NOTE}</p>
 </div></section>
