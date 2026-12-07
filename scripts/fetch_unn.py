@@ -81,6 +81,7 @@ def _meta(h, prop):
 import http.cookiejar
 _KY_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 _KY_WARM = []
+_KY_OK = []
 def _get_ky(url, data=None, referer=None):
     if not _KY_WARM:   # 교수신문 검색은 첫 화면에서 받은 쿠키가 있어야 결과를 준다
         _KY_WARM.append(1)
@@ -123,17 +124,17 @@ def fetch_kyosu():
             h = _ky_search(term, page)
             if h is None:
                 break
+            _KY_OK.append(1)
             i = h.find('section-list'); j = h.find('pagination', i if i > 0 else 0)
             part = h[i:j] if i > 0 and j > i else h
             got = [x for x in dict.fromkeys(re.findall(r'articleView\.html\?idxno=(\d+)', part)) if x not in ids]
             ids += got
             if len(got) < 10:   # 마지막 쪽
                 break
+    if not ids and not _KY_OK:
+        raise RuntimeError('kyosu search not reachable')
     items, skip = [], set()
-    try:
-        old = json.load(open(OUT, encoding='utf-8'))
-    except Exception:
-        old = {}
+    old = _old()
     known = {x['id']: x for x in old.get('items', []) if x.get('source') == '교수신문'}
     old_skip = set(old.get('kyosu_skip', []))
     for idx in ids[:120]:
@@ -170,12 +171,27 @@ def fetch_kyosu():
     fetch_kyosu.skip = sorted(skip)
     return items
 
+LIVE = 'https://keli-aied.org/assets/unn.live.json'
+_OLD = []
+def _old():
+    """지난번 결과: 지금 사이트에 올라가 있는 파일을 먼저, 안 되면 저장소의 파일을 쓴다(신문사가 접속을 막아도 기사가 사라지지 않게)"""
+    if not _OLD:
+        d = None
+        try:
+            with urllib.request.urlopen(urllib.request.Request(LIVE, headers={'User-Agent': 'KELI-site fetcher'}), timeout=30) as r:
+                d = json.loads(r.read().decode('utf-8'))
+        except Exception as e:
+            print('live unn.live.json not reachable:', e, file=sys.stderr)
+        if not d or not d.get('items'):
+            try:
+                d = json.load(open(OUT, encoding='utf-8'))
+            except Exception:
+                d = {}
+        _OLD.append(d)
+    return _OLD[0]
+
 def _previous(src):
-    try:
-        old = json.load(open(OUT, encoding='utf-8')).get('items', [])
-    except Exception:
-        return []
-    return [x for x in old if (x.get('source') or '한국대학신문') == src]
+    return [x for x in _old().get('items', []) if (x.get('source') or '한국대학신문') == src]
 
 def main():
     try:
@@ -184,10 +200,7 @@ def main():
     except Exception as e:
         print('kyosu fetch failed, keeping previous kyosu items:', e, file=sys.stderr)
         ky = _previous('교수신문')
-        try:
-            fetch_kyosu.skip = json.load(open(OUT, encoding='utf-8')).get('kyosu_skip', [])
-        except Exception:
-            fetch_kyosu.skip = []
+        fetch_kyosu.skip = _old().get('kyosu_skip', [])
     try:
         main_unn(ky)
     except Exception as e:
