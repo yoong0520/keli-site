@@ -138,8 +138,11 @@ def fetch_kyosu():
     known = {x['id']: x for x in old.get('items', []) if x.get('source') == '교수신문'}
     old_skip = set(old.get('kyosu_skip', []))
     for idx in ids[:120]:
-        if 'k' + idx in known:   # 이미 가져온 기사는 다시 열지 않는다
-            items.append(known['k' + idx]); continue
+        if 'k' + idx in known:   # 이미 가져온 기사는 다시 열지 않는다(사진 파일이 없으면 다시 받는다)
+            it = known['k' + idx]
+            if it.get('photo_remote') and not (it.get('thumb') and os.path.exists(os.path.join(os.path.dirname(OUT), '..', it['thumb']))):
+                it['thumb'] = localize(it['photo_remote'], 'unn', it['id'], referer=KYOSU + '/') or ''
+            items.append(it); continue
         if idx in old_skip:     # 관계없다고 본 기사도 다시 열지 않는다
             skip.add(idx); continue
         url = f'{KYOSU}/news/articleView.html?idxno={idx}'

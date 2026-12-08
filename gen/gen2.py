@@ -873,7 +873,7 @@ html[lang=en] .nowrap { white-space: normal; }
 .mega-col li.feat { margin: 10px 0 6px; } .mega-col li.feat > a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-size: 16px; font-weight: 700; }
 .mega-col li.feat > a:hover, .mega-col li.feat > a:focus-visible { background: var(--accent); color: var(--accent-fg); font-weight: 700; } .mtag { padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 700; white-space: nowrap; } .mega-col li.feat > a:hover .mtag { background: #fff; color: var(--accent); }
 .mega-intro a.more.feat { font-weight: 800; }
-.mega-col li.feat.mkt > a, .mnav .msub > a.feat.mkt { --accent: #00968f; --accent-fg: #fff; } .mega-col li.feat.mkt { margin-top: 4px; } .mega-intro a.more.feat.mkt { color: #00968f; }
+.mega-col li.feat.mkt > a, .mnav .msub > a.feat.mkt { --accent: #00968f; --accent-fg: #fff; } .mega-col li.feat.mkt { margin-top: 4px; } @media (min-width: 1025px) { .mega-col li.feat > a { font-size: 15px; padding: 9px 10px; gap: 6px; } .mega-col li.feat .mtag { font-size: 10.5px; padding: 2px 6px; } } .mega-intro a.more.feat.mkt { color: #00968f; }
 .mnav .msub > a.feat .mtag { color: var(--accent-fg); font-size: 12px; } .mnav .msub > a.feat { justify-content: flex-start; gap: 8px; margin-bottom: 4px; background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent); font-weight: 700; }
 .mega-col li.has-sub > a { color: var(--fg); font-weight: 600; } .mega-col ul ul { margin: 2px 0 6px 6px; padding-left: 12px; border-left: 1px solid var(--line); } .mega-col ul ul a { font-size: 14px; padding: 4px 0; }
 .hdr { position: sticky; }
@@ -1288,9 +1288,16 @@ JS = r"""
     var navLinks=qsa('.nav a[data-menu]'), timer=null;
     // 상단 메뉴 글자를 아래 펼침 메뉴의 칸(제목) 시작점과 같은 줄에 맞춘다(넓은 화면)
     function align(){ var nav=qs('.nav'); if(!nav) return; navLinks.forEach(function(a){ a.style.marginLeft=''; }); nav.classList.remove('aligned');
-      var cols=qs('.mega-cols',mega), util=qs('.hdr .util'); if(cols) cols.style.marginRight='';
+      var cols=qs('.mega-cols',mega), util=qs('.hdr .util'); if(cols){ cols.style.marginRight=''; cols.style.display=''; cols.style.justifyContent=''; cols.style.gap=''; qsa('.mega-col',cols).forEach(function(c){ c.style.marginRight=''; c.style.flex=''; }); }
       if(window.innerWidth<=1024) return; nav.classList.add('aligned');
       if(cols&&util){ var ur=util.getBoundingClientRect(), cr=cols.getBoundingClientRect(); cols.style.marginRight=Math.max(0, cr.right-ur.left+16)+'px'; }   // 펼침 메뉴 칸을 오른쪽 단추(검색·ENG·도입 문의) 앞에서 끝나게
+      if(cols){ // 상단 메뉴 글자 사이 가로 간격을 모두 같게: 칸마다 오른쪽 여백을 따로 준다(2026. 12. 9.)
+        var cs=qsa('.mega-col',cols); cols.style.justifyContent='flex-start'; cols.style.display='flex'; cols.style.gap='0'; cs.forEach(function(c){ c.style.marginRight=''; c.style.flex='none'; });
+        var W=cols.getBoundingClientRect().width, tw=cs.map(function(c){ var r=document.createRange(); r.selectNodeContents(qs('.mega-col-title',c)); return r.getBoundingClientRect().width; }), cw=cs.map(function(c){ return c.getBoundingClientRect().width; }), n=cs.length;
+        var sumT=0; for(var i=0;i<n-1;i++) sumT+=tw[i]; var G=(W-cw[n-1]-sumT)/(n-1), ok=true;
+        for(var i=0;i<n-1;i++){ var m=tw[i]+G-cw[i]; if(m<10) ok=false; cs[i].style.marginRight=m+'px'; }
+        if(!ok){ cols.style.display=''; cols.style.justifyContent=''; cols.style.gap=''; cs.forEach(function(c){ c.style.marginRight=''; c.style.flex=''; }); }
+      }
       var x=nav.getBoundingClientRect().left;
       navLinks.forEach(function(a){ var c=qs('.mega-col[data-menu="'+a.getAttribute('data-menu')+'"] .mega-col-title',mega); if(!c) return; var cl=c.getBoundingClientRect().left; a.style.marginLeft=Math.max(0,cl-x)+'px'; x=cl+a.getBoundingClientRect().width; }); }
     align(); window.addEventListener('resize',align); window.addEventListener('load',align); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(align);
@@ -2924,6 +2931,10 @@ def page_events():
 '''
     write('events.html', '행사 · KELI', body)
 
+def title_nb(t):
+    """제목 속 「낱말(약어)」을 한 덩어리로 묶어 괄호가 다음 줄로 떨어지지 않게 한다"""
+    return re.sub(r'(\S+\([^()\s]{1,20}\))', r'<span style="white-space:nowrap">\1</span>', E(t))
+
 def page_feed_event(it):
     k, t = ev_status(it)
     posted = it.get('posted') or (it.get('start') or '')[:10].replace('-', '.')
@@ -2938,7 +2949,7 @@ def page_feed_event(it):
     body = crumb(('news.html', '소식'), ('events.html', '행사'), (None, it['title'])) + f'''
 <section class="hero" style="padding-top:40px;padding-bottom:40px"><div class="wrap">
 <span class="eyebrow">{E((it.get("badges") or ["행사"])[0])}</span>
-<h1>{E(it['title'])}</h1>
+<h1 style="font-size:clamp(28px,3.6vw,48px);text-wrap:balance">{title_nb(it['title'])}</h1>
 <div class="chips" style="justify-content:center"><span class="chip">{E(it.get('when') or '')}</span><span class="chip">{E(it.get('place') or '')}</span>{ev_badge(it)}</div>
 </div></section>
 <section class="sec" style="padding-top:16px"><div class="wrap narrow" style="max-width:900px">
