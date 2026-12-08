@@ -873,6 +873,7 @@ html[lang=en] .nowrap { white-space: normal; }
 .mega-col li.feat { margin: 10px 0 6px; } .mega-col li.feat > a { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); font-size: 16px; font-weight: 700; }
 .mega-col li.feat > a:hover, .mega-col li.feat > a:focus-visible { background: var(--accent); color: var(--accent-fg); font-weight: 700; } .mtag { padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font-size: 11px; font-weight: 700; white-space: nowrap; } .mega-col li.feat > a:hover .mtag { background: #fff; color: var(--accent); }
 .mega-intro a.more.feat { font-weight: 800; }
+.mega-col li.feat.mkt > a, .mnav .msub > a.feat.mkt { --accent: #00968f; --accent-fg: #fff; } .mega-col li.feat.mkt { margin-top: 4px; } .mega-intro a.more.feat.mkt { color: #00968f; }
 .mnav .msub > a.feat .mtag { color: var(--accent-fg); font-size: 12px; } .mnav .msub > a.feat { justify-content: flex-start; gap: 8px; margin-bottom: 4px; background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent); font-weight: 700; }
 .mega-col li.has-sub > a { color: var(--fg); font-weight: 600; } .mega-col ul ul { margin: 2px 0 6px 6px; padding-left: 12px; border-left: 1px solid var(--line); } .mega-col ul ul a { font-size: 14px; padding: 4px 0; }
 .hdr { position: sticky; }
@@ -1449,7 +1450,7 @@ def header(current):
         return f'<a href="{sh}"{_ext(sh)}>{st}</a>' + (('<div class="msub2">' + ''.join(f'<a href="{kh}">{kt}</a>' for kh, kt in kids) + '</div>') if kids else '')
     def _sub_c(it):
         sh, st = it[0], it[1]; kids = it[2] if len(it) > 2 else []
-        if sh == OLD_MARKET: return f'<li class="has-sub"><a href="{sh}"{_ext(sh)}>{L(st)}</a></li>'   # HAI Ecosystems 와 같은 굵기·색
+        if sh == OLD_MARKET: return f'<li class="feat mkt"><a href="{sh}"{_ext(sh)}>{L(st)}<span class="mtag">{"Subscribe" if en else "구독·도입"}</span></a></li>'   # 체험관처럼 돋보이게(청록)
         if sh == 'experience.html': return f'<li class="feat"><a href="{sh}">{L(st)}<span class="mtag">{"Try" if en else "체험"}</span></a></li>'   # 돋보이게
         return f'<li class="{"has-sub" if kids else ""}"><a href="{sh}"{_ext(sh)}>{L(st)}</a>' + (('<ul>' + ''.join(f'<li><a href="{kh}">{L(kt)}</a></li>' for kh, kt in kids) + '</ul>') if kids else '') + '</li>'
     def _cur(h): return h.split('#')[0] == current
@@ -1459,6 +1460,7 @@ def header(current):
             return (f'<a href="{sh}"{_ext(sh)}{" class=\"on\"" if _cur(sh) and "#" not in sh else ""}>{("All " + L(st)) if en else (st + " 전체 보기")}<span aria-hidden="true">›</span></a>'
                     '<div class="msub2">' + ''.join(f'<a href="{kh}"{" class=\"on\"" if _cur(kh) and "#" not in kh else ""}>{L(kt)}</a>' for kh, kt in kids) + '</div>')
         if sh == 'experience.html': return f'<a href="{sh}" class="feat{" on" if _cur(sh) else ""}">{L(st)}<span class="mtag">{"Try it" if en else "직접 해 보기"}</span></a>'
+        if sh == OLD_MARKET: return f'<a href="{sh}"{_ext(sh)} class="feat mkt">{L(st)}<span class="mtag">{"Subscribe" if en else "구독·도입"}</span></a>'
         return f'<a href="{sh}"{_ext(sh)}{" class=\"on\"" if _cur(sh) and "#" not in sh else ""}>{L(st)}<span aria-hidden="true">{"↗" if _ext(sh) or "keliedu.org" in str(sh) else "›"}</span></a>'
     def _gopen(h, subs):
         if on(h): return True
@@ -1481,7 +1483,7 @@ def header(current):
         + ('<div class="mfoot"><a href="search.html">Search</a><a href="index.html" lang="ko">한국어</a></div></div>' if en else '<div class="mfoot"><a href="search.html">검색</a><a href="' + ('en.html' if current == 'index.html' else 'en-' + current) + '" data-lang-switch>English</a></div></div>'))
     cols = ''.join(f'<div class="mega-col" data-menu="{h}"><a class="mega-col-title" href="{h}">{L(t)}</a><ul>' + ''.join(_sub_c(it) for it in subs) + '</ul></div>' for h, t, subs in MEGA)
     mega = f'''<div class="mega" id="mega" aria-hidden="true"><div class="wrap mega-inner">
-<div class="mega-intro">{('<span class="eyebrow">Hallym University KELI</span><strong>Higher-education AI<br>sharing platform</strong><p>AI education services classroom-tested at Hallym University, shared with universities and institutions. Detail pages are currently available in Korean.</p><a class="more" href="#contact">Contact us</a><a class="more" href="demos.html">All demo videos</a><a class="more feat" href="experience.html">HAI Experience Center</a>') if en else ('<span class="eyebrow">한림대학교 KELI</span><strong>고등교육 AI<br>공유 플랫폼</strong><p>한림대학교가 수업에서 검증한 AI 교육 서비스를 대학·기관과 함께 씁니다.</p><a class="more" href="join.html#inquiry">도입 문의</a><a class="more" href="demos.html">전체 데모 영상</a><a class="more feat" href="experience.html">HAI 체험관</a>')}<a class="more" href="{OLD_MARKET}">Marketplace</a></div>
+<div class="mega-intro">{('<span class="eyebrow">Hallym University KELI</span><strong>Higher-education AI<br>sharing platform</strong><p>AI education services classroom-tested at Hallym University, shared with universities and institutions. Detail pages are currently available in Korean.</p><a class="more" href="#contact">Contact us</a><a class="more" href="demos.html">All demo videos</a><a class="more feat" href="experience.html">HAI Experience Center</a>') if en else ('<span class="eyebrow">한림대학교 KELI</span><strong>고등교육 AI<br>공유 플랫폼</strong><p>한림대학교가 수업에서 검증한 AI 교육 서비스를 대학·기관과 함께 씁니다.</p><a class="more" href="join.html#inquiry">도입 문의</a><a class="more" href="demos.html">전체 데모 영상</a><a class="more feat" href="experience.html">HAI 체험관</a>')}<a class="more feat mkt" href="{OLD_MARKET}"{_ext(OLD_MARKET)}>Marketplace</a></div>
 <div class="mega-cols">{cols}</div>
 </div></div>'''
     return f'''<header class="hdr"><div class="wrap bar">
