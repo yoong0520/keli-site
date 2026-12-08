@@ -991,6 +991,9 @@ body.noscroll { overflow: hidden; }
 .art { margin-top: 32px; font-size: 17px; line-height: 1.85; }
 .art > p { margin: 0 0 16px; }
 .art-lead { font-size: 19px; line-height: 1.7; color: var(--fg); margin: 0 0 28px !important; }
+details.li:hover, details.li[open] { background: transparent; }   /* 공지 목록: 마우스를 올려도 회색 바탕 없음(2026. 12. 9.) */
+details.li .body.art, details.li .body.art p, details.li .body.art li, details.li .body.art dd, details.li .body.art dt, details.li .body.art .art-lead, details.li .body.art .art-note, details.li .body.art .art-sum, details.li .body.art figcaption, details.li .body.art td, details.li .body.art th { font-size: 15px !important; }   /* 펼친 본문 글자 크기 한결같이 */
+details.li .body.art .art-lead { color: var(--muted); margin: 0 0 10px !important; line-height: 1.7; } details.li .body.art .art-h { font-size: 17px !important; }
 .art-h { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 40px 0 14px; padding-left: 14px; border-left: 4px solid var(--accent); line-height: 1.3; }
 .art-h:first-child { margin-top: 0; }
 .art-kv { display: grid; grid-template-columns: 110px 1fr; gap: 10px 18px; margin: 0 0 24px; padding: 22px 26px; background: var(--bg2); border-radius: 18px; }
