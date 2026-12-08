@@ -2298,7 +2298,7 @@ def page_admin():
 <a href="#press" data-view="press"><i>▣</i>보도·언론<span class="cnt" data-cnt="press"></span></a>
 <a href="#videos" data-view="videos"><i>▶</i>영상<span class="cnt" data-cnt="videos"></span></a>
 <a href="#bot" data-view="bot"><i>☺</i>챗봇</a>
-<a href="#stats" data-view="stats"><i>▥</i>방문 통계</a><a href="#inbox" data-view="inbox"><i>✉</i>문의함</a>
+<a href="#stats" data-view="stats"><i>▥</i>방문 통계</a><a href="#hai" data-view="hai"><i>◎</i>HAI 활용 추이</a><a href="#inbox" data-view="inbox"><i>✉</i>문의함</a>
 <a href="#history" data-view="history"><i>↻</i>게시 기록</a>
 <a href="#settings" data-view="settings"><i>⚙</i>사이트 설정</a>
 </nav>

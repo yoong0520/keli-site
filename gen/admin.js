@@ -163,7 +163,7 @@
 
   // ---------------------------------------------------------------- 라우터
   var view = qs('#view');
-  var TITLES = { home: '대시보드', site: '홈 화면', notices: '소식·공지', archive: '아카이브', insight: '인사이트', services: '서비스', events: '행사', press: '보도·언론', videos: '영상', bot: '챗봇', stats: '방문 통계', inbox: '문의함', history: '게시 기록', settings: '사이트 설정' };
+  var TITLES = { home: '대시보드', site: '홈 화면', notices: '소식·공지', archive: '아카이브', insight: '인사이트', services: '서비스', events: '행사', press: '보도·언론', videos: '영상', bot: '챗봇', stats: '방문 통계', hai: 'HAI 활용 추이', inbox: '문의함', history: '게시 기록', settings: '사이트 설정' };
   function buildSubnav() {   // 메뉴 아래에 분류를 세로로: 소식·공지(분류) · 아카이브(분류) · 서비스(포털 분류) · 보도·언론(출처)
     function sub(view, items) { var a = qs('.cms-nav a[data-view="' + view + '"]'); if (!a) return; var old = a.nextElementSibling; if (old && old.classList.contains('sub')) old.remove(); if (!items.length) return; var d = document.createElement('div'); d.className = 'sub'; d.innerHTML = items.map(function (it) { return '<a href="#' + view + '/c/' + encodeURIComponent(it[0]) + '" data-sub="' + esc(it[0]) + '">' + esc(it[1]) + (it[2] != null ? '<span class="cnt">' + it[2] + '</span>' : '') + '</a>'; }).join(''); a.insertAdjacentElement('afterend', d); }
     var nc = {}, ac = {}; ((state.notices || {}).items || []).forEach(function (n) { nc[n.cat] = (nc[n.cat] || 0) + 1; }); ((state.archive || {}).items || []).forEach(function (x) { ac[x.cat] = (ac[x.cat] || 0) + 1; });
@@ -182,7 +182,7 @@
     var subKey = (h[1] === 'c' && h[2]) ? decodeURIComponent(h[2]) : ''; markSub(v, subKey);
     qs('#top-title').textContent = TITLES[v] || '대시보드'; qs('#top-actions').innerHTML = '';
     view.innerHTML = '<p class="muted">불러오는 중…</p>';
-    var fn = { home: vHome, site: vSite, notices: vNotices, archive: vArchive, insight: vInsight, services: vServices, events: vEvents, press: vPress, videos: vVideos, bot: vBot, stats: vStats, inbox: vInbox, history: vHistory, settings: vSettings }[v] || vHome;
+    var fn = { home: vHome, site: vSite, notices: vNotices, archive: vArchive, insight: vInsight, services: vServices, events: vEvents, press: vPress, videos: vVideos, bot: vBot, stats: vStats, hai: vHai, inbox: vInbox, history: vHistory, settings: vSettings }[v] || vHome;
     Promise.resolve(fn(h.slice(1))).then(function () { counts(); buildSubnav(); }).catch(function (e) { view.innerHTML = '<div class="panel"><p>불러오지 못했습니다: ' + esc(e.message) + '</p><p class="small muted">토큰 권한(Contents: Read and write)과 저장소 이름을 확인해 주세요.</p></div>'; });
   }
   window.addEventListener('hashchange', route);
@@ -639,6 +639,57 @@
         var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv' })); a.download = 'KELI_문의함_' + kstNow().slice(0, 10) + '.csv'; a.click();
       });
     }).catch(function (e) { view.innerHTML = H + '<div class="panel"><p>불러오지 못했습니다: ' + esc(e.message) + '</p></div>'; });
+  }
+  // ---------------------------------------------------------------- HAI 활용 추이(HAI-Tag 집계 스냅숏, content/hai_usage.json)
+  var HAI_SORT = 'nov';
+  function vHai() {
+    view.innerHTML = head('HAI Ecosystems / HAI-Tag', 'HAI 활용 추이', 'HAI-Tag에서 받은 서비스별 이용자(UU)·페이지뷰(PV)입니다. 자동 연동 전까지는 사무국이 HAI-Tag에 로그인한 뒤 받은 값으로 갱신합니다.') + '<p class="muted">불러오는 중…</p>';
+    return fetch('content/hai_usage.json', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('hai_usage.json 이 없습니다'); return r.json(); }).then(function (d) {
+      function fmt(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+      function pct(v) { if (v === null || v === undefined) return '<span class="delta">—</span>'; return '<span class="delta ' + (v > 0 ? 'up' : v < 0 ? 'down' : '') + '">' + (v > 0 ? '▲ ' : v < 0 ? '▼ ' : '') + Math.abs(v).toLocaleString('ko-KR') + '%</span>'; }
+      var M = d.months, S = d.services.slice(), last = M[M.length - 2];   // 마지막 꽉 찬 달
+      var mLabel = function (m) { return Number(m.slice(5)) + '월' + (m === M[M.length - 1] ? '*' : ''); };
+      var portal = S.filter(function (s) { return s.name === 'HAI-AI'; })[0] || { monthly: {}, week: {} };
+      var others = S.filter(function (s) { return s.name !== 'HAI-AI'; });
+      var active = others.filter(function (s) { return (s.monthly[last] || [0])[0] > 0; }).length;
+      var topW = others.slice().sort(function (a, b) { return (b.week.uu || 0) - (a.week.uu || 0); })[0];
+      // 월별 선 그래프(상위 6개, 로그 눈금 없이 최대값 기준)
+      var COL = ['#0B5CFF', '#00B6AD', '#F08C00', '#FB7185', '#34D399', '#8B5CF6'];
+      var picks = S.slice().sort(function (a, b) { var f = function (s) { return M.reduce(function (t, m) { return t + ((s.monthly[m] || [0])[0]); }, 0); }; return f(b) - f(a); }).slice(0, 6);
+      function chart() {
+        var W = 920, H = 260, L = 48, R = 16, T = 14, B = 30, iw = W - L - R, ih = H - T - B, n = M.length;
+        var max = 1; picks.forEach(function (s) { M.forEach(function (m) { max = Math.max(max, (s.monthly[m] || [0])[0]); }); });
+        var step = max <= 500 ? 100 : max <= 2000 ? 500 : 1000, top = Math.ceil(max / step) * step, y = function (v) { return T + ih - v / top * ih; }, x = function (i) { return L + i * iw / (n - 1); };
+        var out = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="서비스별 월간 이용자 추이">';
+        for (var v = 0; v <= top; v += step) out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + fmt(v) + '</text>';
+        M.forEach(function (m, i) { out += '<text x="' + x(i) + '" y="' + (H - 8) + '" text-anchor="middle">' + mLabel(m) + '</text>'; });
+        picks.forEach(function (s, k) { var pts = M.map(function (m, i) { return x(i).toFixed(1) + ',' + y((s.monthly[m] || [0])[0]).toFixed(1); }); out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + COL[k] + '" stroke-width="2.5"/>'; M.forEach(function (m, i) { out += '<circle r="3.5" cx="' + x(i) + '" cy="' + y((s.monthly[m] || [0])[0]) + '" fill="' + COL[k] + '"><title>' + esc(s.name) + ' · ' + mLabel(m) + ' · UU ' + fmt((s.monthly[m] || [0])[0]) + '</title></circle>'; }); });
+        return out + '</svg>';
+      }
+      var legend = '<div class="legend">' + picks.map(function (s, k) { return '<span><i style="background:' + COL[k] + '"></i>' + esc(s.name) + '</span>'; }).join('') + '</div>';
+      // 월별 표
+      var sorted = S.slice().sort(function (a, b) { return HAI_SORT === 'name' ? a.name.localeCompare(b.name) : ((b.monthly[last] || [0])[0] - (a.monthly[last] || [0])[0]); });
+      var maxCell = 1; S.forEach(function (s) { M.forEach(function (m) { maxCell = Math.max(maxCell, (s.monthly[m] || [0])[0]); }); });
+      var cell = function (v) { var a = v ? Math.max(.06, Math.sqrt(v / maxCell)) : 0; return '<td class="num" style="background:rgba(11,92,255,' + (a * .35).toFixed(3) + ')">' + (v ? fmt(v) : '<span class="muted">·</span>') + '</td>'; };
+      var mrows = sorted.map(function (s) { return '<tr><td><b>' + esc(s.name) + '</b><span class="pth">' + esc(s.desc) + '</span></td>' + M.map(function (m) { return cell((s.monthly[m] || [0])[0]); }).join('') + '</tr>'; }).join('');
+      var wsorted = S.slice().sort(function (a, b) { return (b.week.uu || 0) - (a.week.uu || 0); });
+      var wmax = Math.max.apply(null, S.map(function (s) { return s.week.uu || 0; }).concat([1]));
+      var wrows = wsorted.map(function (s, i) { return '<tr><td class="num">' + (i + 1) + '</td><td><b>' + esc(s.name) + '</b><span class="pth">' + esc(s.desc) + '</span><div class="share"><b style="width:' + ((s.week.uu || 0) / wmax * 100) + '%"></b></div></td><td class="num">' + fmt(s.week.uu) + ' ' + pct(s.week.uu_delta) + '</td><td class="num">' + fmt(s.week.pv) + ' ' + pct(s.week.pv_delta) + '</td><td class="num">' + (s.week.uu ? (s.week.pv / s.week.uu).toFixed(1) : '—') + '</td></tr>'; }).join('');
+      view.innerHTML = head('HAI Ecosystems / HAI-Tag', 'HAI 활용 추이', 'HAI-Tag에서 받은 서비스별 이용자(UU)·페이지뷰(PV)입니다. 자동 연동 전까지는 사무국이 HAI-Tag에 로그인한 뒤 받은 값으로 갱신합니다.', '<strong>' + esc(d.fetched_at) + ' 기준</strong><br><a href="https://hai-tag.k-university.ai/" target="_blank" rel="noopener">HAI-Tag 열기 ↗</a>') +
+        '<div class="stat-grid">' +
+        '<div class="stat"><span class="k">하이아이(포털) ' + mLabel(last) + ' 이용자</span><span class="num">' + fmt((portal.monthly[last] || [0])[0]) + '</span><p>PV ' + fmt((portal.monthly[last] || [0, 0])[1]) + ' · 모든 서비스의 관문</p></div>' +
+        '<div class="stat"><span class="k">' + mLabel(last) + ' 이용이 있었던 서비스</span><span class="num">' + active + '<small style="font-size:16px"> / ' + others.length + '</small></span><p>하이아이 제외, UU 1명 이상</p></div>' +
+        '<div class="stat"><span class="k">최근 7일 이용자 1위(포털 제외)</span><span class="num" style="font-size:28px">' + esc(topW.name) + '</span><p>UU ' + fmt(topW.week.uu) + ' · PV ' + fmt(topW.week.pv) + '</p></div>' +
+        '<div class="stat"><span class="k">최근 7일 하이아이</span><span class="num">' + fmt(portal.week.uu) + pct(portal.week.uu_delta) + '</span><p>' + esc(d.week.from.replace(/-/g, '.')) + ' ~ ' + esc(d.week.to.replace(/-/g, '.')) + '</p></div>' +
+        '</div>' +
+        '<div class="panel" style="margin-top:16px"><div class="ph"><div><h3>월간 이용자(UU) 추이 · 상위 6개</h3><p>점에 마우스를 올리면 숫자가 보입니다. ' + esc(d.month_note) + '.</p></div></div>' + legend + chart() + '</div>' +
+        '<div class="panel" style="margin-top:16px"><div class="ph"><div><h3>서비스별 월간 이용자(UU)</h3><p>색이 진할수록 이용자가 많습니다. ' + esc(d.month_note) + '.</p></div><div class="chips-row"><button class="chip' + (HAI_SORT === 'nov' ? ' on' : '') + '" type="button" data-hs="nov">' + mLabel(last) + ' 많은 순</button><button class="chip' + (HAI_SORT === 'name' ? ' on' : '') + '" type="button" data-hs="name">이름순</button></div></div>' +
+        '<div style="overflow-x:auto"><table class="rank"><thead><tr><th>서비스</th>' + M.map(function (m) { return '<th style="text-align:right">' + mLabel(m) + '</th>'; }).join('') + '</tr></thead><tbody>' + mrows + '</tbody></table></div></div>' +
+        '<div class="panel" style="margin-top:16px"><div class="ph"><div><h3>최근 7일 (' + esc(d.week.from.replace(/-/g, '.')) + ' ~ ' + esc(d.week.to.replace(/-/g, '.')) + ')</h3><p>괄호 속 증감은 직전 7일(' + esc(d.week.compare) + ') 대비입니다. 1인당 PV가 높을수록 깊게 씁니다.</p></div></div>' +
+        '<table class="rank"><thead><tr><th>#</th><th>서비스</th><th style="text-align:right">UU</th><th style="text-align:right">PV</th><th style="text-align:right">1인당 PV</th></tr></thead><tbody>' + wrows + '</tbody></table></div>' +
+        '<div class="panel" style="margin-top:16px"><div class="ph"><div><h3>읽을 때 주의할 점</h3></div></div><ul style="margin:0;padding-left:20px;line-height:1.8">' + (d.notes || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+      qsa('[data-hs]', view).forEach(function (b) { b.addEventListener('click', function () { HAI_SORT = b.getAttribute('data-hs'); vHai(); }); });
+    });
   }
   function vStats() {
     if (!SERVER) { view.innerHTML = head('Hallym University / Website CMS', '방문 통계', '사이트 방문 기록입니다.') + '<div class="panel"><p>관리자 서버 주소가 없습니다. 사이트 설정에서 Cloudflare 관리자 서버 주소를 넣으면 방문 통계를 모을 수 있습니다.</p></div>'; return Promise.resolve(); }
