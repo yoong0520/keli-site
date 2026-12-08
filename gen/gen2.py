@@ -522,7 +522,8 @@ a.card:hover { background: color-mix(in srgb, var(--bg2) 85%, var(--fg) 6%); }
 /* lists */
 .list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
 .li { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center; padding: 20px 4px; border-bottom: 1px solid var(--line); color: inherit; }
-.li:hover { text-decoration: none; background: var(--bg2); }
+.li:hover { text-decoration: none; background: transparent; } .li:hover .t { color: var(--accent); }   /* 모든 게시판: 회색 바탕 대신 제목 색만(2026. 12. 9.) */
+.li .t + br + .m, .li .t + br + .m ~ .m { display: inline-block; margin-top: 8px; }   /* 제목과 요약 사이 여백 */
 .li .t { font-size: 17px; font-weight: 600; line-height: 1.55; }
 .li .m { font-size: 14px; color: var(--muted); }
 .li .d { font-size: 14px; color: var(--muted); white-space: nowrap; }
