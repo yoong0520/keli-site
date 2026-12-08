@@ -726,7 +726,7 @@
      ]
     }
    ],
-   "manual": "https://ai.hallym.ac.kr/media/uploads/guides/bf687738e24141fdaa532fa06ba7e63c.pdf"
+   "manual": "media/manual/hai-medlearn-x_manual_v1.1_20261110.pdf"
   },
   "hai-lrs": {
    "steps": [
@@ -1257,6 +1257,26 @@
     }
    ],
    "manual": "https://ai.hallym.ac.kr/media/uploads/guides/49e68ed9bb79409097f44e3d6adf62b0.pdf"
+  },
+  "hai-llm": {
+   "lead": "대학을 위한 생성형 AI — 모델 고르기·내 문서로 답하기·한글 문서·개인정보 보호까지",
+   "steps": [
+    {
+     "img": "media/walk/hai-llm/m1.jpg",
+     "title": "준비 중",
+     "text": ""
+    }
+   ]
+  },
+  "hai-tag": {
+   "lead": "태그 한 줄로 KELI 서비스 이용을 읽어요 — 대시보드·이탈·유입·리텐션·퍼널",
+   "steps": [
+    {
+     "img": "media/walk/hai-tag/m1.jpg",
+     "title": "준비 중",
+     "text": ""
+    }
+   ]
   }
  }
 }

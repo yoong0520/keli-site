@@ -1342,68 +1342,257 @@ def _epilearn():
     ]
 
 def _medlearn():
-    los = ['떨림 및 이상운동 증상을 보이는 환자에 대한 전반적인 진료 접근법을 이해한다.', '떨림이 있는 사람에게서 진단에 필요한 검사를 선택할 수 있다.', '병적 떨림이 있는 사람에게서 원인에 따른 치료 계획을 세울 수 있다.']
-    TH, BAR, dash, make, review = _studio('hai-medlearn-x', 'MedLearn-X Studio', '떨림 운동이상(CP2)', los, '신경학(8) + Neurology', ['떨림 운동이상(CP2)', 'Consensus Statement on the Classification of Tremors', 'Systematic clinical approach for diagnosing upper…'],
-                                          ('자율신경계와 연령·질환의 관계', '교감·부교감 균형을 다룬 음성 콘텐츠', '01:26', '702자', ['연령에 따른 교감 우세', '신경-내분비 상호작용', '파킨슨 감별']), ['팟캐스트 검토', '사전퀴즈 검토', '케이스 검토', '사후퀴즈 검토', '기타 데이터 선택'])
-    def flow():
-        F = [('콘텐츠 생성', '교수자가 학습 목표와 교재를 골라 AI로 수업 자료를 만들어요.'), ('검수', '만든 콘텐츠를 탭별로 검토하고 고쳐요.'), ('배포', '학생에게 팟캐스트와 사전퀴즈를 배포해요.'), ('학습', '수업 전 예습, 수업 중 임상 증례 기반 토론, 수업 후 사후퀴즈로 학습해요.'), ('분석', '사전·사후 평가 결과와 학습 데이터를 분석해요.'), ('재생성', '분석 결과를 반영해 다음 차시 자료를 다시 만들어요.')]
-        fl = '<i>→</i>'.join(f'<button type="button" data-on data-hide="[data-fd]" data-show="[data-fd={chr(39)}{k}{chr(39)}]"{" data-goal" if k == 0 else ""}>{t}</button>' for k, (t, d) in enumerate(F))
-        return frame(TH, '', ('MedLearn-X', '수업 흐름'), BAR('수업 흐름 개요') + '<p>MedLearn-X는 수업 전, 수업 중, 수업 후의 전 과정을 통합적으로 지원해요. 단계를 눌러 보세요.</p><div class="mk-flow">' + fl + '</div>' + ''.join(f'<div class="mk-box tint" data-fd="{k}" hidden><b>{k + 1}. {t}</b><span>{d}</span></div>' for k, (t, d) in enumerate(F)))
-    def qr():
-        main = (BAR('학생 접속') + '<div class="mk-two"><div class="mk-box" style="align-items:center;text-align:center"><b>수업 QR</b><div style="width:110px;height:110px;border-radius:8px;background:repeating-conic-gradient(#0f172a 0 25%,#fff 0 50%) 0 0/22px 22px"></div><span class="mk-ref">교수님이 화면에 띄운 QR을 스마트폰으로 스캔해요.</span></div>'
-                '<div class="mk-box"><b>MedLearn-X Studio</b><label class="mk-f">아이디<input type="text" id="mkid" placeholder="아이디를 입력하세요" autocomplete="off" name="mk-qr-id" data-lpignore="true" data-1p-ignore readonly data-ro></label><p class="mk-demo" data-need hidden>아이디를 먼저 입력해 주세요.</p>'
-                '<button type="button" class="mk-btn wide" data-req="#mkid" data-show="[data-in]" data-goal>로그인</button>' + toast('data-in', '수업에 접속했어요. 학생은 아이디만 입력하면 들어올 수 있어요.') + '</div></div>')
-        return frame(TH, '', ('MedLearn-X', '학생 접속'), main)
-    edit, live, stu = _studio2(TH, BAR, 'MedLearn-X Studio', ['수업 스포일러', '지식 예열하기', '케이스 파일 열기', '다시 보는 하이라이트', '유튜브 참고자료', '수업 종료'], ['학습 자료', '팟캐스트', '사전퀴즈', '사후퀴즈'],
-                               ('안정 시 떨림이 있고 서동증·강직이 함께 보이는 70세 환자에게 가장 먼저 의심할 질환은?', '안정 시 떨림에 서동증·강직이 더해지면 파킨슨병을 먼저 생각해요.', ['본태떨림', '파킨슨병', '갑상샘항진증', '약물유발떨림'], 'B'))
-    def video():
-        main = (BAR('팟캐스트 검토 · 영상 생성') + '<div class="mk-box"><b>자율신경계와 연령·질환의 관계</b><span class="mk-ref">팟캐스트를 바탕으로 수업용 영상을 만들 수 있어요. 타임라인 위치마다 이미지를 넣어요.</span>'
-                '<div class="mk-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + ''.join(f'<span class="mk-chip" style="justify-content:center">{t}<br>{"이미지 ✓" if k < 2 else "+ 이미지"}</span>' for k, t in enumerate(['00:00', '00:20', '00:45', '01:10'])) + '</div>'
-                '<div class="mk-row end"><button type="button" class="mk-btn" data-wait="[data-vw]" data-show="[data-vd]" data-goal>영상 생성</button></div><p class="mk-note" data-vw hidden><span>영상 생성 중… 42%</span></p>'
-                + toast('data-vd', '영상이 만들어졌어요. 오디오·영상을 재생해 확인할 수 있어요.') + '</div>')
-        return frame(TH, '', ('MedLearn-X', '영상 생성'), main)
-    def fig(n, alt, w=260):
-        return f'<img src="media/walk/hai-medlearn-x/fig-{n}.jpg" alt="{alt}" loading="lazy" style="display:block;width:100%;max-width:{w}px;height:auto;border-radius:8px;border:1px solid #e5e7eb;background:#fffdf7">'
-    _rv, _vd, _lv, _st = review, video, live, stu
-    def review():
-        h = _rv()
-        i = h.index('<div class="mk-box" data-rv="2" hidden>'); j = h.index('</div>', i) + 6
-        q = ('<div class="mk-box" data-rv="2" hidden><div class="mk-row"><b>사전 퀴즈 검토 및 편집</b><span class="mk-chip">편집</span></div>'
-             '<p><b>1.</b> 소뇌 기능을 확인하려고 아래 두 검사를 했어요. 두 검사에서 모두 이상이 보이면 가장 먼저 의심할 부위는?</p>'
-             + fig('cereb', '소뇌 기능 검사 그림: 손가락-코-손가락 검사와 발뒤꿈치-정강이 검사', 240)
-             + '<div class="mk-opts"><span class="mk-opt">A. 대뇌 운동피질</span><span class="mk-opt on">B. 소뇌</span><span class="mk-opt">C. 말초신경</span><span class="mk-opt">D. 척수 후각</span></div>'
-             '<span class="mk-lbl">해설 · 정답 B</span><span>두 검사는 협조운동을 보는 대표적인 소뇌 검사예요. 해설에도 그림을 넣을 수 있어요.</span>'
-             + fig('symptom', '증상 지도 예시 그림: 오른쪽 얼굴 마비, 오른쪽 반신 마비, 실어증과 관련 부위', 230)
-             + '<span class="mk-eg">그림은 매뉴얼 화면에 실린 생성 이미지예요</span></div>')
-        return h[:i] + q + h[j:]
-    def video():
-        h = _vd()
-        T = [('00:00', 'ns', '중추·말초신경계 그림'), ('00:20', None, ''), ('00:45', 'clinic', '진료 장면 그림'), ('01:10', None, '')]
-        tl = ('<div class="mk-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">' + ''.join(f'<div class="mk-box" style="padding:6px;gap:4px;align-items:center"><small>{t}</small>' + (fig(n, al, 140) if n else '<span class="mk-ref" style="min-height:60px;display:flex;align-items:center">+ 이미지 업로드</span>') + '</div>' for t, n, al in T) + '</div>')
-        i = h.index('<div class="mk-grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">'); j = h.index('</div>', h.index('01:10', i)) + 6
-        return h[:i] + tl + h[j:]
-    def live():
-        h = _lv()
-        return h.replace('<div class="mk-box" data-lv="0"><b>수업 스포일러</b>', '<div class="mk-box" data-lv="0"><b>수업 스포일러</b>' + fig('ns', '팟캐스트 영상 장면: 중추신경계와 말초신경계 그림', 420), 1)
-    def stu():
-        h = _st()
-        k = h.index('<div class="mk-opts" data-pq>')
-        return h[:k] + fig('clinic', '진료 장면 그림: 떨림 증상을 상담하는 고령 환자와 의사', 260) + h[k:]
+    """HAI-MedLearn-x 사용자 매뉴얼 v1.1(2026. 11. 10., 교수용 + 학생용) 순서·화면대로 다시 만든 9개 미션"""
+    TH = '--mk:#0b4fbf;--mk-side:#0a2f7a'
+    BR = 'Medlearn-X Studio'
     I = 'media/walk/hai-medlearn-x/'
+    def fig(n, alt, w=260):
+        return f'<img src="{I}fig-{n}.jpg" alt="{alt}" loading="lazy" style="display:block;width:100%;max-width:{w}px;height:auto;border-radius:8px;border:1px solid #e5e7eb;background:#fff">'
+    def crumb(*xs):
+        return '<span class="mk-ref" style="margin:0">← ' + ' › '.join(xs) + '</span>'
+    def sd(label, items, active, prof=True):
+        return side(BR, '', [(label, items)], active, user=(('AIED 교수', 'aied_prof') if prof else ('AIED 학생', 'aied_st')))
+    CAT = [('neu', 'doc', '신경과학'), ('pha', 'doc', '약리학')]
+    EDIT = [('pod', 'chat', '팟캐스트'), ('lec', 'doc', '강의록'), ('pre', 'check', '사전 퀴즈'), ('case', 'user', '케이스'), ('post', 'check', '사후 퀴즈'), ('sl', 'edit', '수업 슬라이드')]
+    LIVE = [('pod', 'chat', '팟캐스트'), ('lec', 'doc', '강의록'), ('pre', 'check', '사전 퀴즈'), ('case', 'user', '케이스'), ('post', 'check', '사후 퀴즈'), ('yt', 'search', '유튜브 참고자료'), ('sl', 'edit', '수업 슬라이드')]
+    STU = [('mat', 'down', '학습 자료'), ('lec', 'doc', '강의록'), ('pod', 'chat', '팟캐스트'), ('pre', 'check', '사전퀴즈'), ('case', 'user', '케이스'), ('post', 'check', '사후퀴즈'), ('sl', 'edit', '슬라이드')]
+    LOS = ['신경학적 진찰의 구성 요소(의식·뇌신경·운동·감각·반사·협조)를 설명할 수 있다.', '뇌신경 검사를 순서에 맞게 시행할 수 있다.', '진찰 소견을 바탕으로 병변 부위를 추정할 수 있다.']
+    Q = ('손가락-코-손가락 검사와 발뒤꿈치-정강이 검사에서 모두 이상이 보였어요. 가장 먼저 의심할 병변 부위는?', ['대뇌 운동피질', '소뇌', '말초신경', '척수 후각'], 'B',
+         '두 검사는 협조운동을 보는 대표적인 소뇌 검사예요. 같은 쪽 소뇌 병변에서 겨냥이상·리듬 흐트러짐이 함께 나타나요.')
+
+    def pick():
+        cards = (f'<button type="button" class="mk-card" data-show="[data-ok]" data-goal style="text-align:left"><span class="mk-chip">MED_NEU_05</span><b>신경학적진찰</b><small>신경계 진찰의 순서와 소견 해석</small><span class="mk-ref">담당 교수 · AIED 교수</span></button>'
+                 '<div class="mk-card" style="opacity:.6"><span class="mk-chip">MED_NEU_06</span><b>운동이상 질환</b><small>떨림·경직·서동증의 감별</small><span class="mk-ref">담당 교수 · AIED 교수</span></div>')
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>신경과학</h3></div>' + crumb('과목 선택') + '</div><p class="mk-ref">맡은 과목이 카드로 보여요. 왼쪽 「과목 카테고리」에서 분류를 바꿀 수 있어요.</p>'
+                f'<div class="mk-two">{cards}</div>' + toast('data-ok', '과목 대시보드가 열려요. 맡은 과목이 없으면 운영자에게 담당 교수 등록을 요청해요.'))
+        return frame(TH, sd('과목 카테고리', CAT, 'neu'), (BR, '과목 선택'), main)
+
+    def dash():
+        T = [('edit', '수업 자료 생성', 'AI로 강의록·팟캐스트·케이스·퀴즈 만들기'), ('doc', '수업 자료 편집', '세션 확정 · 학생 공개 · 슬라이드 올리기'), ('user', '수업 진행', '수업 QR · 자료 보기 · 퀴즈 배포'), ('chart', '학습 분석', '학습목표(LO) 달성 현황')]
+        tiles = ''.join(f'<button type="button" class="mk-tile" data-on data-show="[data-tl]"{" data-goal" if k == 0 else ""}>{ic(i, 22)}<b>{t}</b><small>{d}</small></button>' for k, (i, t, d) in enumerate(T))
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>신경학적진찰</h3></div>' + crumb('신경과학', '신경학적진찰') + '</div><p class="mk-center" style="margin:4px auto"><span class="mk-ref">MED_NEU_05 · 담당 교수 AIED 교수</span></p>'
+                f'<div class="mk-tiles">{tiles}</div>' + toast('data-tl', '처음 쓰는 과목이면 「수업 자료 생성」부터 시작해요.'))
+        return frame(TH, sd('과목 카테고리', CAT, 'neu'), (BR, '과목 대시보드'), main)
+
+    def make():
+        lo = ''.join(f'<span>{k + 1}. {t}</span>' for k, t in enumerate(LOS))
+        ai_on = ''.join(f'<button type="button" class="mk-rowbtn on" data-tg><span>{t}</span><small>ON</small></button>' for t in ['강의록', '팟캐스트', '임상 케이스', '사전 퀴즈', '사후 평가 퀴즈'])
+        books = '<button type="button" class="mk-rowbtn" data-tg><span>신경학적 진찰 교재.pdf</span><small>OFF</small></button>'
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>1단계 · 자료 선택</h3></div><span class="mk-chip">세션: 새로 만들기</span></div>'
+                f'<div class="mk-two"><div class="mk-box"><div class="mk-row"><b>학습 목표</b><span class="mk-pills"><button type="button" data-tg>Bloom\'s Taxonomy <small>OFF</small></button></span></div>{lo}</div>'
+                f'<div class="mk-box"><b>생성할 AI 콘텐츠</b>{ai_on}<span class="mk-ref">끄면 생성 시간이 줄어요.</span></div></div>'
+                f'<div class="mk-two"><div class="mk-box" id="mkbk"><b>핵심 강의 교재</b>{books}<span class="mk-ref">새 교재는 「PDF 업로드」 뒤 처리가 끝나야 고를 수 있어요.</span></div>'
+                '<div class="mk-box"><b>부가 연구 자료 및 논문</b><button type="button" class="mk-rowbtn" data-tg><span>뇌신경 검사 강의자료.pdf</span><small>OFF</small></button><span class="mk-ref">선택 사항</span></div></div>'
+                '<p class="mk-demo" data-need hidden>핵심 강의 교재를 1개 이상 골라 주세요.</p><button type="button" class="mk-btn wide" data-allon="#mkbk" data-wait="[data-mk]" data-show="[data-made]" data-goal>AI 콘텐츠 생성 시작 (5종)</button>'
+                '<p class="mk-note" data-mk hidden><span>데이터 생성 중… 현재 작업: Podcast – 제목 생성 중</span></p>'
+                '<div class="mk-box tint" data-made hidden><b>생성이 끝나 2단계(자료 확인)로 넘어가요</b><span>5종 기준 보통 5~7분, 길면 20분 정도 걸려요. 생성 중에는 페이지를 옮기거나 새로고침하지 마세요.</span><span class="mk-eg">체험판은 바로 끝나요</span></div>')
+        return frame(TH, '', (BR, '수업 자료 생성 · 1단계'), main)
+
+    def confirm():
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>2단계 · 자료 확인</h3></div><span class="mk-chip">생성 유형 5종</span></div>'
+                '<div class="mk-two"><div class="mk-box"><b>학생들에게 배포할 자료</b><button type="button" class="mk-rowbtn" data-tg><span>신경학적 진찰 교재.pdf</span><small>OFF</small></button><button type="button" class="mk-rowbtn" data-tg><span>뇌신경 검사 강의자료.pdf</span><small>OFF</small></button><span class="mk-ref">체크한 파일은 학생 「학습 자료」 탭에서 내려받아요.</span></div>'
+                '<div class="mk-box"><b>YouTube 영상 등록</b><label class="mk-f">URL<input type="text" placeholder="https://youtube.com/…" autocomplete="off" readonly data-ro></label><span class="mk-chip">+ 동영상 업로드 (MP4·MOV·WebM)</span><span class="mk-chip">+ 강의 자료 업로드 (PDF·PPTX, 300MB 이하)</span></div></div>'
+                '<button type="button" class="mk-btn wide" data-show="[data-cf]" data-goal>자료 확정 및 편집 진행</button>'
+                + toast('data-cf', '이번 생성 결과가 과목의 세션으로 등록·확정되고 편집 화면으로 넘어가요. 이전 확정 세션은 자동으로 풀려요.')
+                + '<p class="mk-ref">이 화면은 떠나면 다시 열 수 없어요. 여기서 확정해 주세요.</p>')
+        return frame(TH, '', (BR, '수업 자료 생성 · 2단계'), main)
+
+    def publish():
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>팟캐스트 관리</h3></div><span class="mk-row"><span class="mk-chip">확정 ✓</span>'
+                '<button type="button" class="mk-btn sm" data-on data-set="#mkpub|학생 공개 ON" data-show="[data-pb]" data-goal><span id="mkpub">학생 비공개</span></button><span class="mk-chip">삭제</span></span></div>'
+                '<div class="mk-row"><span class="mk-ref">세션 · 2026. 11. 10. 오후 2:30 생성</span><span class="mk-chip">편집</span><span class="mk-chip">◀ ▶ 팟캐스트 재생성</span></div>'
+                '<div class="mk-box"><b>생성 영상 · 신경학적 진찰의 핵심 포인트</b>' + fig('pod', '팟캐스트 장면 그림: 의사가 손가락을 들어 환자의 눈 움직임을 진찰하는 모습과 뇌, 진찰 동작 아이콘', 520) + '<span class="mk-eg">매뉴얼 화면 속 생성 장면</span></div>'
+                + toast('data-pb', '학생 학습 화면에 이 세션의 강의록·팟캐스트가 나타나요. 퀴즈는 수업 진행에서 따로 「퀴즈 시작」을 눌러야 열려요.'))
+        return frame(TH, sd('수업 자료 편집', EDIT, 'pod'), (BR, '수업 자료 편집'), main)
+
+    def qr():
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>팟캐스트</h3></div><span class="mk-row"><span class="mk-chip">자료 수정</span><button type="button" class="mk-btn sm" data-show="[data-qr]" data-goal>' + ic('qr', 14) + ' 수업 QR</button></span></div>'
+                '<div class="mk-two"><div class="mk-box">' + fig('pod', '팟캐스트 재생 화면 그림', 360) + '<span class="mk-ref">재생 버튼으로 오디오·영상을 틀고 대본·주요 키워드를 함께 보여 줘요.</span></div>'
+                '<div class="mk-box" data-qr hidden style="align-items:center;text-align:center"><b>수업 QR</b><div style="width:120px;height:120px;border-radius:8px;background:repeating-conic-gradient(#0f172a 0 25%,#fff 0 50%) 0 0/24px 24px"></div><span class="mk-ref">학생이 휴대폰으로 스캔해 로그인하면 이 과목 학습 화면으로 들어와요.</span><span class="mk-st">5분 뒤 만료 · 늦게 온 학생은 다시 발급</span><span class="mk-eg">체험용 그림 QR</span></div></div>')
+        return frame(TH, sd('수업 진행', LIVE, 'pod'), (BR, '수업 진행'), main)
+
+    def quiz():
+        bars = ''.join(f'<div class="mk-bar2"><span>{chr(65 + k)}</span><i style="--v:{v}%"></i><b>{v}%</b></div>' for k, v in enumerate([0, 83, 17, 0]))
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>사후 퀴즈</h3></div><span class="mk-chip">수업 QR</span></div>'
+                '<div class="mk-box" data-q0><b>퀴즈를 시작할 준비가 되었나요?</b><div class="mk-stats"><div class="mk-stat"><small>참여 학생</small><b>0명</b></div><div class="mk-stat"><small>총 문항 수</small><b>5개</b></div></div>'
+                '<button type="button" class="mk-btn" data-hide="[data-q0]" data-show="[data-q1]">퀴즈 시작</button></div>'
+                '<div class="mk-box" data-q1 hidden><div class="mk-row"><b>퀴즈가 배포 중입니다</b><span class="mk-st ok">참여 학생 6/6명</span></div><span class="mk-ref">학생은 제출 직후 자기 결과를 볼 수 있어요. 제출이 끝나면 1~2분 여유를 두고 중지해요.</span>'
+                '<button type="button" class="mk-btn line" data-hide="[data-q1]" data-show="[data-q2]">배포 중지</button></div>'
+                '<div class="mk-box" data-q2 hidden><div class="mk-row"><b>문제 1 / 5</b><span class="mk-chip">퀴즈 배포가 종료되었습니다</span></div><p>' + Q[0] + '</p>' + fig('cereb', '소뇌 기능 검사 그림: 손가락-코-손가락 검사와 발뒤꿈치-정강이 검사', 240)
+                + '<button type="button" class="mk-btn" data-show="[data-q3]" data-goal>정답 보기</button>'
+                f'<div class="mk-box tint" data-q3 hidden><b>정답 {Q[2]} · {Q[1][1]}</b><div class="mk-bars">{bars}</div><span>{Q[3]}</span><span class="mk-eg">체험용 예시 응답 비율</span></div></div>')
+        return frame(TH, sd('수업 진행', LIVE, 'post'), (BR, '수업 진행 · 사후 퀴즈'), main)
+
+    def analysis():
+        L = [('LO1 진찰 구성 요소', 92, ''), ('LO2 뇌신경 검사 순서', 81, ''), ('LO3 병변 부위 추정', 58, 'Q4 오답률 50%')]
+        rows = ''.join(f'<button type="button" class="mk-rowbtn" data-on data-hide="[data-lo]" data-show="[data-lo={chr(39)}{k}{chr(39)}]"{" data-goal" if v < 70 else ""}><span>{t}</span><span class="mk-st{" ok" if v >= 70 else ""}">{v}%</span></button>' for k, (t, v, w) in enumerate(L))
+        det = ''.join(f'<div class="mk-box tint" data-lo="{k}" hidden><b>{t} · 정답률 {v}%</b><span>{"목표치(70%)를 넘었어요." if v >= 70 else "목표치(70%)에 못 미쳐요. 오답 TOP 문항: " + w + ". 아래 문항별 오답 현황에서 오답이 몰린 보기를 확인해 다음 수업에서 보충해요."}</span></div>' for k, (t, v, w) in enumerate(L))
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>학습성과</h3></div><span class="mk-chip">' + ic('down', 14) + ' 학생 응답 다운로드</span></div>'
+                '<div class="mk-stats"><div class="mk-stat"><small>수강생</small><b>6명</b></div><div class="mk-stat"><small>문항 수</small><b>5개</b></div><div class="mk-stat"><small>전체 정답률</small><b>77%</b></div></div>'
+                f'<div class="mk-box"><b>학습목표(LO) 달성 현황 · 목표치 70%</b><div class="mk-opts">{rows}</div></div>{det}<span class="mk-eg">체험용 예시 수치 · 분석은 사후 퀴즈 응답 기준이에요</span>')
+        return frame(TH, side(BR, '', [('', [('home', 'home', '과목 대시보드'), ('an', 'chart', '학습 분석')])], 'an', user=('AIED 교수', 'aied_prof')), (BR, '학습 분석'), main)
+
+    def stu():
+        opts = ''.join(f'<button type="button" class="mk-opt" data-on><b>{chr(65 + k)}</b> {o}</button>' for k, o in enumerate(Q[1]))
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>사후퀴즈</h3></div><span class="mk-chip">문제 5 / 5</span></div>'
+                f'<div class="mk-box"><p>{Q[0]}</p>' + fig('clinic', '진료 장면 그림: 의사가 고령 환자를 진찰하는 모습', 240) + f'<div class="mk-opts" data-pq>{opts}</div>'
+                '<p class="mk-demo" data-need hidden>보기를 하나 먼저 골라 주세요.</p><div class="mk-row"><span class="mk-btn sm line" style="cursor:default">이전 문제</span><button type="button" class="mk-btn" data-allon="[data-pq]" data-show="[data-rs]" data-goal>제출하기</button></div>'
+                f'<div class="mk-box tint" data-rs hidden><div class="mk-row"><b>사후 퀴즈 결과</b><b>4 / 5</b></div><span>정답 {Q[2]} · {Q[3]}</span><span class="mk-ref">결과 화면은 저장되지 않아요. 다른 탭으로 가거나 교수가 배포를 끝내면 다시 볼 수 없어요.</span></div></div>')
+        return frame(TH, sd('학습 메뉴', STU, 'post', prof=False), (BR, '학습 화면 · 휴대폰에서도 같아요'), main)
+
     return [
-        dict(title='수업 전·중·후를 하나로', text='콘텐츠 생성 → 검수 → 배포 → 학습 → 분석 → 재생성의 흐름으로 의학교육 수업 전 과정을 지원해요. Flipped Learning과 TBL을 함께 적용해요. (I-3)', do='흐름의 첫 단계 「콘텐츠 생성」을 눌러 설명을 확인해 보세요.', ui=flow(), img=I + 'm1.jpg'),
-        dict(title='학생은 QR로 바로 들어와요', text='교수님이 수업 QR을 띄우면 학생은 스마트폰으로 스캔해 로그인하고 수업에 들어와요. (II-1 QR 로그인)', do='아이디 칸에 아무 아이디나 쓰고 「로그인」을 눌러 보세요.', ui=qr(), img=I + 'm2.jpg'),
-        dict(title='교수자 대시보드에서 시작해요', text='코스를 고르면 수업 자료 생성, 자료 편집, 수업 진행, 학습 분석 네 가지 기능을 타일로 골라요. (III-2)', do='네 가지 기능 가운데 「수업 자료 생성」을 눌러 보세요.', ui=dash(), img=I + 'm3.jpg'),
-        dict(title='AI로 수업 자료를 만들어요', text='학습 목표와 교재(PDF)를 고르면 AI가 팟캐스트, 강의노트, 퀴즈, 임상 증례를 자동으로 만들어요. (III-3 1단계)', do='교재를 눌러 고른 뒤 「AI 콘텐츠 생성 시작」을 눌러 보세요.', ui=make(), img=I + 'm4.jpg'),
-        dict(title='만든 콘텐츠를 확인해요', text='팟캐스트, 사전퀴즈, 케이스, 사후퀴즈를 탭별로 검토해요. 「편집」으로 고친 뒤 「완료」를 눌러야 저장돼요. (III-3 2단계)', do='「사전퀴즈 검토」 탭을 눌러 생성된 퀴즈를 검토해 보세요.', ui=review(), img=I + 'm5.jpg'),
-        dict(title='팟캐스트로 영상을 만들어요', text='필요하면 팟캐스트를 바탕으로 수업용 영상을 만들어요. 타임라인 위치마다 이미지를 넣고 「영상 생성」을 눌러요. (III-3)', do='「영상 생성」을 눌러 보세요.', ui=video(), img=I + 'm6.jpg'),
-        dict(title='자료를 고치고 저장해요', text='이미 만든 자료를 세션별로 고르고 바로 수정해요. 「완료」를 누르지 않으면 저장되지 않아요. (III-4)', do='「완료」를 눌러 고친 내용을 저장해 보세요.', ui=edit(), img=I + 'm7.jpg'),
-        dict(title='수업을 진행해요', text='사전학습 확인 → 강의 → 사전 평가 → TBL 토론 → 사후 평가 순서로 탭을 넘기며 수업해요. (III-5)', do='왼쪽 「지식 예열하기」 탭을 눌러 사전퀴즈 결과를 보세요.', ui=live(), img=I + 'm8.jpg'),
-        dict(title='학생은 사후퀴즈로 이해도를 점검해요', text='학생 화면은 학습 자료, 팟캐스트, 사전퀴즈, 사후퀴즈 탭이에요. 사후퀴즈는 한 문항씩 풀고 마지막에 제출하면 점수와 해설이 나와요. (IV)', do='보기를 하나 고르고 「제출하기」를 눌러 보세요.', ui=stu(), img=I + 'm9.jpg'),
+        dict(title='맡은 과목을 골라요', text='https://mlx.co.kr 에 로그인하면 교수·학생 모두 「과목 선택」 화면으로 와요. 과목 카드를 누르면 그 과목의 대시보드가 열려요. (매뉴얼 1.2 · 2.1)', do='「신경학적진찰」 과목 카드를 눌러 보세요.', ui=pick(), img=I + 'm1.jpg'),
+        dict(title='대시보드에서 기능을 골라요', text='수업 자료 생성 · 수업 자료 편집 · 수업 진행 · 학습 분석, 네 카드가 기능 메뉴예요. 처음 쓰는 과목이면 「수업 자료 생성」부터 해요. (2.2)', do='「수업 자료 생성」 카드를 눌러 보세요.', ui=dash(), img=I + 'm2.jpg'),
+        dict(title='교재를 고르고 AI 생성을 시작해요', text='학습 목표를 확인하고 만들 콘텐츠 5종(강의록·팟캐스트·임상 케이스·사전 퀴즈·사후 평가 퀴즈)을 고른 뒤, 핵심 강의 교재를 1개 이상 선택해요. (2.3 · 2.4 · 2.5)', do='「신경학적 진찰 교재.pdf」를 눌러 고른 뒤 「AI 콘텐츠 생성 시작」을 눌러 보세요.', ui=make(), img=I + 'm3.jpg'),
+        dict(title='2단계에서 자료를 확정해요', text='학생에게 줄 부가자료를 체크하고, 유튜브·동영상·강의 자료를 덧붙인 뒤 「자료 확정 및 편집 진행」으로 세션을 확정해요. 과목당 확정 세션은 1개예요. (2.6)', do='「자료 확정 및 편집 진행」을 눌러 보세요.', ui=confirm(), img=I + 'm4.jpg'),
+        dict(title='「학생 공개」를 켜야 학생에게 보여요', text='확정만으로는 학생에게 보이지 않아요. 편집 화면 오른쪽 위 「학생 공개」 토글을 켜야 학생 학습 화면에 강의록·팟캐스트가 나타나요. (2.7 · 2.9)', do='오른쪽 위 「학생 비공개」 단추를 눌러 「학생 공개」로 바꿔 보세요.', ui=publish(), img=I + 'm5.jpg'),
+        dict(title='수업 QR로 학생을 불러요', text='수업 진행 화면 오른쪽 위 「수업 QR」을 누르면 학생 접속용 QR이 크게 떠요. QR은 5분 뒤 만료되니 늦게 온 학생이 있으면 다시 발급해요. (2.11 · 2.12)', do='「수업 QR」을 눌러 보세요.', ui=qr(), img=I + 'm6.jpg'),
+        dict(title='퀴즈를 배포하고 정답을 함께 봐요', text='「퀴즈 시작」을 누르면 학생 화면에 문항이 열리고, 「배포 중지」 뒤 「결과 보기 · 정답 보기」로 보기별 응답 비율과 해설을 함께 짚어요. (2.16 ~ 2.19)', do='「퀴즈 시작」 → 「배포 중지」 → 「정답 보기」 순서로 눌러 보세요.', ui=quiz(), img=I + 'm7.jpg'),
+        dict(title='학습목표별 달성도를 확인해요', text='학습 분석(학습성과)에서 수강생·문항 수·전체 정답률과 학습목표(LO)별 정답률을 목표치 70%와 비교해요. 오답 TOP 문항으로 다음 수업에서 보충할 곳을 찾아요. (2.20)', do='목표치에 못 미친 「LO3 병변 부위 추정」을 눌러 보세요.', ui=analysis(), img=I + 'm8.jpg'),
+        dict(title='학생은 휴대폰으로 사후퀴즈를 풀어요', text='학생 학습 메뉴는 학습 자료·강의록·팟캐스트·사전퀴즈·케이스·사후퀴즈·슬라이드 7개예요. 퀴즈는 교수가 배포한 동안에만 열리고, 제출하면 맞힌 수와 해설이 바로 나와요. (3.2 ~ 3.6)', do='보기를 하나 고르고 「제출하기」를 눌러 보세요.', ui=stu(), img=I + 'm9.jpg'),
+    ]
+
+def _llm():
+    """HAI-LLM 데모 시나리오 화면 안내서(2026. 10. 16.) S1~S10 순서·화면대로 만든 9개 미션. 데모 자료는 모두 가상."""
+    TH = '--mk:#4f46e5;--mk-side:#f8fafc'
+    I = 'media/walk/hai-llm/'
+    NAV = [('new', 'edit', '새 대화'), ('bot', 'chat', '챗봇 둘러보기'), ('my', 'user', '내 챗봇'), ('ppt', 'doc', '발표 자료'), ('made', 'mark', '만든 것'), ('mem', 'clip', '내 기억')]
+    def sd(active, prof=True):
+        return side('HAI-LLM', '', [('', NAV)], active, user=(('데모 교수님', '교직원') if prof else ('데모 학생', '학생')), light=True)
+    def top(model='GPT-5 nano · 무제한', extra=''):
+        return f'<div class="mk-topbar"><div class="mk-h"><h3>데모 교수님, 안녕하세요. 무엇이 궁금하신가요?</h3></div><span class="mk-row"><span class="mk-chip">{model}</span><span class="mk-chip">{ic("bell", 14)} 크레딧 1,200</span>{extra}</span></div>'
+    def models():
+        M = [('OpenAI', 'GPT-5 nano', '무제한', '빠른 일상 질문'), ('Google', 'Gemini 3.8 Flash', '₩', '긴 문서 요약·빠른 답'), ('Anthropic', 'Claude Haiku 5.5', '₩', '글쓰기·추론'), ('Upstage', 'Solar Pro', '₩', '한국어 문서')]
+        rows = ''.join(f'<button type="button" class="mk-rowbtn" data-on data-hide="[data-mc]" data-show="[data-mc={chr(39)}{k}{chr(39)}]"{" data-goal" if k == 1 else ""}><span>{m} <small>{c}</small></span><span class="mk-chip">{p}</span></button>' for k, (c, m, p, d) in enumerate(M))
+        cards = ''.join(f'<div class="mk-box tint" data-mc="{k}" hidden><b>{m}</b><span>잘하는 것 · {d}</span><span class="mk-ref">{"크레딧을 쓰지 않는 무제한 모델(하루 상한 안에서)" if p == "무제한" else "보통 질문 한 번에 약 1~10 크레딧 · 고르기 전에 요금이 보여요"}</span></div>' for k, (c, m, p, d) in enumerate(M))
+        main = (top() + '<div class="mk-box"><div class="mk-row"><b>모델 고르기</b><span class="mk-ref">약 90종 · 제작사별로 묶었어요</span></div><div class="mk-pills"><span class="on">전체</span><span>무제한</span><span>추천</span></div>'
+                f'<label class="mk-f"><input type="text" placeholder="모델 또는 제작사 검색" readonly data-ro></label><div class="mk-opts">{rows}</div>{cards}</div><span class="mk-eg">체험용 예시 목록 · 실제 모델 수와 요금은 운영 화면 기준</span>')
+        return frame(TH, sd('new'), ('HAI-LLM', '모델 선택'), main)
+    def compare():
+        main = (top('나란히 비교') + '<div class="mk-two"><div class="mk-box"><div class="mk-row"><b>GPT-5 nano</b><span class="mk-chip">무제한 (크레딧 없음)</span></div><span class="mk-ref" data-cp hidden>천천히 숨을 내쉬며 첫 문장을 미리 외워 두면 긴장이 줄어요.</span><span class="mk-st ok" data-cp hidden>0 크레딧</span></div>'
+                '<div class="mk-box"><div class="mk-row"><b>Gemini 3.8 Flash</b><span class="mk-chip">입력·출력 크레딧 / 1K 토큰</span></div><span class="mk-ref" data-cp hidden>청중 대신 아는 얼굴 한 명을 보며 연습한 순서대로 말해 보세요.</span><span class="mk-st" data-cp hidden>2 크레딧</span></div></div>'
+                '<div class="mk-box"><span>“발표 수업에서 긴장을 줄이는 방법을 한 문장으로만 알려 줘.”</span><button type="button" class="mk-btn" data-wait="[data-cw]" data-show="[data-cp]" data-goal>보내기</button><p class="mk-note" data-cw hidden><span>두 모델이 답을 쓰는 중…</span></p></div>'
+                '<span class="mk-eg">체험용 예시 답 · 같은 질문도 모델마다 답과 비용이 달라요</span>')
+        return frame(TH, sd('new'), ('HAI-LLM', '나란히 비교'), main)
+    def rag():
+        main = (top() + '<div class="mk-box"><div class="mk-row"><span class="mk-chip">' + ic('clip', 14) + ' [가상] 생성형 AI와 교육 강의계획서.hwpx · 내 문서</span></div><span>“이 수업에서 중간고사와 기말고사는 언제 치르고, 그때 AI를 써도 되나요? 출석은 어떻게 처리하나요?”</span>'
+                '<button type="button" class="mk-btn" data-wait="[data-rw]" data-show="[data-ra]" data-goal>보내기</button><p class="mk-note" data-rw hidden><span>8초 동안 생각함 · 올리신 문서에서 찾은 근거</span></p></div>'
+                '<div class="mk-box tint" data-ra hidden><b>올리신 문서 2곳을 참고했습니다</b><span class="mk-ref">[1] 강의계획서 · 평가 방법 — 중간고사 8주차, 기말고사 15주차(AI 사용 금지)</span><span class="mk-ref">[2] 강의계획서 · 출석 — 1/4 이상 결석 시 F, 지각 3회는 결석 1회</span>'
+                '<span>중간고사는 8주차, 기말고사는 15주차에 치르며 두 시험 모두 AI를 쓸 수 없어요 [1]. 수업의 1/4 이상 결석하면 F이고, 지각 3회는 결석 1회로 처리해요 [2].</span><span class="mk-chip">OpenAI · GPT-5 nano · AI 생성 · 0 크레딧</span></div><span class="mk-eg">데모용 가상 강의계획서</span>')
+        return frame(TH, sd('new'), ('HAI-LLM', '내 문서로 답하기'), main)
+    def bot():
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>생성형 AI와 교육 수업 도우미</h3></div><span class="mk-row"><span class="mk-st ok">배포됨</span><span class="mk-chip">내리기</span></span></div>'
+                '<div class="mk-two"><div class="mk-box"><label class="mk-f">역할(지시문)<textarea readonly>올린 강의계획서·과제 안내를 근거로 답하세요. 문서에 없는 내용은 지어내지 말고 담당 교수에게 확인하라고 답하세요.</textarea></label>'
+                '<div class="mk-row"><span class="mk-chip">모델 · GPT-5 nano</span><span class="mk-chip">누가 쓸 수 있나 · 우리 기관 전체</span></div><span class="mk-ref">지식베이스 · 강의계획서, 과제와 팀 프로젝트 안내, 생성형 AI 활용 가이드 요약</span></div>'
+                '<div class="mk-box"><b>시험해 보기</b><button type="button" class="mk-rowbtn" data-on data-show="[data-bt]"><span>과제 1의 제출 기한은 언제인가요?</span></button><button type="button" class="mk-rowbtn" data-on data-show="[data-bn]" data-goal><span>기말고사 범위가 어디까지인가요?</span></button>'
+                '<div class="mk-box tint" data-bt hidden><span>과제 1의 제출 기한은 6주차 금요일 23:59입니다 [1].</span><span class="mk-ref">[1] 과제와 팀 프로젝트 안내</span></div>'
+                '<div class="mk-box tint" data-bn hidden><span>문서에 없습니다. 담당 교수에게 확인해 주세요.</span><span class="mk-ref">문서에 없는 것은 지어내지 않고 안내해요.</span></div></div></div><span class="mk-eg">데모용 가상 자료</span>')
+        return frame(TH, sd('my'), ('HAI-LLM', '내 챗봇'), main)
+    def hwp():
+        main = ('<div class="mk-topbar"><div class="mk-h"><h3>한글 편집기</h3></div><span class="mk-row"><span class="mk-chip">' + ic('down', 14) + ' 내려받기 .hwpx</span></span></div>'
+                '<div class="mk-two" style="grid-template-columns:220px minmax(0,1fr)"><div class="mk-box"><div class="mk-pills"><span class="on">AI로 고치기</span><span>빈칸 채우기</span></div><label class="mk-f">부탁<textarea readonly>장소를 학생회관 3층 대강당으로 바꿔 줘</textarea></label>'
+                '<button type="button" class="mk-btn" data-wait="[data-hw]" data-hide="[data-old]" data-show="[data-new]" data-goal>문서 안에서 고치기</button><p class="mk-note" data-hw hidden><span>고칠 곳을 찾는 중…</span></p>'
+                + toast('data-new', '1곳을 고치고 저장했습니다 · 학생회관 2층 대강당 → 학생회관 3층 대강당') + '</div>'
+                '<div class="mk-box" style="background:#fff"><b style="text-align:center">2027학년도 신입생 환영회 안내</b><span class="mk-ref">수신 각 학과장 · [참조]</span>'
+                '<div class="mk-opts" style="gap:4px"><span>일시 · 3월 3일(수) 15:00</span><span data-old>장소 · 학생회관 2층 대강당</span><span data-new hidden style="background:#fef9c3">장소 · 학생회관 3층 대강당</span><span>대상 · 신입생과 학과 임원</span><span>문의 · 학생지원팀</span></div>'
+                '<span class="mk-ref">AI는 고칠 곳만 찾고 편집기가 그 글자만 바꿔요. 표와 서식은 그대로예요.</span></div></div>')
+        return frame(TH, sd('made'), ('HAI-LLM', '한글 문서 쓰기 · 고치기'), main)
+    def ppt():
+        main = (top('발표 자료') + '<div class="mk-two"><div class="mk-box"><label class="mk-f">주제 또는 원고<textarea readonly>생성형 AI와 교육 — 1주차 수업 소개</textarea></label><b>템플릿</b><div class="mk-pills"><button type="button" class="on" data-on>파랑 강의형</button><button type="button" data-on>노랑 포인트</button><button type="button" data-on>단정한 흰색</button></div>'
+                '<span class="mk-ref">무제한 모델 · 크레딧 없음 · 8장 · 16:9</span><button type="button" class="mk-btn" data-wait="[data-pw]" data-show="[data-pd]" data-goal>슬라이드 만들기</button><p class="mk-note" data-pw hidden><span>슬라이드를 만드는 중…</span></p></div>'
+                '<div class="mk-box" data-pd hidden style="background:#eef2ff"><b style="font-size:20px">생성형 AI와 교육 — 1주차</b><span>수업 소개</span><span class="mk-ref">1 / 9 · ← → 로 넘겨 보기</span><div class="mk-row"><span class="mk-chip">발표하기</span><span class="mk-chip">' + ic('down', 14) + ' .pptx 내려받기</span></div><span class="mk-eg">내용은 모델이 쓴 초안이에요. 숫자·이름·날짜는 발표 전에 확인해요</span></div></div>')
+        return frame(TH, sd('ppt'), ('HAI-LLM', '발표 자료'), main)
+    def study():
+        opts = ''.join(f'<button type="button" class="mk-opt" data-on><b>{k + 1}</b> {o}</button>' for k, o in enumerate(['AI가 쓴 부분은 따로 밝히지 않아도 된다', '쓴 도구·질문·고친 부분을 ‘AI 활용 내역’으로 밝힌다', '시험 중에도 AI를 자유롭게 쓸 수 있다']))
+        main = (top('학습 도우미').replace('데모 교수님', '데모 학생') + '<div class="mk-box"><div class="mk-pills"><span>요약</span><span class="on">퀴즈</span><span>플래시카드</span></div><div class="mk-row"><b>퀴즈 1 / 9</b><span class="mk-st ok">완료 · 0 크레딧</span></div>'
+                f'<p>[가상] 생성형 AI 활용 가이드에 따르면, 과제에 AI를 썼을 때 해야 할 일은?</p><div class="mk-opts" data-sq>{opts}</div><p class="mk-demo" data-need hidden>보기를 하나 골라 주세요.</p>'
+                '<button type="button" class="mk-btn" data-check="[data-sq]|1" data-goal>정답 확인</button><div class="mk-box tint" data-right hidden><b>정답입니다.</b><span>가이드는 쓴 도구·질문·고친 부분을 부록으로 밝히라고 안내해요.</span></div><div class="mk-box tint" data-wrong hidden><b>정답은 2번입니다.</b><span>가이드는 쓴 도구·질문·고친 부분을 부록으로 밝히라고 안내해요.</span></div>'
+                '<span class="mk-ref">모델이 자료를 잘못 읽을 수 있으니 시험 범위나 과제로 쓰기 전에 원문과 대조해 주세요.</span></div>')
+        return frame(TH, sd('new', prof=False), ('HAI-LLM', '학습 도우미'), main)
+    def form():
+        F = [('성명', '홍길동', 'AI'), ('학번', '20260001', 'AI'), ('학과', '컴퓨터공학과', 'AI'), ('정정 사유', '전공필수 과목과 시간이 겹침', 'AI'), ('신청일', '오늘 날짜', 'AI'), ('연락처', '', '비움'), ('신청인 서명', '', '직접')]
+        rows = ''.join(f'<div class="mk-row"><span>{n}</span><span class="mk-chip">{v or "—"}</span><span class="mk-st{" ok" if t == "AI" else ""}">{t}</span></div>' for n, v, t in F)
+        main = (top('한글 문서').replace('데모 교수님', '데모 학생') + '<div class="mk-box"><b>‘[가상] 수강 정정 신청서 양식’에 넣을 값</b><span class="mk-ref">AI에게는 칸 이름과 부탁만 보내요. 부탁에 없던 연락처는 지어내지 않고 비워 두고, 서명 칸은 직접 넣어요.</span>'
+                f'{rows}<button type="button" class="mk-btn" data-show="[data-fm]" data-goal>양식에 넣기 (5칸)</button>' + toast('data-fm', '5칸을 넣었어요. 채운 판은 새 한글 문서로 저장되고 올린 양식은 그대로예요.') + '</div><span class="mk-eg">데모용 가상 이름·학번</span>')
+        return frame(TH, sd('new', prof=False), ('HAI-LLM', '양식 빈칸 채우기'), main)
+    def pii():
+        main = (top().replace('데모 교수님', '데모 학생') + '<div class="mk-box"><span id="mkpii">제 주민등록번호는 900101-1234567 입니다. 수강신청 도와주세요.</span>'
+                '<p class="mk-demo" style="display:block;background:#fee2e2;color:#991b1b">주민등록번호로 보이는 번호가 있어 보내지 않았습니다 — 대화 기록과 모델 회사로 가지 않게 뒷자리를 가려 주세요.</p>'
+                '<button type="button" class="mk-btn" data-set="#mkpii|제 주민등록번호는 900101-1****** 입니다. 수강신청 도와주세요." data-show="[data-pm]" data-goal>뒷자리 가리기</button>'
+                + toast('data-pm', '번호 뒷자리가 가려졌어요. 「질문 보내기」를 다시 눌러야 가린 글이 보내져요.') + '</div>'
+                '<div class="mk-box"><b>임시 채팅</b><span class="mk-ref">목록·검색·내보내기에 남지 않고, 기억을 쓰지도 만들지도 않으며, 로그아웃하면 지워져요.</span></div><span class="mk-eg">체험용 가상 번호</span>')
+        return frame(TH, sd('new', prof=False), ('HAI-LLM', '개인정보 보호'), main)
+    return [
+        dict(title='약 90종 모델 가운데 골라요', text='입력창의 모델 이름 단추를 누르면 「모델 고르기」 창이 열려요. 제작사별로 묶여 있고, 모델마다 잘하는 일과 예상 크레딧이 보여요. (S1)', do='「Gemini 3.8 Flash」를 눌러 모델 카드를 확인해 보세요.', ui=models(), img=I + 'm1.jpg'),
+        dict(title='두 모델의 답과 비용을 나란히 견줘요', text='「+」 → 「나란히 비교」로 같은 질문을 두 모델에 던지면 답과 쓴 크레딧이 한 화면에 나와요. (S2)', do='「보내기」를 눌러 두 답을 비교해 보세요.', ui=compare(), img=I + 'm2.jpg'),
+        dict(title='올린 문서를 근거로 출처와 함께 답해요', text='「+」 → 「내 문서에서 붙이기」로 강의계획서를 붙이면, 답 위에 근거 상자와 [1] [2] 출처 번호가 함께 나와요. (S3)', do='「보내기」를 눌러 근거와 답을 확인해 보세요.', ui=rag(), img=I + 'm3.jpg'),
+        dict(title='코드 없이 수업 도우미 챗봇을 만들어요', text='「내 챗봇」에서 이름·역할(지시문)·모델·공개 범위·지식 문서를 정하고 배포해요. 문서에 없는 것은 지어내지 않고 교수에게 확인하라고 답해요. (S4 · S7)', do='「시험해 보기」에서 「기말고사 범위가 어디까지인가요?」를 눌러 보세요.', ui=bot(), img=I + 'm4.jpg'),
+        dict(title='한글(HWP) 공문을 쓰고 AI로 고쳐요', text='「도구」 → 「한글 문서」로 공문을 .hwpx로 쓰고, 편집기 왼쪽 「AI로 고치기」에 부탁하면 고칠 곳만 바꿔요. 표와 서식은 그대로예요. (S5)', do='「문서 안에서 고치기」를 눌러 장소를 바꿔 보세요.', ui=hwp(), img=I + 'm5.jpg'),
+        dict(title='주제만 적으면 발표 자료가 나와요', text='사이드바 「발표 자료」에서 주제를 적고 템플릿을 고르면 슬라이드(pptx)를 만들어요. 발표 모드로 바로 열거나 내려받아요. (S6)', do='「슬라이드 만들기」를 눌러 보세요.', ui=ppt(), img=I + 'm6.jpg'),
+        dict(title='학생은 자료로 퀴즈를 풀어요', text='학생이 문서를 붙이고 「학습 도우미」를 켜면 요약·퀴즈·플래시카드를 만들어 줘요. 원문과 대조하라는 안내도 함께 보여요. (S8)', do='알맞은 보기를 고르고 「정답 확인」을 눌러 보세요.', ui=study(), img=I + 'm7.jpg'),
+        dict(title='행정 양식의 빈칸을 채워요', text='신청서 양식을 붙이고 「한글 문서」로 부탁하면 칸마다 AI·비움·직접을 표시해 채워요. 말하지 않은 값은 지어내지 않아요. (S9)', do='「양식에 넣기 (5칸)」을 눌러 보세요.', ui=form(), img=I + 'm8.jpg'),
+        dict(title='개인정보는 보내기 전에 막아요', text='주민등록번호처럼 보이는 번호는 모델 회사로 가기 전에 막고, 「뒷자리 가리기」로 가린 뒤 보내요. 흔적을 남기지 않는 「임시 채팅」도 있어요. (S10)', do='「뒷자리 가리기」를 눌러 보세요.', ui=pii(), img=I + 'm9.jpg'),
+    ]
+
+def _tag():
+    """HAI-Tag 데모 시나리오(2026. 10. 8.) Use Case 0~6 순서대로 만든 7개 미션. 화면 캡처는 디스플레이 콘텐츠 제출본."""
+    TH = '--mk:#2563eb;--mk-side:#0f172a'
+    I = 'media/walk/hai-tag/'
+    NAV = [('svc', 'home', '서비스 선택'), ('dash', 'chart', '대시보드'), ('flow', 'send', '사용자 흐름'), ('exit', 'down', '이탈 분석'), ('src', 'search', '유입 소스'), ('ret', 'user', '리텐션 분석'), ('fun', 'mark', '퍼널 분석'), ('tag', 'gear', '태그 관리')]
+    def sd(a): return side('HAI-Tag', 'HAI 예시대학교', [('', NAV)], a, user=('데모 운영자', '뷰어'))
+    BAR = lambda t, r='최근 7일': f'<div class="mk-topbar"><div class="mk-h"><h3>{t}</h3></div><span class="mk-row"><span class="mk-chip">{r}</span><span class="mk-chip">한국어</span><span class="mk-chip">서비스 변경</span></span></div>'
+    def svc():
+        S = [('AI Portal', 419, '+12%'), ('HAI-Mate', 286, '-38%'), ('HAI-LRS', 133, '+4%'), ('HAI-Forum', 97, '+61%')]
+        cards = ''.join(f'<button type="button" class="mk-card" data-show="[data-sv]"{" data-goal" if k == 1 else ""} style="text-align:left"><b>{n}</b><span class="mk-stat"><small>오늘 방문자</small><b>{u}</b></span><span class="mk-st{" ok" if d.startswith("+") else ""}">어제 대비 {d}</span></button>' for k, (n, u, d) in enumerate(S))
+        main = (BAR('서비스 선택', '실시간 14:30 기준') + '<div class="mk-pills"><span>이름순</span><span class="on">UU 많은 순</span></div>' + f'<div class="mk-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">{cards}</div>'
+                + toast('data-sv', '어제 대비 크게 움직인 서비스예요. 대시보드에서 어느 날 튀었는지 일별로 확인해요.') + '<span class="mk-eg">체험용 예시 수치</span>')
+        return frame(TH, sd('svc'), ('HAI-Tag', '서비스 선택'), main)
+    def dash():
+        D = [('10/01', 96), ('10/02', 63), ('10/03', 28), ('10/04', 29), ('10/05', 45), ('10/06', 150), ('10/07', 18)]
+        bars = ''.join(f'<button type="button" class="mk-rowbtn" data-on data-hide="[data-dd]" data-show="[data-dd={chr(39)}{k}{chr(39)}]"{" data-goal" if v == 150 else ""}><span>{d}</span><span class="mk-bar2" style="flex:1"><i style="--v:{v / 1.6:.0f}%"></i><b>{v}</b></span></button>' for k, (d, v) in enumerate(D))
+        det = ''.join(f'<div class="mk-box tint" data-dd="{k}" hidden><b>{d} · UU {v}명</b><span>{"평소보다 3배 넘게 튀었어요. 공지나 수업 일정과 맞춰 보면 원인을 찾을 수 있어요." if v == 150 else "평소 수준이에요."}</span></div>' for k, (d, v) in enumerate(D))
+        main = (BAR('대시보드') + '<div class="mk-stats"><div class="mk-stat"><small>UU</small><b>419</b></div><div class="mk-stat"><small>PV</small><b>1,202</b></div><div class="mk-stat"><small>이벤트</small><b>1,743</b></div><div class="mk-stat"><small>평균 체류</small><b>1.1분</b></div></div>'
+                f'<div class="mk-box"><b>일별 사용자(UU)</b><div class="mk-opts">{bars}</div></div>{det}')
+        return frame(TH, sd('dash'), ('HAI-Tag', '대시보드'), main)
+    def exitp():
+        P = [('프로그램 소개', 80), ('공모전 안내', 64), ('메인 홈', 41), ('서비스 바로가기', 12)]
+        rows = ''.join(f'<button type="button" class="mk-rowbtn" data-on data-show="[data-ex]"{" data-goal" if k == 0 else ""}><span>{n}</span><span class="mk-st{"" if v > 50 else " ok"}">이탈률 {v}%</span></button>' for k, (n, v) in enumerate(P))
+        main = (BAR('이탈 분석') + '<div class="mk-pills"><span>방문 많은 순</span><span class="on">이탈률순</span></div>' + f'<div class="mk-box"><div class="mk-opts">{rows}</div></div>'
+                + '<div class="mk-box tint" data-ex hidden><b>들어온 10명 중 8명이 다음으로 넘어가지 않고 나가요</b><span>볼 것은 있는데 다음에 할 일이 없는 페이지예요. 서비스 바로가기나 로그인 단추를 두고, 다음 주에 같은 화면에서 이탈률이 내려갔는지 확인해요.</span></div><span class="mk-eg">체험용 예시 수치</span>')
+        return frame(TH, sd('exit'), ('HAI-Tag', '이탈 분석'), main)
+    def source():
+        S = [('학내 링크(hallym.ac.kr)', 162, '71%', '1.4'), ('검색(Google)', 144, '38%', '3.2'), ('직접 방문', 146, '45%', '2.1'), ('SNS', 12, '58%', '1.7')]
+        rows = ''.join(f'<button type="button" class="mk-rowbtn" data-on data-show="[data-sr]"{" data-goal" if k == 1 else ""}><span>{n}<small>방문 {v}</small></span><span class="mk-row"><span class="mk-chip">이탈 {e}</span><span class="mk-chip">평균 {p}쪽</span></span></button>' for k, (n, v, e, p) in enumerate(S))
+        main = (BAR('유입 소스') + f'<div class="mk-box"><div class="mk-opts">{rows}</div></div>' + '<div class="mk-box tint" data-sr hidden><b>검색으로 온 사람이 더 오래 머물러요</b><span>학내 링크가 가장 많지만 금방 나가고, 검색 유입은 더 많은 페이지를 봐요. 방문자 수가 아니라 머무는 정도로 채널을 비교해요.</span></div><span class="mk-eg">체험용 예시 수치</span>')
+        return frame(TH, sd('src'), ('HAI-Tag', '유입 소스'), main)
+    def ret():
+        C = [('09/26 (수업 소개일)', ['100%', '4%', '8%', '13%', '17%', '21%']), ('09/27', ['100%', '3%', '3%', '3%', '3%', '3%']), ('09/28', ['100%', '0%', '2%', '2%', '2%', '2%'])]
+        rows = ''.join(f'<div class="mk-row"><span style="min-width:120px">{d}</span>' + ''.join(f'<span class="mk-chip">{x}</span>' for x in v) + '</div>' for d, v in C)
+        main = (BAR('리텐션 분석', '코호트: 최초 방문 · 유지: 재방문') + '<div class="mk-pills"><button type="button" class="on" data-on>기간 한정</button><button type="button" data-on>연속 유지</button><button type="button" data-on data-show="[data-rt]" data-goal>누적 도달</button></div>'
+                f'<div class="mk-box"><div class="mk-row"><span style="min-width:120px">코호트</span><span class="mk-ref">D0 · D2 · D4 · D6 · D8 · D10</span></div>{rows}</div>'
+                '<div class="mk-box tint" data-rt hidden><b>수업에서 소개한 날 들어온 학생들이 더 많이 돌아와요</b><span>누적 도달로 보면 결국 몇 %가 다시 돌아왔는지 쌓여서 보여요. 수업 연계가 서비스 정착에 효과가 있다는 근거가 돼요.</span></div><span class="mk-eg">매뉴얼 화면 속 수치를 옮긴 예시</span>')
+        return frame(TH, sd('ret'), ('HAI-Tag', '리텐션 분석'), main)
+    def funnel():
+        F = [('메인', 340, 100), ('통합 검색', 120, 35), ('서비스 바로가기', 96, 28)]
+        rows = ''.join(f'<button type="button" class="mk-rowbtn" data-on data-show="[data-fn]"{" data-goal" if k == 1 else ""}><span>{k + 1}. {n}</span><span class="mk-bar2" style="flex:1"><i style="--v:{p}%"></i><b>{v}명</b></span></button>' for k, (n, v, p) in enumerate(F))
+        main = (BAR('퍼널 분석', '전환 목표: 서비스 바로가기') + f'<div class="mk-box"><div class="mk-opts">{rows}</div></div>' + '<div class="mk-box tint" data-fn hidden><b>통합 검색 단계에서 가장 많이 빠져요 (65% 감소)</b><span>검색 결과에 바로가기를 붙이고 같은 퍼널로 전환율을 다시 봐요.</span></div><span class="mk-eg">체험용 예시 수치</span>')
+        return frame(TH, sd('fun'), ('HAI-Tag', '퍼널 분석'), main)
+    def tag():
+        main = (BAR('태그 관리', '수집 중') + '<div class="mk-box"><b>설치 스크립트</b><code class="mk-code">&lt;script src="https://hai-tag…/tag.js" data-site="예시대학교-포털" async&gt;&lt;/script&gt;</code><span class="mk-ref">서비스 페이지에 이 한 줄만 넣으면 수집이 시작돼요.</span><button type="button" class="mk-btn sm" data-show="[data-cp]" data-goal>복사</button>' + toast('data-cp', '복사했어요. 어떤 단추를 셀지는 이벤트 정의서(CSV) 한 장으로 정해요.') + '</div>'
+                '<div class="mk-box"><b>이벤트 정의서</b><div class="mk-row"><span class="mk-chip">' + ic('down', 14) + ' CSV 내려받기</span><span class="mk-chip">CSV 올리기</span></div><span class="mk-ref">코드를 고칠 필요 없이 엑셀로 관리해요. 메뉴는 7개 언어로 바뀌어요.</span></div><span class="mk-eg">체험용 예시 주소</span>')
+        return frame(TH, sd('tag'), ('HAI-Tag', '태그 관리'), main)
+    return [
+        dict(title='KELI 서비스 전체를 한 화면에', text='서비스 선택 화면에서 서비스마다 오늘 방문자, 어제 대비 증감, 최근 24시간 흐름을 실시간으로 봐요. (Use Case 0 · 1)', do='어제보다 크게 줄어든 「HAI-Mate」 카드를 눌러 보세요.', ui=svc(), img=I + 'm1.jpg'),
+        dict(title='어느 날 튀었는지 일별로 찾아요', text='대시보드의 UU·PV·이벤트·체류시간과 일별 사용자 그래프로 이상 신호가 생긴 날을 찾아요. (Use Case 1)', do='가장 높이 튄 날(10/06)을 눌러 보세요.', ui=dash(), img=I + 'm2.jpg'),
+        dict(title='사용자가 떠나는 페이지를 찾아요', text='이탈 분석을 이탈률순으로 정렬하면 들어왔다가 바로 나가는 페이지가 보여요. 고칠 곳과 고친 효과를 숫자로 확인해요. (Use Case 2)', do='이탈률이 가장 높은 「프로그램 소개」를 눌러 보세요.', ui=exitp(), img=I + 'm3.jpg'),
+        dict(title='효과 있는 유입 채널을 골라요', text='유입 소스별 이탈률과 평균 페이지 수를 비교해 홍보를 어디에 집중할지 정해요. (Use Case 3)', do='평균 페이지 수가 가장 많은 「검색(Google)」을 눌러 보세요.', ui=source(), img=I + 'm4.jpg'),
+        dict(title='처음 온 학생이 다시 돌아오나요', text='리텐션 분석에서 첫 방문 코호트의 재방문율을 기간 한정·연속 유지·누적 도달 세 방식으로 봐요. (Use Case 4)', do='계산 방식을 「누적 도달」로 바꿔 보세요.', ui=ret(), img=I + 'm5.jpg'),
+        dict(title='목표 행동까지 막히는 단계를 찾아요', text='퍼널 분석에서 전환 목표를 고르면 단계별 도달 인원과 가장 많이 줄어드는 단계가 보여요. (Use Case 5)', do='인원이 가장 크게 줄어든 「통합 검색」 단계를 눌러 보세요.', ui=funnel(), img=I + 'm6.jpg'),
+        dict(title='태그 한 줄로 우리 대학에도 붙여요', text='태그 관리의 설치 스크립트 한 줄을 서비스 페이지에 넣고, 셀 단추는 이벤트 정의서(CSV)로 정해요. (Use Case 6)', do='설치 스크립트의 「복사」를 눌러 보세요.', ui=tag(), img=I + 'm7.jpg'),
     ]
 
 MOCKS = {'hai-docs': _docs(), 'hai-tutor': _tutor(), 'hai-mate': _mate(), 'hai-gpt': _gpt(), 'hai-mathtutor': _math(), 'lxp': _lxp(), 'hai-forum': _forum(), 'hai-fist': _fist(), 'hai-lens': _lens(), 'hai-way': _way(), 'hai-research': _research(),
-         'hai-bdpi': _bdpi(), 'hai-check': _check(), 'hai-lrs': _lrs(), 'hai-sync': _sync(), 'hai-security': _security(), 'hai-pbl': _pbl(), 'hai-epilearn': _epilearn(), 'hai-medlearn-x': _medlearn()}
+         'hai-bdpi': _bdpi(), 'hai-check': _check(), 'hai-lrs': _lrs(), 'hai-sync': _sync(), 'hai-security': _security(), 'hai-pbl': _pbl(), 'hai-epilearn': _epilearn(), 'hai-medlearn-x': _medlearn(), 'hai-llm': _llm(), 'hai-tag': _tag()}
 
 MK_CSS = r"""
 /* 매뉴얼 기반 재구성용 보조 */

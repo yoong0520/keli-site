@@ -101,7 +101,7 @@ CURATED = [
          desc='교재 PDF를 OCR·다중 LLM으로 분석해 팟캐스트·퀴즈·임상 증례를 생성하고, 교과 특화 학습 시나리오와 출처 기반 RAG 질의응답을 제공합니다.',
          features=['PDF·다중 LLM 분석', '팟캐스트·퀴즈·증례 생성', '출처 기반 RAG 답변'],
          usage='교수자는 교재로 수업 전후 콘텐츠를 만들고 학생은 출처가 표시된 답변을 확인합니다.',
-         status='live', url='https://mlx.k-university.ai/', img='hai-medlearnx.jpg', video=DRIVE % '1igf-qVcJnQdAsUjmMIaTYXvabjp-JcY8', manual=GUIDE % 'bf687738e24141fdaa532fa06ba7e63c', stage=['content']),
+         status='live', url='https://mlx.k-university.ai/', img='hai-medlearnx.jpg', video=DRIVE % '1igf-qVcJnQdAsUjmMIaTYXvabjp-JcY8', manual='media/manual/hai-medlearn-x_manual_v1.1_20261110.pdf', stage=['content']),
     dict(slug='hai-forum', name='HAI-Forum', area='teaching', one='액티브러닝 플랫폼',
          head='화상수업·AI 채점·학습분석을 결합한 액티브러닝 플랫폼.',
          desc='설치 없는 화상 세미나와 투표·퀴즈·분반토론을 지원하고, 서술형·코드 자동 채점과 발언·학습데이터 분석을 통한 조기 경보를 제공하는 플랫폼입니다.',
@@ -178,6 +178,9 @@ def _area_key(cat):
         return en.lower()
     return 'c' + hashlib.md5(str(cat).encode('utf-8')).hexdigest()[:6]
 
+# 포털보다 새 판 매뉴얼을 사무국이 받은 경우(사이트에 올린 PDF가 우선)
+MANUAL_LATEST = {'hai-medlearn-x': 'media/manual/hai-medlearn-x_manual_v1.1_20261110.pdf'}   # 2026. 11. 10. v1.1(교수용+학생용)
+
 def _portal_to_service(p, cur):
     """포털 서비스 1건 + (있으면) 사무국 보강 정보 → 사이트 서비스 dict"""
     name = re.sub(r'\s*\(.*?\)\s*$', '', p['name']).strip() or p['name']
@@ -195,6 +198,7 @@ def _portal_to_service(p, cur):
              video=p.get('video') or (cur or {}).get('video'), manual=p.get('manual') or (cur or {}).get('manual'),
              roles=[ROLE_KO.get(r, r) for r in (p.get('target_roles') or [])], stage=list((cur or {}).get('stage') or []),
              portal_id=p.get('id'), portal_status=p.get('status') or '', launch_date=p.get('launch_date') or '', curated=bool(cur))
+    if d['slug'] in MANUAL_LATEST: d['manual'] = MANUAL_LATEST[d['slug']]
     return d
 
 def build_services():
@@ -2173,6 +2177,7 @@ def follow_card(d, pre='try'):
     vs = d.get('videos') or []
     mans = manuals_for(d['name'])
     slug = svc_slug_of(d['name']); dem = demo_url(slug) if slug else ''
+    if slug in MANUAL_LATEST: mans = [{'label': '사용자 매뉴얼(최신판)', 'url': MANUAL_LATEST[slug]}]
     if not mans and slug:   # 매뉴얼 사이트에 없으면 서비스 정보(포털)의 매뉴얼을 쓴다
         _sv = next((x for x in SERVICES if x['slug'] == slug), None)
         if _sv and _sv.get('manual'): mans = [{'label': '매뉴얼', 'url': _sv['manual']}]
