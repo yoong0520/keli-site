@@ -993,7 +993,7 @@ body.noscroll { overflow: hidden; }
 .art { margin-top: 32px; font-size: 17px; line-height: 1.85; }
 .art > p { margin: 0 0 16px; }
 .art-lead { font-size: 19px; line-height: 1.7; color: var(--fg); margin: 0 0 28px !important; }
-details.li:hover, details.li[open] { background: transparent; }   /* 공지 목록: 마우스를 올려도 회색 바탕 없음(2026. 12. 9.) */
+details.li:hover, details.li[open], details.li summary:focus, details.li summary:active, .li:focus, .li:active { background: transparent; outline: none; } details.li summary:focus-visible, .li:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }   /* 공지 목록: 마우스를 올려도 회색 바탕 없음(2026. 12. 9.) */
 details.li .body.art, details.li .body.art p, details.li .body.art li, details.li .body.art dd, details.li .body.art dt, details.li .body.art .art-lead, details.li .body.art .art-note, details.li .body.art .art-sum, details.li .body.art figcaption, details.li .body.art td, details.li .body.art th { font-size: 15px !important; }   /* 펼친 본문 글자 크기 한결같이 */
 details.li .body.art .art-lead { color: var(--muted); margin: 0 0 10px !important; line-height: 1.7; } details.li .body.art .art-h { font-size: 17px !important; }
 .art-h { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 40px 0 14px; padding-left: 14px; border-left: 4px solid var(--accent); line-height: 1.3; }
@@ -1221,8 +1221,9 @@ JS = r"""
     function d(it){ return (it.start||'').slice(0,10).replace(/-/g,'.'); }
     function th(it,c){ return it.thumb?'<span class="'+c+'"><img src="'+esc(it.thumb)+'" alt="" loading="lazy"></span>':''; }
     function card(it,p){ return '<a class="card card-ev" href="'+href(it,p)+'"'+ext(it,p)+'>'+th(it,'card-thumb')+'<div class="row"><span class="k">'+esc((it.badges||['행사'])[0])+'</span>'+badge(it)+'</div><h3>'+esc(it.title)+'</h3><p>'+esc(it.when)+'<br>'+esc(it.place)+'</p><span class="more">자세히 보기</span></a>'; }
-    function row(it,p){ return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+'>'+th(it,'li-thumb')+'<span><span class="m">'+esc((it.badges||['행사'])[0])+' · '+esc(it.place)+'</span><br><span class="t">'+esc(it.title)+'</span><br><span class="m">'+esc(it.when)+'</span></span><span class="d">'+d(it)+' '+badge(it)+'</span></a>'; }
-    function short(it,p){ return '<a class="li" href="'+href(it,p)+'"'+ext(it,p)+'><span><span class="m">'+esc((it.badges||['행사'])[0])+'</span><br><span class="t">'+esc(it.title)+'</span></span><span class="d">'+d(it)+'</span></a>'; }
+    function sub(it){ return [it.when,it.place].filter(Boolean).map(esc).join(' · '); }
+    function row(it,p){ return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+'>'+th(it,'li-thumb')+'<span><span class="badge" style="margin-right:8px">'+esc((it.badges||['행사'])[0])+'</span><span class="t">'+esc(it.title)+'</span>'+(sub(it)?'<br><span class="m">'+sub(it)+'</span>':'')+'</span><span class="d">'+d(it)+' '+badge(it)+'</span></a>'; }
+    function short(it,p){ return '<a class="li" href="'+href(it,p)+'"'+ext(it,p)+'><span><span class="badge" style="margin-right:8px">'+esc((it.badges||['행사'])[0])+'</span><span class="t">'+esc(it.title)+'</span>'+(sub(it)?'<br><span class="m">'+sub(it)+'</span>':'')+'</span><span class="d">'+d(it)+'</span></a>'; }
     fetch('assets/events.live.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(f){
       var items=hid('events', f.items||[]); if(!items.length) return;
       boxes.forEach(function(b){ var p=(b.getAttribute('data-pages')||'').split(','); var kind=b.getAttribute('data-events');
@@ -1253,7 +1254,7 @@ JS = r"""
     function th(it){ return it.thumb ? '<span class="li-thumb"><img src="'+esc(it.thumb)+'" alt="" loading="lazy"></span>' : '<span class="li-thumb li-thumb-ph"><span>'+(it.src==='unn'?esc(it.source||'한국대학신문'):'한림대학교')+'</span></span>'; }
     function meta(it){ return it.src==='unn' ? '언론 보도 · '+esc(it.source||'한국대학신문')+(it.reporter?' · '+esc(it.reporter):'') : '보도자료 · 한림대학교'+(it.category?' · '+esc(it.category):''); }
     function key(it){ return it.src!=='unn' ? 'hallym' : (it.source==='교수신문' ? 'kyosu' : 'unn'); }
-    function row(it,p,sum){ return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+' data-src="'+key(it)+'">'+th(it)+'<span><span class="m">'+meta(it)+'</span><br><span class="t">'+esc(it.title)+'</span>'+(sum&&it.summary?'<br><span class="m">'+esc(it.summary.slice(0,90))+'</span>':'')+'</span><span class="d">'+esc(it.date||'')+'</span></a>'; }
+    function row(it,p,sum){ var src=it.src==='unn'?esc(it.source||'한국대학신문'):'한림대학교', by=it.src==='unn'?esc(it.reporter||''):esc(it.category||''), sb=[by,(sum&&it.summary)?esc(it.summary.slice(0,90)):''].filter(Boolean).join(' · '); return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+' data-src="'+key(it)+'">'+th(it)+'<span><span class="badge" style="margin-right:8px">'+src+'</span><span class="t">'+esc(it.title)+'</span>'+(sb?'<br><span class="m">'+sb+'</span>':'')+'</span><span class="d">'+esc(it.date||'')+'</span></a>'; }
     function load(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {items:[]}; }).catch(function(){ return {items:[]}; }); }
     Promise.all([load('assets/press.live.json'), load('assets/unn.live.json')]).then(function(fs){
       var a=hid('press', fs[0].items||[]), b=hid('unn', (fs[1].items||[]).map(function(x){ x.src='unn'; return x; }));
@@ -1959,11 +1960,20 @@ def ev_badge(it):
     k, t = ev_status(it)
     return f'<span class="badge {"live" if k == "upcoming" else ""}" data-ev-status>{t}</span>'
 
+def li_row(href, title, badges=(), sub='', date='', attrs='', thumb='', cls='li'):
+    """모든 게시판 목록 한 줄(공지사항 목록 기준): [꼬리표] 제목 / 아래 요약 / 오른쪽 날짜 (2026. 12. 9.)"""
+    bd = ''.join(f'<span class="badge{(" " + k) if k else ""}" style="margin-right:8px">{t}</span>' for t, k in badges if t)
+    return f'<a class="{cls}" href="{href}"{attrs}>{thumb}<span>{bd}<span class="t">{E(title)}</span>' + (f'<br><span class="m">{sub}</span>' if sub else '') + f'</span><span class="d">{date}</span></a>'
+
+def n_badges(n):
+    return ([('고정', 'live')] if n.get('pinned') else []) + [(E(n.get('cat', '')), '')]
+
 def ev_thumb(it, cls='li-thumb'):
     return f'<span class="{cls}"><img src="{it["thumb"]}" alt="" loading="lazy"></span>' if it.get('thumb') else ''
 
 def ev_row(it):
-    return f'<a class="li li-ev" href="{ev_href(it)}" data-ev="{it["id"]}">{ev_thumb(it)}<span><span class="m">{E((it.get("badges") or ["행사"])[0])} · {E(it.get("place") or "")}</span><br><span class="t">{E(it["title"])}</span><br><span class="m">{E(it.get("when") or "")}</span></span><span class="d">{E((it.get("start") or "")[:10].replace("-", "."))} {ev_badge(it)}</span></a>'
+    sub = ' · '.join(E(x) for x in (it.get('when'), it.get('place')) if x)
+    return li_row(ev_href(it), it['title'], [(E((it.get('badges') or ['행사'])[0]), '')], sub, f'{E((it.get("start") or "")[:10].replace("-", "."))} {ev_badge(it)}', f' data-ev="{it["id"]}"', ev_thumb(it), 'li li-ev')
 
 def ev_card(it):
     return f'<a class="card card-ev" href="{ev_href(it)}" data-ev="{it["id"]}">{ev_thumb(it, "card-thumb")}<div class="row"><span class="k">{E((it.get("badges") or ["행사"])[0])}</span>{ev_badge(it)}</div><h3>{E(it["title"])}</h3><p>{E(it.get("when") or "")}<br>{E(it.get("place") or "")}</p><span class="more">자세히 보기</span></a>'
@@ -2036,8 +2046,10 @@ def pr_key(it):
 PRESS_TABS = [('hallym', '한림대학교'), ('unn', '한국대학신문'), ('kyosu', '교수신문')]
 
 def pr_row(it, summary=True):
-    s = f'<br><span class="m">{E((it.get("summary") or "")[:90])}</span>' if summary and it.get('summary') else ''
-    return f'<a class="li li-ev" href="{pr_href(it)}"{pr_ext(it)} data-pr="{it["id"]}" data-src="{pr_key(it)}">{pr_thumb(it)}<span><span class="m">{pr_meta(it)}</span><br><span class="t">{E(it["title"])}</span>{s}</span><span class="d">{E(it.get("date") or "")}</span></a>'
+    src = E(it.get('source') or '한국대학신문') if it.get('src') == 'unn' else '한림대학교'
+    by = E(it['reporter']) if it.get('src') == 'unn' and it.get('reporter') else (E(it['category']) if it.get('src') != 'unn' and it.get('category') else '')
+    sub = ' · '.join(x for x in (by, E((it.get('summary') or '')[:90]) if summary else '') if x)
+    return li_row(pr_href(it), it['title'], [(src, '')], sub, E(it.get('date') or ''), f'{pr_ext(it)} data-pr="{it["id"]}" data-src="{pr_key(it)}"', pr_thumb(it), 'li li-ev')
 
 PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
 
@@ -2351,7 +2363,7 @@ def svc_stat():
 def page_index():
     cards = ''.join(svc_card(s) for s in SERVICES)
     svc_n, svc_note = svc_stat()
-    notices = ''.join(f'<a class="li" href="notice-{n["id"]}.html"><span><span class="t">{E(n["title"])}</span></span><span class="d">{n["date"]}</span></a>' for n in NOTICES[:3])
+    notices = ''.join(li_row(f'notice-{n["id"]}.html', n['title'], n_badges(n), '', E(n.get('date', ''))) for n in NOTICES[:3])
     body = f'''
 {banner_html()}<section class="hero home"><div class="hero-fx" aria-hidden="true"><canvas id="hero-wave"></canvas></div><div class="wrap">
 <span class="eyebrow">{E(site_get('hero', 'eyebrow'))}</span>
@@ -2800,7 +2812,7 @@ def page_archive_detail(a):
         rr = ''
         for o in others[:5]:
             h, ext = arch_href(o)
-            rr += f'<a class="li" href="{E(h)}"{ext}><span><span class="m">{E(o.get("org", ""))}{(" · " + E(o["author"])) if o.get("author") else ""}</span><br><span class="t">{E(o["title"])}</span></span><span class="d">{E(o.get("date", ""))}</span></a>'
+            rr += li_row(E(h), o['title'], [(ARCH_ICON.get(o.get('type'), '자료'), '')], E(o.get('org', '')) + ((' · ' + E(o['author'])) if o.get('author') else ''), E(o.get('date', '')), ext)
         others_html = f'<div class="list">{rr}</div>'
     meta = arch_meta(a) + ((' · ' + E(a['date'])) if a.get('period') and a.get('date') else '')
     article = f'<article class="art">{html_body(a["body"])}</article>' if a.get('body') else ''
@@ -2825,8 +2837,8 @@ def page_archive_detail(a):
 
 def page_news_hub():
     pr = ''.join(pr_row(it, summary=False) for it in PRESS_ALL[:3])
-    ev = ''.join(f'<a class="li" href="{ev_href(it)}" data-ev="{it["id"]}"><span><span class="m">{E((it.get("badges") or ["행사"])[0])}</span><br><span class="t">{E(it["title"])}</span></span><span class="d">{E((it.get("start") or "")[:10].replace("-", "."))}</span></a>' for it in FEED_ITEMS[:3])
-    nt = ''.join(f'<a class="li" href="notice-{n["id"]}.html"><span><span class="m">{n["cat"]}</span><br><span class="t">{E(n["title"])}</span></span><span class="d">{n["date"]}</span></a>' for n in NOTICES[:3])
+    ev = ''.join(li_row(ev_href(it), it['title'], [(E((it.get('badges') or ['행사'])[0]), '')], ' · '.join(E(x) for x in (it.get('when'), it.get('place')) if x), E((it.get('start') or '')[:10].replace('-', '.')), f' data-ev="{it["id"]}"') for it in FEED_ITEMS[:3])
+    nt = ''.join(li_row(f'notice-{n["id"]}.html', n['title'], n_badges(n), E(n.get('summary') or ''), E(n.get('date', ''))) for n in NOTICES[:3])
     body = crumb((None, '소식')) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">소식</span><h1>소식.</h1></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
@@ -2902,10 +2914,10 @@ def page_notice():
         link = f'<p style="margin-top:8px"><a class="more" href="{E(n["link"])}">관련 페이지</a></p>' if n.get('link') else ''
         pin = '<span class="badge live" style="margin-right:8px">고정</span>' if n.get('pinned') else ''
         summ = f'<br><span class="m">{E(n["summary"])}</span>' if n.get('summary') else ''
-        rows += f'<details class="li" id="{n["id"]}" data-key="{_NOTICE_KEY.get(n["cat"], n["cat"])}"><summary><span>{pin}<span class="badge" style="margin-right:8px">{E(n["cat"])}</span><span class="t">{E(n["title"])}</span>{summ}</span><span class="d">{E(n.get("date", ""))}</span></summary><div class="body art">{html_body(n["body"])}{notice_files(n)}{link}<p style="margin-top:8px"><a class="more" href="notice-{n["id"]}.html">글 페이지로 보기</a> <button type="button" class="share-btn sm" data-share data-url="notice-{n["id"]}.html" aria-label="이 글 주소 복사">{SHARE_ICON}<span>주소 복사</span></button></p></div></details>'
+        rows += li_row(f'notice-{n["id"]}.html', n['title'], n_badges(n), E(n.get('summary') or ''), E(n.get('date', '')), f' id="{n["id"]}" data-key="{_NOTICE_KEY.get(n["cat"], n["cat"])}"')   # 목록은 글 페이지로 연결(2026. 12. 9. 유은님: 본문은 글 페이지 화면으로 통일)
         page_notice_detail(n)
     body = crumb(('news.html', '소식'), (None, '공지사항')) + f'''
-<section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">공지사항</span><h1>공지사항.</h1><p class="lead">제목을 누르면 본문이 펼쳐집니다.</p></div></section>
+<section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">공지사항</span><h1>공지사항.</h1><p class="lead">제목을 누르면 본문을 볼 수 있습니다.</p></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
 <div class="row" style="margin-bottom:20px">{tabs('ntc', NOTICE_CATS)}</div>
 <div class="list" data-items="ntc">{rows}</div>
@@ -2914,7 +2926,7 @@ def page_notice():
     write('notice.html', '공지사항 · KELI', body)
 
 def page_notice_detail(n):
-    others = ''.join(f'<a class="li" href="notice-{o["id"]}.html"><span><span class="m">{E(o["cat"])}</span><br><span class="t">{E(o["title"])}</span></span><span class="d">{E(o.get("date", ""))}</span></a>' for o in NOTICES if o['id'] != n['id'])[:3000]
+    others = ''.join(li_row(f'notice-{o["id"]}.html', o['title'], n_badges(o), E(o.get('summary') or ''), E(o.get('date', ''))) for o in NOTICES if o['id'] != n['id'])
     link = f'<p><a class="btn ghost sm" href="{E(n["link"])}">관련 페이지</a></p>' if n.get('link') else ''
     body = crumb(('news.html', '소식'), ('notice.html', '공지사항'), (None, n['title'])) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:32px"><div class="wrap narrow" style="max-width:900px">
@@ -2958,7 +2970,7 @@ def page_feed_event(it):
     k, t = ev_status(it)
     posted = it.get('posted') or (it.get('start') or '')[:10].replace('-', '.')
     files = ''.join(f'<a class="li" href="{f["url"]}" target="_blank" rel="noopener"><span><span class="badge" style="margin-right:8px">파일</span><span class="t">{E(f["name"])}</span></span><span class="d">내려받기</span></a>' for f in it.get('files', []))
-    others = ''.join(f'<a class="li" href="{ev_href(o)}"><span><span class="t">{E(o["title"])}</span></span><span class="d">{E((o.get("start") or "")[:10].replace("-", "."))}</span></a>' for o in FEED_ITEMS if o['id'] != it['id'])[:4000]
+    others = ''.join(li_row(ev_href(o), o['title'], [(E((o.get('badges') or ['행사'])[0]), '')], ' · '.join(E(x) for x in (o.get('when'), o.get('place')) if x), E((o.get('start') or '')[:10].replace('-', '.'))) for o in FEED_ITEMS if o['id'] != it['id'])
     closed = k == 'ended'
     dis = ' disabled' if closed else ''
     body_html = restyle(it.get('body_html'), 'event') or f'<div class="art"><p class="art-lead">{E(it.get("summary") or "")}</p></div>'
@@ -3026,7 +3038,7 @@ def page_newsletter():
 
 def page_press(it):
     files = ''.join(f'<a class="li" href="{f["url"]}" target="_blank" rel="noopener"><span><span class="badge" style="margin-right:8px">파일</span><span class="t">{E(f["name"])}</span></span><span class="d">내려받기</span></a>' for f in it.get('files', []))
-    others = ''.join(f'<a class="li" href="{pr_href(o)}"><span><span class="t">{E(o["title"])}</span></span><span class="d">{E(o.get("date") or "")}</span></a>' for o in PRESS_ITEMS if o['id'] != it['id'])
+    others = ''.join(li_row(pr_href(o), o['title'], [('한림대학교', '')], E(o.get('category') or ''), E(o.get('date') or '')) for o in PRESS_ITEMS if o['id'] != it['id'])
     body = crumb(('news.html', '소식'), ('newsletter.html#press', '보도자료'), (None, it['title'])) + f'''
 <section class="hero" style="padding-top:40px;padding-bottom:32px"><div class="wrap">
 <span class="eyebrow">보도자료{(" · " + E(it["category"])) if it.get("category") else ""}</span>
