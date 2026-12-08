@@ -1673,7 +1673,7 @@ WJ = '⁠'
 _SKIP = re.compile(r'(<title>.*?</title>|<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<select\b.*?</select>|<div class="crumb">.*?</div>)', re.S)
 _TXT = re.compile(r'>([^<]+)<')
 _ABBR = {'dr', 'mr', 'mrs', 'ms', 'prof', 'e.g', 'i.e', 'vs', 'etc', 'no', 'inc', 'ltd', 'co', 'univ', 'st', 'jr', 'sr', 'fig', 'vol', 'pp', 'cf', 'al'}
-_SENT = re.compile(r'(?<=[가-힣A-Za-z\)\]」』”’"\'])([.!?])\s+(?=\S)')
+_SENT = re.compile(r'(?<=[가-힣A-Za-z\)\]」』”’"\'])([.!?])\s+(?=[^\s(\[])')
 _SENT_TAG = re.compile(r'(?<=[가-힣\)\]」』”’"\'])([.!?])\s+(?=<(?:a|span|strong|em|b|i)\b)')
 
 _EN_FN = re.compile(r'\b(a|an|the|of|to|in|for|and|or|but|with|by|on|at|as|from|into|is|are|be|per|via|its|our|their)\s+(?=[A-Za-z0-9(\["])', re.I)
