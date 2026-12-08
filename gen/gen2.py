@@ -2477,7 +2477,7 @@ def page_services():
     body = crumb((None, 'HAI Ecosystems')) + f'''
 <section class="hero" style="padding-top:48px"><div class="wrap">
 <span class="eyebrow">HAI Ecosystems · HAI(Higher-education AI)</span>
-<h1>한림대학교가 수업에서 써 온<br>AI 교육 서비스.</h1>
+<h1>한림대학교가 수업에서 써 온<br>AI 고등교육 서비스.</h1>
 <p class="lead">직접 개발해 수업에서 검증한 뒤 KELI Marketplace에 먼저 올린 서비스입니다. 다른 대학과 기관도 도입할 수 있습니다.</p>
 <div class="acts"><a class="btn" href="experience.html">HAI 체험관</a><a class="btn ghost" href="demos.html">전체 데모 영상</a><a class="btn ghost" href="{MANUAL_SITE}" target="_blank" rel="noopener">HAI 활용 매뉴얼</a><a class="more" href="curriculum.html">수업에 결합하는 방법</a></div>
 {MKT_NOTICE}
