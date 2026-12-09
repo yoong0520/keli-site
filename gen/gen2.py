@@ -524,7 +524,7 @@ a.card:hover { background: color-mix(in srgb, var(--bg2) 85%, var(--fg) 6%); }
 .li { display: grid; grid-template-columns: 1fr auto; gap: 8px 24px; align-items: center; padding: 20px 4px; border-bottom: 1px solid var(--line); color: inherit; }
 .li:hover { text-decoration: none; background: transparent; } .li:hover .t { color: var(--accent); }   /* 모든 게시판: 회색 바탕 대신 제목 색만(2026. 12. 9.) */
 .li .t + br + .m, .li .t + br + .m ~ .m { display: inline-block; margin-top: 8px; }
-[data-fit] { max-width: none !important; } .share-row { margin: 14px 0 0; } .share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; vertical-align: middle; } .share-btn:hover { color: var(--accent); border-color: var(--accent); } .share-btn.done { color: #0a7a3d; border-color: #0a7a3d; } .share-btn.sm { padding: 4px 10px; font-size: 12px; margin-left: 10px; }   /* 제목과 요약 사이 여백 */
+[data-fit] { max-width: none !important; } .hl-split .hl-b { display: block; } .arch-hero > *, .arch-info { min-width: 0; } .arch-info { justify-self: stretch; width: 100%; } .share-row { margin: 14px 0 0; } .share-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; vertical-align: middle; } .share-btn:hover { color: var(--accent); border-color: var(--accent); } .share-btn.done { color: #0a7a3d; border-color: #0a7a3d; } .share-btn.sm { padding: 4px 10px; font-size: 12px; margin-left: 10px; }   /* 제목과 요약 사이 여백 */
 .li .t { font-size: 17px; font-weight: 600; line-height: 1.55; }
 .li .m { font-size: 14px; color: var(--muted); }
 .li .d { font-size: 14px; color: var(--muted); white-space: nowrap; }
@@ -1241,11 +1241,12 @@ JS = r"""
     var els=qsa('[data-fit]'); if(!els.length) return;
     els.forEach(function(e){ e.setAttribute('data-fs', e.style.fontSize||''); });
     function fit(){ els.forEach(function(e){
-      e.style.fontSize=e.getAttribute('data-fs'); e.style.whiteSpace='nowrap'; e.style.textWrap='nowrap';
+      e.classList.remove('hl-split'); e.style.fontSize=e.getAttribute('data-fs'); e.style.whiteSpace='nowrap'; e.style.textWrap='nowrap';
       var par=e.parentElement, cs=getComputedStyle(par), avail=par.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
       var tw=function(){ var r=document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
-      var min=parseFloat(e.getAttribute('data-fit'))||16, fs=parseFloat(getComputedStyle(e).fontSize), w=tw();
-      if(w>avail){ var t=Math.max(min, Math.floor(fs*avail/w)); e.style.fontSize=t+'px'; while(tw()>avail && t>min){ t-=1; e.style.fontSize=t+'px'; } }
+      var min=parseFloat(e.getAttribute('data-fit'))||16, fs=parseFloat(getComputedStyle(e).fontSize), w=tw(), min1=e.querySelector('.hl-b')?Math.max(min,Math.round(fs*0.72)):min;
+      if(w>avail){ var t=Math.max(min1, Math.floor(fs*avail/w)); e.style.fontSize=t+'px'; while(tw()>avail && t>min1){ t-=1; e.style.fontSize=t+'px'; } }
+      if(tw()>avail && !e.classList.contains('hl-split') && e.querySelector('.hl-b')){ e.classList.add('hl-split'); e.style.fontSize=e.getAttribute('data-fs'); fs=parseFloat(getComputedStyle(e).fontSize); w=tw(); if(w>avail){ var t2=Math.max(min, Math.floor(fs*avail/w)); e.style.fontSize=t2+'px'; while(tw()>avail && t2>min){ t2-=1; e.style.fontSize=t2+'px'; } } }
       if(tw()>avail){ e.style.whiteSpace=''; e.style.textWrap='balance'; }
     }); }
     fit(); if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
@@ -2834,7 +2835,7 @@ def page_archive_detail(a):
     body = crumb(('archive.html', '아카이브'), (f'archive-{a.get("cat", "")}.html', cat), (None, a['title'])) + f'''
 <section class="hero" style="padding-top:40px;padding-bottom:40px"><div class="wrap"><div class="arch-hero">
 {cover}
-<div class="arch-info"><span class="eyebrow">아카이브 · {E(cat)}</span><h1 data-fit="22" style="font-size:clamp(26px,3.6vw,38px)">{E(a["title"])}</h1>{share_btn()}
+<div class="arch-info"><span class="eyebrow">아카이브 · {E(cat)}</span><h1 data-fit="22" style="font-size:clamp(26px,3.6vw,38px)">{headline(a["title"])}</h1>{share_btn()}
 <p class="muted">{meta}</p>
 <div class="acts">{acts}</div></div>
 </div></div></section>
@@ -2945,7 +2946,7 @@ def page_notice_detail(n):
     link = f'<p><a class="btn ghost sm" href="{E(n["link"])}">관련 페이지</a></p>' if n.get('link') else ''
     body = crumb(('news.html', '소식'), ('notice.html', '공지사항'), (None, n['title'])) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:32px"><div class="wrap" style="max-width:1160px">
-<span class="eyebrow">공지사항 · {E(n["cat"])}</span><h1 data-fit="22" style="font-size:clamp(26px,3.2vw,40px)">{E(n["title"])}</h1>{share_btn()}
+<span class="eyebrow">공지사항 · {E(n["cat"])}</span><h1 data-fit="22" style="font-size:clamp(26px,3.2vw,40px)">{headline(n["title"])}</h1>{share_btn()}
 {('<p class="lead" data-fit="14" style="margin:4px auto 0;font-size:clamp(15px,1.6vw,19px)">' + E(n['summary']) + '</p>') if n.get('summary') else ''}<p class="muted">{E(n.get("date", ""))} · KELI 사무국</p>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
@@ -2977,6 +2978,47 @@ def share_btn(url=''):
     """게시글 주소 복사 단추(2026. 12. 9.). url 이 없으면 지금 페이지 주소"""
     return f'<div class="share-row"><button type="button" class="share-btn" data-share{(' data-url="' + E(url) + '"') if url else ''} aria-label="이 글 주소 복사">{SHARE_ICON}<span>주소 복사</span></button></div>'
 
+_HL_PART = re.compile(r'(?:에서|으로|에게|부터|까지|와의|과의|로서|으로서|은|는|을|를|와|과|에|로|의|및)$')
+_HL_NOT = re.compile(r'(?:결과|효과|학과|성과|교과|통과|부과|초과|회의|주의|논의|정의|강의|협의|합의|건의|문의|토의|의의|모의|경로|진로|과로)$')
+
+def headline(t):
+    """글 제목(헤드라인) 줄바꿈 규칙(2026. 12. 9. 유은님): 쉼표·마침표·물음표·느낌표 뒤에서 줄을 바꾸고 각 줄은 한 줄로.
+    구두점이 없는 긴 줄은 가운데에 가까운 조사 뒤를 후보(.hl-b)로 표시해 두고, 최소 크기로도 넘칠 때만 그 자리에서 바꾼다"""
+    t = (t or '').strip()
+    segs, cur, depth = [], '', 0
+    i = 0
+    while i < len(t):
+        c = t[i]; cur += c
+        if c in '([{「『“‘<《': depth += 1
+        elif c in ')]}」』”’>》' and depth: depth -= 1
+        nxt = t[i + 1] if i + 1 < len(t) else ''
+        prev = t[i - 1] if i else ''
+        nn = t[i + 2] if i + 2 < len(t) else ''
+        if depth == 0 and c == ' ' and nxt in '—–' and len(cur.strip()) >= 8:
+            segs.append(cur.strip()); cur = ''
+        if depth == 0 and c in ',.?!…:' and nxt == ' ' and nn not in '([' and not (c == '.' and prev.isdigit()) and len(cur.strip()) >= 8:
+            segs.append(cur.strip()); cur = ''
+        i += 1
+    if cur.strip(): segs.append(cur.strip())
+    out = []
+    for sg in segs:
+        words = sg.split(' ')
+        best, bd, pos = None, None, 0
+        if len(words) >= 3:
+            total = len(sg)
+            for k, w in enumerate(words[:-1]):
+                pos += len(w) + 1
+                pre = ' '.join(words[:k + 1])
+                bal = sum(pre.count(o) - pre.count(c) for o, c in ('()', '[]', '「」', '『』', '“”', '‘’', '《》', '<>'))
+                if _HL_PART.search(w) and not _HL_NOT.search(w) and not re.search(r'[()\[\]]', w) and bal == 0:
+                    d = abs(pos - total / 2)
+                    if d < total * 0.3 and (bd is None or d < bd): best, bd = k, d
+        if best is None:
+            out.append(title_nb(sg))
+        else:
+            out.append(title_nb(' '.join(words[:best + 1])) + '<span class="hl-b"></span> ' + title_nb(' '.join(words[best + 1:])))
+    return '<br>'.join(out)
+
 def title_nb(t):
     """제목 속 「낱말(약어)」을 한 덩어리로 묶어 괄호가 다음 줄로 떨어지지 않게 한다"""
     return re.sub(r'(\S+\([^()\s]{1,20}\))', r'<span style="white-space:nowrap">\1</span>', E(t))
@@ -2995,7 +3037,7 @@ def page_feed_event(it):
     body = crumb(('news.html', '소식'), ('events.html', '행사'), (None, it['title'])) + f'''
 <section class="hero" style="padding-top:40px;padding-bottom:40px"><div class="wrap">
 <span class="eyebrow">{E((it.get("badges") or ["행사"])[0])}</span>
-<h1 data-fit="22" style="font-size:clamp(28px,3.6vw,48px)">{title_nb(it['title'])}</h1>{share_btn()}
+<h1 data-fit="22" style="font-size:clamp(28px,3.6vw,48px)">{headline(it['title'])}</h1>{share_btn()}
 <div class="chips" style="flex-direction:column;align-items:center;gap:8px">{ev_badge(it)}<span class="chip">{E(it.get('when') or '')}</span>{''.join(f'<span class="chip">{E(x.strip())}</span>' for x in (it.get('place') or '').split(' / ') if x.strip())}</div>
 </div></section>
 <section class="sec" style="padding-top:16px"><div class="wrap narrow" style="max-width:900px">
@@ -3057,7 +3099,7 @@ def page_press(it):
     body = crumb(('news.html', '소식'), ('newsletter.html#press', '보도자료'), (None, it['title'])) + f'''
 <section class="hero" style="padding-top:40px;padding-bottom:32px"><div class="wrap">
 <span class="eyebrow">보도자료{(" · " + E(it["category"])) if it.get("category") else ""}</span>
-<h1 data-fit="22" style="font-size:clamp(28px,3.4vw,44px)">{E(it['title'])}</h1>{share_btn()}
+<h1 data-fit="22" style="font-size:clamp(28px,3.4vw,44px)">{headline(it['title'])}</h1>{share_btn()}
 <p class="lead">{E(it.get('date') or '')} · 한림대학교 커뮤니케이션팀 · {E(it['source_note']) if it.get('manual') else f'<a href="{it["url"]}" target="_blank" rel="noopener">원문 보기</a>'}</p>
 </div></section>
 <section class="sec" style="padding-top:8px"><div class="wrap narrow" style="max-width:900px">
@@ -3488,7 +3530,7 @@ def page_insight_post(x):
     nav = (f'<a href="insight-{prv["id"]}.html"><small>이전 글</small>{E(prv["title"])}</a>' if prv else '<span></span>') + (f'<a class="nx" href="insight-{nxt["id"]}.html"><small>다음 글</small>{E(nxt["title"])}</a>' if nxt else '<span></span>')
     body = crumb(('news.html', '소식'), ('insight.html', '인사이트'), (f'insight-{x["series"]}.html', ser.get('short', '')), (None, x['title'])) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:24px"><div class="wrap narrow" style="max-width:900px">
-<span class="eyebrow">{E(ser.get("name", ""))} · {E(x.get("cat", ""))}</span><h1 data-fit="22" style="font-size:clamp(26px,4vw,38px)">{E(x["title"])}</h1>{share_btn()}
+<span class="eyebrow">{E(ser.get("name", ""))} · {E(x.get("cat", ""))}</span><h1 data-fit="22" style="font-size:clamp(26px,4vw,38px)">{headline(x["title"])}</h1>{share_btn()}
 <p class="lead" style="margin-top:4px">{E(x.get("lead", ""))}</p><p class="muted">{E(x["date"])} · {E(ser.get("org", ""))}</p>
 <div class="ins-acts"><a class="btn sm" href="{E(x["pdf"]["url"])}" target="_blank" rel="noopener">PDF 원본 보기</a><a class="btn ghost sm" href="{E(x["pdf"]["url"])}" download="{E(x["pdf"]["name"])}">내려받기 ({E(x["pdf"]["size"])})</a>{links}</div>
 </div></section>
