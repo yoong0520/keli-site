@@ -2981,7 +2981,7 @@ def page_feed_event(it):
 <section class="hero" style="padding-top:40px;padding-bottom:40px"><div class="wrap">
 <span class="eyebrow">{E((it.get("badges") or ["행사"])[0])}</span>
 <h1 style="font-size:clamp(28px,3.6vw,48px);text-wrap:balance">{title_nb(it['title'])}</h1>{share_btn()}
-<div class="chips" style="justify-content:center"><span class="chip">{E(it.get('when') or '')}</span><span class="chip">{E(it.get('place') or '')}</span>{ev_badge(it)}</div>
+<div class="chips" style="flex-direction:column;align-items:center;gap:8px">{ev_badge(it)}<span class="chip">{E(it.get('when') or '')}</span>{''.join(f'<span class="chip">{E(x.strip())}</span>' for x in (it.get('place') or '').split(' / ') if x.strip())}</div>
 </div></section>
 <section class="sec" style="padding-top:16px"><div class="wrap narrow" style="max-width:900px">
 {''.join('<figure class="cover"><img src="' + E(ph["src"]) + '" alt="' + E(ph.get("caption") or it["title"]) + '"' + (' loading="lazy"' if i else '') + '>' + ('<figcaption class="cover-src">' + E(ph["caption"]) + '</figcaption>' if ph.get('caption') else '') + '</figure>' for i, ph in enumerate(it['photos'])) if it.get('photos') else ('<figure class="cover"><img src="' + it["thumb"] + '" alt="' + E(it["title"]) + ' 대표 사진">' + ('<figcaption class="cover-src">사진: 보도자료 <a href="' + it["thumb_from"]["href"] + '">「' + E(it["thumb_from"]["title"]) + '」</a></figcaption>' if it.get('thumb_from') else '') + '</figure>') if it.get('thumb') else ''}
