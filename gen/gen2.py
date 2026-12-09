@@ -2929,9 +2929,9 @@ def page_notice_detail(n):
     others = ''.join(li_row(f'notice-{o["id"]}.html', o['title'], n_badges(o), E(o.get('summary') or ''), E(o.get('date', ''))) for o in NOTICES if o['id'] != n['id'])
     link = f'<p><a class="btn ghost sm" href="{E(n["link"])}">관련 페이지</a></p>' if n.get('link') else ''
     body = crumb(('news.html', '소식'), ('notice.html', '공지사항'), (None, n['title'])) + f'''
-<section class="hero" style="padding-top:48px;padding-bottom:32px"><div class="wrap narrow" style="max-width:900px">
-<span class="eyebrow">공지사항 · {E(n["cat"])}</span><h1 style="font-size:clamp(28px,4vw,40px);text-wrap:balance">{E(n["title"])}</h1>{share_btn()}
-{('<p class="lead" style="margin-top:4px">' + E(n['summary']) + '</p>') if n.get('summary') else ''}<p class="muted">{E(n.get("date", ""))} · KELI 사무국</p>
+<section class="hero" style="padding-top:48px;padding-bottom:32px"><div class="wrap" style="max-width:1160px">
+<span class="eyebrow">공지사항 · {E(n["cat"])}</span><h1 style="font-size:clamp(24px,2.9vw,36px);text-wrap:pretty">{E(n["title"])}</h1>{share_btn()}
+{('<p class="lead" style="margin:4px auto 0;max-width:none;font-size:clamp(15px,1.6vw,19px);text-wrap:pretty">' + E(n['summary']) + '</p>') if n.get('summary') else ''}<p class="muted">{E(n.get("date", ""))} · KELI 사무국</p>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
 <article class="art">{html_body(n["body"])}</article>
