@@ -14,8 +14,8 @@ android {
         applicationId "kr.ac.hallym.keli"
         minSdkVersion rootProject.ext.minSdkVersion
         // 배포할 때마다 GitHub Actions가 실행 번호로 올린다(플레이 스토어는 같은 번호를 다시 받지 않음)
-        versionCode (System.getenv("KELI_VERSION_CODE") ?: "1").toInteger()
-        versionName System.getenv("KELI_VERSION_NAME") ?: "1.0.0"
+        versionCode = Integer.parseInt(System.getenv("KELI_VERSION_CODE") ?: "1")
+        versionName = System.getenv("KELI_VERSION_NAME") ?: "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
