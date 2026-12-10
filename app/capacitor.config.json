@@ -1,0 +1,26 @@
+{
+  "appId": "kr.ac.hallym.keli",
+  "appName": "KELI",
+  "webDir": "www",
+  "server": {
+    "url": "https://keli-aied.org/?app=1",
+    "cleartext": false,
+    "errorPath": "offline.html",
+    "allowNavigation": ["keli-aied.org", "*.keli-aied.org"]
+  },
+  "android": {
+    "backgroundColor": "#ffffff"
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#ffffff",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#ffffff",
+      "showSpinner": false
+    }
+  }
+}

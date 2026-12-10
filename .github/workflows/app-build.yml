@@ -1,0 +1,66 @@
+name: Build KELI app (Android · iOS)
+# KELI 앱(app/ 폴더, Capacitor) — 안드로이드 AAB·APK와 iOS 빌드를 만든다 (2026-12-11 유은님 지시)
+# - 안드로이드: 저장소 비밀값 ANDROID_KEYSTORE_BASE64 · ANDROID_KEYSTORE_PASSWORD · ANDROID_KEY_ALIAS · ANDROID_KEY_PASSWORD 가 있으면
+#   업로드 키로 서명한 AAB(플레이 스토어 업로드용)와 APK(휴대폰에 바로 설치해 보기용)를 만든다.
+# - iOS: 서명 없이 시뮬레이터용으로 빌드해 프로젝트가 깨지지 않았는지 확인한다.
+#   App Store 업로드는 애플 개발자 계정이 생기면 docs/KELI_앱_스토어등록_안내.md 순서대로 비밀값을 넣고 켠다.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/app-build.yml']
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: app } }
+    env:
+      KELI_VERSION_CODE: ${{ github.run_number }}
+      KELI_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21' }
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Upload key (from repository secrets)
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/keli-upload.jks"
+            { echo "KELI_KEYSTORE_PATH=$RUNNER_TEMP/keli-upload.jks"; echo "KELI_KEYSTORE_PASSWORD=$KS_PASS"; echo "KELI_KEY_ALIAS=$KEY_ALIAS"; echo "KELI_KEY_PASSWORD=$KEY_PASS"; echo "KELI_SIGNED=1"; } >> "$GITHUB_ENV"
+          else
+            echo "::warning::업로드 키 비밀값이 없어 시험용(debug) APK와 서명 없는 AAB를 만듭니다"
+          fi
+      - name: Build AAB + APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          if [ "$KELI_SIGNED" = "1" ]; then ./gradlew --no-daemon bundleRelease assembleRelease; else ./gradlew --no-daemon bundleRelease assembleDebug; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KELI-android-1.0.${{ github.run_number }}
+          path: |
+            app/android/app/build/outputs/bundle/release/*.aab
+            app/android/app/build/outputs/apk/*/*.apk
+          if-no-files-found: error
+  ios:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '24' }
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Build for iOS Simulator (no signing)
+        working-directory: app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -30

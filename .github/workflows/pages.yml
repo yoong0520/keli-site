@@ -2,7 +2,7 @@ name: Deploy KELI site to GitHub Pages
 on:
   push:
     branches: [main]
-    paths-ignore: ['cert/**']   # 수료증 폴더만 바뀐 커밋은 재배포하지 않음
+    paths-ignore: ['cert/**', 'app/**', '.github/workflows/app-build.yml']   # 수료증 폴더·앱 프로젝트만 바뀐 커밋은 재배포하지 않음
   schedule:
     - cron: '17 18 * * *'   # 매일 03:17 KST — 포털 AI 강좌 수 재수집 후 재배포
   workflow_dispatch:
