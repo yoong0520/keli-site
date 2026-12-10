@@ -1129,6 +1129,26 @@ JS = r"""
     qsa('.tab',bar).forEach(function(t){ t.addEventListener('click',function(){ cur=t.getAttribute('data-val'); apply(); }); });
     window.KELI_pressFilter=apply; apply();
   })();
+  // KELI 앱(PWA): 서비스 워커 등록 · 앱 창 표시 · 설치 안내 (2026-12-11)
+  (function(){
+    var std=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||/[?&]app=1/.test(location.search)||document.referrer.indexOf('android-app://')===0;
+    if(std){ document.documentElement.classList.add('app'); try{ sessionStorage.setItem('keli-app','1'); }catch(e){} }
+    else { try{ if(sessionStorage.getItem('keli-app')) document.documentElement.classList.add('app'); }catch(e){} }
+    if('serviceWorker' in navigator && location.protocol==='https:' && !/admin\.html/.test(location.pathname)){
+      window.addEventListener('load',function(){ navigator.serviceWorker.register('/sw.js').catch(function(){}); });
+    }
+    var mb=qs('[data-app-menu]'); if(mb) mb.addEventListener('click',function(){ var b=qs('.burger'); if(b) b.click(); });
+    var deferred=null, bn=qs('.appbn'), en=document.documentElement.lang==='en';
+    var ua=navigator.userAgent||'', ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), mobile=ios||/Android|Mobile/.test(ua);
+    function dismissed(){ try{ var t=+localStorage.getItem('keli-appbn-x')||0; return Date.now()-t<30*864e5; }catch(e){ return false; } }
+    function show(msg){ if(!bn||std||dismissed()||!mobile) return; if(msg){ var m=qs('[data-appbn-msg]',bn); if(m) m.textContent=msg; } bn.hidden=false; }
+    window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; show(); qsa('[data-app-install]').forEach(function(b){ b.hidden=false; }); });
+    window.addEventListener('appinstalled',function(){ if(bn) bn.hidden=true; try{ localStorage.setItem('keli-appbn-x',String(Date.now())); }catch(e){} });
+    if(ios && !std){ show(en?'Share → "Add to Home Screen"':'공유 → 「홈 화면에 추가」'); qsa('.appbn [data-app-install]').forEach(function(b){ b.textContent=en?'How':'방법'; }); }
+    qsa('[data-app-install]').forEach(function(b){ b.addEventListener('click',function(){ if(deferred){ deferred.prompt(); deferred.userChoice.finally(function(){ deferred=null; }); } else { var g=qs(ios?'#app-ios':'#app-android'); if(g) g.scrollIntoView({behavior:'smooth',block:'center'}); else location.href='app.html'+(ios?'#app-ios':'#app-android'); } }); });
+    var x=qs('[data-appbn-close]'); if(x) x.addEventListener('click',function(){ bn.hidden=true; try{ localStorage.setItem('keli-appbn-x',String(Date.now())); }catch(e){} });
+    var st=qs('[data-app-state]'); if(st&&std){ st.hidden=false; qsa('main [data-app-install]').forEach(function(b){ b.hidden=true; }); }
+  })();
   // forms (demo: validate, show receipt)
   function validate(f){ var ok=true; qsa('.field',f).forEach(function(fd){ var inp=qs('input,select,textarea',fd); if(!inp) return; var bad=false; if(inp.required && !inp.value.trim()) bad=true; if(inp.type==='email' && inp.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value)) bad=true; fd.classList.toggle('err',bad); if(bad) ok=false; }); var ag=qs('input[type=checkbox][required]',f); if(ag&&!ag.checked){ ok=false; ag.focus(); } return ok; }
   qsa('form[data-demo]').forEach(function(f){
@@ -1546,7 +1566,7 @@ FOOTER = f'''<footer class="ftr"><div class="wrap">
 <div class="col"><strong>바로가기</strong><a href="services.html">HAI Ecosystems</a><a href="{OLD_MARKET}">Marketplace</a><a href="join.html#inquiry">도입 문의</a><a href="archive.html">아카이브</a><a href="newsletter.html">뉴스레터 구독</a></div>
 <div class="col"><strong>관련 사이트</strong><a href="https://www.hallym.ac.kr" target="_blank" rel="noopener">한림대학교</a><a href="https://hallym-ai-next.foamymole15.chatgpt.site/#services" target="_blank" rel="noopener">AI교육혁신원</a><a href="https://aiadvcenter.csedu4all.com" target="_blank" rel="noopener">AI교육확산센터</a><a href="https://ai.hallym.ac.kr" target="_blank" rel="noopener">한림 AI 교육 포털</a><a href="{MANUAL_SITE}" target="_blank" rel="noopener">HAI 활용 매뉴얼</a><a href="https://www.hiedsoftlab.com/" target="_blank" rel="noopener">에듀테크소프트랩사업단</a></div>
 </div>
-<div class="bot"><span>주관 한림대학교 · 후원 교육부 글로컬대학30 · © Hallym University</span><span><a href="privacy.html"><strong>개인정보처리방침</strong></a> · <a href="en.html">English</a> · <a href="admin.html">관리자</a></span></div>
+<div class="bot"><span>주관 한림대학교 · 후원 교육부 글로컬대학30 · © Hallym University</span><span><a href="privacy.html"><strong>개인정보처리방침</strong></a> · <a href="app.html">KELI 앱</a> · <a href="en.html">English</a> · <a href="admin.html">관리자</a></span></div>
 </div></footer>'''
 FOOTER_EN = f'''<footer class="ftr"><div class="wrap">
 <div class="cols">
@@ -1563,6 +1583,31 @@ FOOTER_EN = f'''<footer class="ftr"><div class="wrap">
 import sys as _sys
 _sys.path.insert(0, os.path.join(BASE, 'gen'))
 import mocks as _mocks
+CSS = CSS + r"""
+/* KELI 앱(PWA) — 설치 안내 띠 · 앱 창 아래 탭 메뉴 (2026-12-11) */
+.appbn { background: var(--bg2); border-bottom: 1px solid var(--line); }
+.appbn-in { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
+.appbn-in img { border-radius: 10px; flex: none; }
+.appbn-t { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.appbn-t strong { font-size: 15px; } .appbn-t small { font-size: 13px; color: var(--muted); }
+.appbn .btn.sm { height: 36px; padding: 0 16px; font-size: 14px; }
+.appbn-x { border: 0; background: none; color: var(--muted); font-size: 24px; line-height: 1; width: 32px; height: 32px; padding: 0; cursor: pointer; }
+.apptab { display: none; }
+html.app .apptab { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+html.app .apptab a, html.app .apptab button { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: 11px; font-weight: 600; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html.app .apptab a[aria-current="page"] { color: var(--accent); }
+html.app body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+html.app .kchat-fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
+html.app .hdr { padding-top: env(safe-area-inset-top); }
+html.app .appbn { display: none !important; }
+@media (min-width: 861px) { html.app .apptab { display: none; } html.app body { padding-bottom: 0; } html.app .kchat-fab { bottom: 20px; } }
+.app-hero-ic { width: 112px; height: 112px; border-radius: 26px; box-shadow: 0 18px 40px rgba(0, 91, 172, .28); margin: 0 auto 20px; display: block; }
+.app-steps { counter-reset: st; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.app-steps li { counter-increment: st; display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.6; }
+.app-steps li::before { content: counter(st); flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.app-qr { width: 168px; height: 168px; background: #fff; border-radius: 16px; padding: 8px; border: 1px solid var(--line); }
+.store-badge { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 15px; opacity: .55; }
+"""
 CSS = CSS + _mocks.MK_CSS
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
@@ -1589,7 +1634,7 @@ SEO = SITE_CFG.get('seo') or {}
 KEYWORDS = 'KELI, 켈리, 한림대학교 KELI, 한림대 KELI, KELI 플랫폼, 고등교육 AI 공유 플랫폼, AI 교육 서비스, HAI Ecosystems, 에듀테크, 글로컬대학30, K-University AI EdTech and Learning Initiative'
 KEYWORDS_EN = 'KELI, Hallym University, K-University AI EdTech and Learning Initiative, higher-education AI sharing platform, AI education services, HAI Ecosystems, EdTech, Glocal University 30'
 OG_IMAGE = SITE_URL + 'assets/img/og.png'
-NOINDEX = {'admin.html', 'search.html'}
+NOINDEX = {'admin.html', 'search.html', 'offline.html'}
 
 def seo_title(fname, title):
     """검색 결과에 '한림대학교'와 'KELI 플랫폼'이 함께 보이도록 제목을 다듬는다."""
@@ -1653,6 +1698,14 @@ def seo_head(fname, title, desc):
         f'<meta name="twitter:image" content="{OG_IMAGE}">',
         '<link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">',
         '<link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">',
+        # KELI 앱(PWA): 홈 화면에 설치 · 앱 창으로 열기 (2026-12-11 유은님 지시)
+        '<link rel="manifest" href="manifest.webmanifest">',
+        '<meta name="theme-color" content="#ffffff">',
+        '<meta name="mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-capable" content="yes">',
+        '<meta name="apple-mobile-web-app-status-bar-style" content="default">',
+        f'<meta name="apple-mobile-web-app-title" content="KELI">',
+        '<meta name="application-name" content="KELI">',
     ]
     if fname in ('index.html', 'en.html'):
         bits += [f'<link rel="alternate" hreflang="ko" href="{SITE_URL}">', f'<link rel="alternate" hreflang="en" href="{SITE_URL}en.html">', f'<link rel="alternate" hreflang="x-default" href="{SITE_URL}">']
@@ -1662,6 +1715,30 @@ def seo_head(fname, title, desc):
 STALE_JS = ("<script>(function(){var B='" + BUILD + "';try{fetch('/assets/build.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''})"
             ".then(function(t){t=(t||'').trim();if(!/^[0-9a-f]{6,12}$/.test(t)||t<=B)return;var k='keli-rl-'+t;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){return}"
             "fetch(location.href,{cache:'reload'}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>")
+
+# ------------------------------------------------------------------ KELI 앱(PWA): 앱 창에서만 보이는 아래 탭 메뉴 · 휴대폰 브라우저에서 보이는 설치 안내 띠 (2026-12-11)
+_TAB_ICON = {
+    'home': '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>',
+    'svc': '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
+    'try': '<path d="M9 3h6"/><path d="M10 3v6.5L4.6 18.4A1.7 1.7 0 0 0 6.1 21h11.8a1.7 1.7 0 0 0 1.5-2.6L14 9.5V3"/><path d="M7.5 15h9"/>',
+    'news': '<path d="M4 5h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v10a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5M8 17h3"/>',
+    'menu': '<path d="M4 7h16M4 12h16M4 17h16"/>',
+}
+def app_tabbar(fname):
+    en = fname == 'en.html' or fname.startswith('en-')
+    def on(keys): return ' aria-current="page"' if any(fname == k or fname.startswith(k) for k in keys) else ''
+    items = [('index.html', 'home', 'Home' if en else '홈', ['index.html', 'en.html']), ('services.html', 'svc', 'Services' if en else '서비스', ['service', 'curriculum']),
+             ('experience.html', 'try', 'Try' if en else '체험관', ['experience']), ('news.html', 'news', 'News' if en else '소식', ['news', 'notice', 'event', 'press', 'newsletter', 'videos', 'insight'])]
+    ic = lambda k: f'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{_TAB_ICON[k]}</svg>'
+    a = ''.join(f'<a href="{h}"{on(ks)}>{ic(k)}<span>{t}</span></a>' for h, k, t, ks in items)
+    return f'<nav class="apptab" aria-label="{"App menu" if en else "앱 메뉴"}">{a}<button type="button" data-app-menu>{ic("menu")}<span>{"Menu" if en else "전체 메뉴"}</span></button></nav>'
+def app_banner(fname):
+    if fname == 'app.html': return ''
+    en = fname == 'en.html' or fname.startswith('en-')
+    return ('<div class="appbn" hidden><div class="wrap appbn-in"><img src="assets/img/app/icon-192.png" alt="" width="40" height="40">'
+            f'<span class="appbn-t"><strong>{"KELI app" if en else "KELI 앱"}</strong><small data-appbn-msg>{"Add KELI to your home screen" if en else "홈 화면에 설치하고 앱처럼 쓰세요"}</small></span>'
+            f'<button type="button" class="btn sm" data-app-install>{"Install" if en else "설치"}</button>'
+            f'<button type="button" class="appbn-x" data-appbn-close aria-label="{"Close" if en else "닫기"}">×</button></div></div>')
 
 def doc(fname, title, body, desc='한림대학교 KELI 플랫폼(K-University AI EdTech and Learning Initiative)은 한림대가 개발하고 수업에서 검증한 AI 교육 서비스 HAI Ecosystems를 국내외 대학·기관에 제공하고 함께 확산하는 고등교육 AI 공유 플랫폼입니다.', skeleton=True):
     title = seo_title(fname, title)
@@ -1675,10 +1752,12 @@ def doc(fname, title, body, desc='한림대학교 KELI 플랫폼(K-University AI
     is_admin = fname == 'admin.html'
     inner = f"""{head_bits}
 {'' if is_admin else header(fname)}
+{'' if is_admin else app_banner(fname)}
 <main id="main"{' class="cms-root"' if is_admin else ''}>
 {body}
 </main>
 {'' if is_admin else (FOOTER_EN if fname == 'en.html' else FOOTER)}
+{'' if is_admin else app_tabbar(fname)}
 {'' if is_admin or not BOT.get('enabled', True) else chat_widget(fname)}<script>window.KELI_HIDDEN={json.dumps({k: [str(x) for x in HIDDEN.get(k, [])] for k in ('events', 'press', 'videos', 'unn', 'services')}, ensure_ascii=False)};window.KELI_API={json.dumps(((SITE_CFG.get('admin') or {}).get('api') or '').strip())};</script>
 <script src="assets/site.js?v={JS_V}"></script>{'<script src="assets/templates.js?v=' + ADMIN_V + '"></script><script src="assets/admin.js?v=' + ADMIN_V + '"></script>' if fname == 'admin.html' else ''}"""
     if not skeleton:
@@ -3727,6 +3806,77 @@ def page_en():
     html_ = doc('en.html', 'KELI — English', body, desc='KELI is a national-level shared AI platform for higher education led by Hallym University.')
     open(os.path.join(OUT, 'en.html'), 'w', encoding='utf-8').write(nb(html_.replace('<html lang="ko">', '<html lang="en">'), en=True))
 
+# ------------------------------------------------------------------ KELI 앱(PWA): 설치 안내 화면 · 앱 정보(manifest) · 서비스 워커 · 오프라인 화면 (2026-12-11 유은님 지시)
+APP_SHORTCUTS = [('HAI 체험관', 'experience.html'), ('HAI Ecosystems', 'services.html'), ('소식', 'news.html'), ('도입 문의', 'join.html#inquiry')]
+def page_app():
+    body = crumb((None, 'KELI 앱')) + f'''
+<section class="hero" style="padding-top:48px;padding-bottom:32px"><div class="wrap">
+<img class="app-hero-ic" src="assets/img/app/icon-512.png" alt="KELI 앱 아이콘" width="112" height="112">
+<span class="eyebrow">KELI 앱</span><h1>KELI를 휴대폰 앱으로.</h1>
+<p class="lead">KELI 플랫폼을 홈 화면에 설치하면 앱 창으로 열리고, 아래 탭 메뉴로 서비스·체험관·소식을 바로 오갈 수 있습니다. 한 번 본 화면은 인터넷이 끊겨도 다시 열립니다.</p>
+<div class="chips" style="justify-content:center;margin-top:20px"><button type="button" class="btn" data-app-install>지금 설치하기</button></div>
+<p class="muted small" data-app-state hidden style="margin-top:12px">지금 KELI 앱으로 보고 있습니다.</p>
+</div></section>
+<section class="sec" style="padding-top:8px"><div class="wrap narrow" style="max-width:900px">
+<div class="grid g2" style="gap:24px;align-items:start">
+<div class="card" id="app-ios" style="padding:28px"><h3 style="margin-top:0">아이폰·아이패드 (Safari)</h3><ol class="app-steps"><li>Safari로 keli-aied.org를 엽니다.</li><li>아래쪽 가운데 공유 버튼(네모에 위쪽 화살표)을 누릅니다.</li><li>「홈 화면에 추가」를 누르고, 이름이 KELI인지 확인한 뒤 「추가」를 누릅니다.</li></ol></div>
+<div class="card" id="app-android" style="padding:28px"><h3 style="margin-top:0">안드로이드 (Chrome·삼성 인터넷)</h3><ol class="app-steps"><li>Chrome이나 삼성 인터넷으로 keli-aied.org를 엽니다.</li><li>화면 위쪽의 「KELI 앱」 띠에서 「설치」를 누르거나, 이 화면의 「지금 설치하기」를 누릅니다.</li><li>띠가 안 보이면 오른쪽 위 메뉴(⋮)에서 「앱 설치」 또는 「홈 화면에 추가」를 누릅니다.</li></ol></div>
+</div>
+<div class="row" style="margin-top:40px;gap:28px;align-items:center;flex-wrap:wrap;justify-content:flex-start">
+<img class="app-qr" src="assets/img/app/qr-app.svg" alt="KELI 앱 설치 화면 QR 코드" width="168" height="168">
+<div style="flex:1;min-width:240px"><h3 style="margin:0 0 8px">PC에서 보고 있다면</h3><p class="muted" style="margin:0">휴대폰 카메라로 QR 코드를 찍으면 이 화면이 열립니다. PC의 Chrome·Edge에서는 주소창 오른쪽의 설치 아이콘으로 PC 앱처럼 설치할 수도 있습니다.</p></div>
+</div>
+<div class="head" style="margin-top:48px"><h2>스토어 앱.</h2><p class="lead">구글 플레이와 앱스토어 등록을 준비하고 있습니다. 등록되면 이곳에 바로가기를 올립니다.</p></div>
+<div class="chips"><span class="store-badge">Google Play · 준비 중</span><span class="store-badge">App Store · 준비 중</span></div>
+</div></section>
+'''
+    write('app.html', 'KELI 앱 설치', body, desc='KELI 플랫폼을 휴대폰 홈 화면에 앱으로 설치하는 방법(아이폰·안드로이드·PC)과 스토어 앱 안내.')
+
+def write_app_files():
+    man = {'id': '/', 'name': 'KELI 플랫폼 · 한림대학교', 'short_name': 'KELI', 'lang': 'ko', 'dir': 'ltr',
+           'description': '한림대학교가 수업에서 검증한 AI 교육 서비스 HAI Ecosystems를 대학·기관과 함께 쓰는 고등교육 AI 공유 플랫폼',
+           'start_url': '/?app=1', 'scope': '/', 'display': 'standalone', 'display_override': ['standalone', 'minimal-ui'], 'orientation': 'any',
+           'background_color': '#ffffff', 'theme_color': '#ffffff', 'categories': ['education', 'productivity'],
+           'icons': [{'src': 'assets/img/app/icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
+                     {'src': 'assets/img/app/icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
+                     {'src': 'assets/img/app/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}],
+           'shortcuts': [{'name': n, 'url': '/' + u, 'icons': [{'src': 'assets/img/app/icon-192.png', 'sizes': '192x192'}]} for n, u in APP_SHORTCUTS]}
+    json.dump(man, open(os.path.join(OUT, 'manifest.webmanifest'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    core = ['/', '/offline.html', '/services.html', '/experience.html', '/news.html', '/app.html',
+            f'/assets/site.css?v={CSS_V}', f'/assets/site.js?v={JS_V}', '/assets/img/keli-logo.png', '/assets/img/app/icon-192.png']
+    sw = r'''/* KELI 앱 서비스 워커 — gen/gen2.py 가 배포마다 새로 쓴다 (2026-12-11)
+   화면(HTML)·자료(JSON): 인터넷 먼저, 안 되면 저장본 → 그래도 없으면 오프라인 안내
+   그림·글꼴·CSS·JS: 저장본 먼저 보여 주고 뒤에서 새로 받아 둠 */
+const V = 'keli-__BUILD__';
+const CORE = __CORE__;
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('keli-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+const SKIP = /\/(admin\.html|api\/|cert\/)/;
+async function trim(c, max) { const ks = await c.keys(); for (let i = 0; i < ks.length - max; i++) await c.delete(ks[i]); }
+self.addEventListener('fetch', e => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin || SKIP.test(u.pathname)) return;
+  const page = r.mode === 'navigate';
+  if (page || u.pathname.endsWith('.json') || u.pathname.endsWith('build.txt')) {
+    e.respondWith(fetch(r).then(res => { if (res.ok && !u.pathname.endsWith('build.txt')) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp).then(() => trim(c, 400))); } return res; })
+      .catch(() => caches.match(r, { ignoreSearch: page }).then(m => m || (page ? caches.match('/offline.html') : Response.error()))));
+    return;
+  }
+  e.respondWith(caches.match(r).then(m => {
+    const net = fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); } return res; }).catch(() => m || Response.error());
+    return m || net;
+  }));
+});
+'''.replace('__BUILD__', BUILD).replace('__CORE__', json.dumps(core))
+    open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
+    body = '''<section class="hero" style="padding-top:72px;padding-bottom:72px"><div class="wrap">
+<img class="app-hero-ic" src="assets/img/app/icon-192.png" alt="" width="112" height="112">
+<span class="eyebrow">오프라인</span><h1>인터넷에 연결되어 있지 않습니다.</h1>
+<p class="lead">이 화면은 아직 저장되지 않았습니다. 연결되면 다시 시도해 주세요. 한 번 열어 본 화면은 연결이 없어도 열립니다.</p>
+<div class="chips" style="justify-content:center;margin-top:20px"><button type="button" class="btn" onclick="location.reload()">다시 시도</button><a class="btn ghost" href="index.html">홈으로</a></div>
+</div></section>'''
+    open(os.path.join(OUT, 'offline.html'), 'w', encoding='utf-8').write(nb(doc('offline.html', 'KELI · 오프라인', body)))
+
 def page_privacy():
     """개인정보처리방침 — 새 플랫폼이 실제로 받는 것(도입·참여 문의 양식)만 담는다. 회원가입·로그인 없음."""
     T = '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>구분</th><th>수집 항목</th><th>목적</th><th>보유 기간</th></tr></thead><tbody>'
@@ -3801,7 +3951,7 @@ def main():
     page_videos(); page_insight(); page_demos(); page_experience()   # 구 플랫폼 백업(old-keli)은 사이트에 싣지 않고 별도 보관(2026-11-12 유은님 지시)
     page_newsletter(); page_search(); page_en(); build_kb()
     page_privacy()
-    page_admin()
+    page_admin(); page_app(); write_app_files()
     open(os.path.join(OUT, 'assets', 'build.txt'), 'w').write(BUILD)
     n = write_sitemap()
     print('pages', len([f for f in os.listdir(OUT) if f.endswith('.html')]), 'sitemap urls', n)
