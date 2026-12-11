@@ -70,6 +70,8 @@ jobs:
           if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then pip install --quiet google-auth requests; fi
           python3 scripts/send_push.py
         continue-on-error: true
+      - name: Leave the app project out of the site (app/ 는 앱 빌드용, 사이트에 싣지 않음)
+        run: rm -rf app
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
