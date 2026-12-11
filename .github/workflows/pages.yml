@@ -63,6 +63,13 @@ jobs:
         with:
           path: content/i18n/en.json
           key: en-i18n-${{ github.run_id }}
+      - name: Push new posts to the KELI app (Firebase) — 비밀값이 없으면 건너뜀
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -n "$FIREBASE_SERVICE_ACCOUNT" ]; then pip install --quiet google-auth requests; fi
+          python3 scripts/send_push.py
+        continue-on-error: true
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

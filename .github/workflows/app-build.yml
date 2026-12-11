@@ -23,6 +23,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21' }
       - run: npm ci
+      - name: Firebase (push notifications) — 비밀값 GOOGLE_SERVICES_JSON 이 있을 때만
+        env:
+          GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          if [ -n "$GSJ" ]; then
+            printf '%s' "$GSJ" > android/app/google-services.json
+            npm install --no-save @capacitor-firebase/messaging@^8.7.0 firebase@^12.6.0
+          else
+            echo "::notice::GOOGLE_SERVICES_JSON 이 없어 푸시 알림 없이 빌드합니다(앱 안 알림함은 그대로 동작)"
+          fi
       - run: npx cap sync android
       - name: Upload key (from repository secrets)
         env:
@@ -57,6 +67,14 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '24' }
       - run: npm ci
+      - name: Firebase (push notifications) — 비밀값 GOOGLE_SERVICE_INFO_PLIST 가 있을 때만
+        env:
+          GSP: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          if [ -n "$GSP" ]; then
+            printf '%s' "$GSP" > ios/App/App/GoogleService-Info.plist
+            npm install --no-save @capacitor-firebase/messaging@^8.7.0 firebase@^12.6.0
+          fi
       - run: npx cap sync ios
       - name: Build for iOS Simulator (no signing)
         working-directory: app/ios/App

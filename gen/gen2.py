@@ -1149,6 +1149,47 @@ JS = r"""
     var x=qs('[data-appbn-close]'); if(x) x.addEventListener('click',function(){ bn.hidden=true; try{ localStorage.setItem('keli-appbn-x',String(Date.now())); }catch(e){} });
     var st=qs('[data-app-state]'); if(st&&std){ st.hidden=false; qsa('main [data-app-install]').forEach(function(b){ b.hidden=true; }); }
   })();
+  // 새 소식 알림함: assets/feed.json(공지·행사·보도자료·인사이트·영상 최신 30건) → 안 본 글 수를 종과 소식 탭에 표시 (2026-12-11 유은님 지시)
+  //   처음 방문한 기기는 지금 있는 글을 모두 본 것으로 치고, 그 뒤에 올라온 글만 새 글로 센다. 앱(Capacitor)에 Firebase가 연결되어 있으면 휴대폰 푸시 알림도 켤 수 있다.
+  (function(){
+    var bell=qs('[data-bell]'); if(!bell||location.protocol==='file:') return;
+    var en=document.documentElement.lang==='en', SK='keli-seen', items=[], panel=null;
+    function seen(){ try{ return JSON.parse(localStorage.getItem(SK)||'null'); }catch(e){ return null; } }
+    function save(a){ try{ localStorage.setItem(SK,JSON.stringify(a.slice(-400))); }catch(e){} }
+    function esc(t){ return String(t||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+    function unseen(){ var s=seen()||[]; return items.filter(function(it){ return s.indexOf(it.k)<0; }); }
+    function badge(){ var n=unseen().length, b=qs('[data-bell-n]',bell); if(b){ b.hidden=!n; b.textContent=n>9?'9+':String(n); } bell.setAttribute('aria-label',(en?'News alerts':'새 소식 알림')+(n?(en?' ('+n+' new)':' (새 글 '+n+'건)'):'')); qsa('[data-bell-dot]').forEach(function(d){ d.hidden=!n; }); }
+    var Cap=window.Capacitor, FM=Cap&&Cap.isPluginAvailable&&Cap.isPluginAvailable('FirebaseMessaging')?Cap.Plugins.FirebaseMessaging:null;
+    function pushOn(){ try{ return localStorage.getItem('keli-push')==='1'; }catch(e){ return false; } }
+    function setPush(on){ if(!FM) return Promise.resolve(false);
+      var p=on ? FM.requestPermissions().then(function(r){ if(r.receive!=='granted') throw 0; return FM.subscribeToTopic({topic:'keli-news'}); }) : FM.unsubscribeFromTopic({topic:'keli-news'});
+      return p.then(function(){ try{ localStorage.setItem('keli-push',on?'1':'0'); }catch(e){} return true; }).catch(function(){ return false; }); }
+    if(FM){ try{ FM.addListener('notificationActionPerformed',function(ev){ var d=(ev&&ev.notification&&ev.notification.data)||{}; if(d.url) location.href=d.url; }); }catch(e){} }
+    function foot(){
+      if(FM) return '<span>'+(en?'Phone notifications for new posts':'새 글이 올라오면 휴대폰으로 알림')+'</span><button type="button" data-push aria-pressed="'+pushOn()+'">'+(pushOn()?(en?'On':'켜짐'):(en?'Turn on':'알림 켜기'))+'</button>';
+      if(document.documentElement.classList.contains('app')) return '<span>'+(en?'New posts show a red dot here and on the News tab.':'새 글은 여기와 소식 탭에 빨간 점으로 표시돼요')+'</span>';
+      return '<span>'+(en?'Install the KELI app to see new posts at a glance':'KELI 앱을 설치하면 새 글을 바로 확인할 수 있어요')+'</span><a href="app.html">'+(en?'Install':'앱 설치')+'</a>';
+    }
+    function render(newKeys){
+      if(!panel){ panel=document.createElement('div'); panel.className='bellp'; panel.hidden=true; panel.setAttribute('role','dialog'); panel.setAttribute('aria-label',en?'New posts':'새 소식'); document.body.appendChild(panel);
+        document.addEventListener('click',function(e){ if(!panel.hidden&&!panel.contains(e.target)&&!bell.contains(e.target)) close(); });
+        document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!panel.hidden){ close(); bell.focus(); } }); }
+      panel.innerHTML='<div class="bellp-h"><strong>'+(en?'New posts':'새 소식')+'</strong><button type="button" data-bell-x>'+(en?'Close':'닫기')+'</button></div><div class="bellp-l">'+
+        (items.length?items.map(function(it){ return '<a href="'+esc(it.href)+'"'+(it.ext?' target="_blank" rel="noopener"':'')+(newKeys.indexOf(it.k)>-1?' class="new"':'')+'><span class="k">'+esc(it.kind)+'</span><span><span class="t">'+esc(it.title)+'</span><span class="d">'+esc(it.date)+'</span></span></a>'; }).join(''):'<p class="muted" style="padding:16px">'+(en?'No posts yet.':'아직 글이 없습니다.')+'</p>')+
+        '</div><div class="bellp-f">'+foot()+'</div>';
+      qs('[data-bell-x]',panel).addEventListener('click',close);
+      var pb=qs('[data-push]',panel); if(pb) pb.addEventListener('click',function(){ var want=!pushOn(); pb.disabled=true; setPush(want).then(function(ok){ pb.disabled=false; if(!ok&&want){ pb.textContent=en?'Not allowed':'알림이 허용되지 않음'; return; } pb.setAttribute('aria-pressed',String(pushOn())); pb.textContent=pushOn()?(en?'On':'켜짐'):(en?'Turn on':'알림 켜기'); }); });
+    }
+    function open(){ var nk=unseen().map(function(it){ return it.k; }); render(nk); panel.hidden=false; bell.setAttribute('aria-expanded','true'); save((seen()||[]).concat(nk)); badge(); }
+    function close(){ if(panel) panel.hidden=true; bell.setAttribute('aria-expanded','false'); }
+    bell.addEventListener('click',function(e){ e.stopPropagation(); if(panel&&!panel.hidden) close(); else open(); });
+    fetch('assets/feed.json',{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(d){
+      if(!d||!d.items) return; items=d.items; bell.hidden=false;
+      if(seen()===null) save(items.map(function(it){ return it.k; }));   // 처음 온 기기: 지금 글은 본 것으로
+      badge();
+      if(/[?&]alerts=1/.test(location.search)) open();
+    }).catch(function(){});
+  })();
   // forms (demo: validate, show receipt)
   function validate(f){ var ok=true; qsa('.field',f).forEach(function(fd){ var inp=qs('input,select,textarea',fd); if(!inp) return; var bad=false; if(inp.required && !inp.value.trim()) bad=true; if(inp.type==='email' && inp.value && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(inp.value)) bad=true; fd.classList.toggle('err',bad); if(bad) ok=false; }); var ag=qs('input[type=checkbox][required]',f); if(ag&&!ag.checked){ ok=false; ag.focus(); } return ok; }
   qsa('form[data-demo]').forEach(function(f){
@@ -1548,6 +1589,7 @@ def header(current):
 <a class="brand" href="{'en.html' if en else 'index.html'}" aria-label="{'KELI home' if en else 'KELI 홈'}"><img src="assets/img/keli-logo.png" alt="KELI" width="62" height="28"></a>
 <nav class="nav" aria-label="{'Main menu' if en else '주요 메뉴'}">{links}</nav>
 <div class="util">
+<button type="button" class="ico bell" data-bell aria-label="{'News alerts' if en else '새 소식 알림'}" aria-expanded="false" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-n" data-bell-n hidden></span></button>
 <a class="ico txt" href="search.html" aria-label="{'Search' if en else '검색'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></a>
  {'<a class="txt lang" href="index.html" lang="ko" aria-label="한국어">KOR</a>' if en else '<a class="txt lang" aria-label="English" href="' + ('en.html' if current == 'index.html' else 'en-' + current) + '" data-lang-switch>ENG</a>'}
 <a class="btn sm" href="{'#contact' if en else 'join.html#inquiry'}">{'Contact us' if en else '도입 문의'}</a>
@@ -1584,6 +1626,26 @@ import sys as _sys
 _sys.path.insert(0, os.path.join(BASE, 'gen'))
 import mocks as _mocks
 CSS = CSS + r"""
+/* KELI 앱 새 소식 알림함 (2026-12-11) */
+.bell { position: relative; border: 0; background: none; color: inherit; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.bell[hidden] { display: none !important; }
+.bell-n { position: absolute; top: -6px; right: -9px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; font-weight: 700; line-height: 17px; text-align: center; box-sizing: border-box; }
+.bellp { position: fixed; z-index: 120; top: 64px; right: max(16px, calc((100vw - 1200px) / 2)); width: min(400px, calc(100vw - 24px)); max-height: min(70vh, 620px); display: flex; flex-direction: column; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, .18); overflow: hidden; }
+.bellp[hidden] { display: none; }
+.bellp-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px 18px 10px; }
+.bellp-h strong { font-size: 17px; } .bellp-h button { border: 0; background: none; color: var(--accent); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bellp-l { overflow-y: auto; padding: 0 8px 8px; }
+.bellp-l a { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 14px; color: inherit; text-decoration: none; }
+.bellp-l a:hover { background: var(--bg2); text-decoration: none; }
+.bellp-l .k { flex: none; font-size: 11px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); border-radius: 999px; padding: 3px 8px; margin-top: 2px; white-space: nowrap; }
+.bellp-l .t { font-size: 14px; font-weight: 600; line-height: 1.45; display: block; } .bellp-l .d { font-size: 12px; color: var(--muted); }
+.bellp-l a.new .t::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 6px; border-radius: 50%; background: #e5484d; vertical-align: middle; }
+.bellp-f { border-top: 1px solid var(--line); padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--muted); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.bellp-f button { flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.bellp-f button[aria-pressed="true"] { background: var(--bg2); color: var(--fg); }
+.tab-dot { position: absolute; margin-left: 14px; margin-top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; }
+html.app .apptab a { position: relative; }
+@media (max-width: 860px) { .bellp { top: auto; bottom: 0; right: 0; left: 0; width: 100%; max-height: 80vh; border-radius: 20px 20px 0 0; } html.app .bellp { bottom: calc(64px + env(safe-area-inset-bottom)); } }
 /* KELI 앱(PWA) — 설치 안내 띠 · 앱 창 아래 탭 메뉴 (2026-12-11) */
 .appbn { background: var(--bg2); border-bottom: 1px solid var(--line); }
 .appbn-in { display: flex; align-items: center; gap: 12px; padding-top: 10px; padding-bottom: 10px; }
@@ -1730,7 +1792,7 @@ def app_tabbar(fname):
     items = [('index.html', 'home', 'Home' if en else '홈', ['index.html', 'en.html']), ('services.html', 'svc', 'Services' if en else '서비스', ['service', 'curriculum']),
              ('experience.html', 'try', 'Try' if en else '체험관', ['experience']), ('news.html', 'news', 'News' if en else '소식', ['news', 'notice', 'event', 'press', 'newsletter', 'videos', 'insight'])]
     ic = lambda k: f'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{_TAB_ICON[k]}</svg>'
-    a = ''.join(f'<a href="{h}"{on(ks)}>{ic(k)}<span>{t}</span></a>' for h, k, t, ks in items)
+    a = ''.join(f'<a href="{h}"{on(ks)}>{ic(k)}<span>{t}</span>' + ('<i class="tab-dot" data-bell-dot hidden></i>' if k == 'news' else '') + '</a>' for h, k, t, ks in items)
     return f'<nav class="apptab" aria-label="{"App menu" if en else "앱 메뉴"}">{a}<button type="button" data-app-menu>{ic("menu")}<span>{"Menu" if en else "전체 메뉴"}</span></button></nav>'
 def app_banner(fname):
     if fname == 'app.html': return ''
@@ -3832,6 +3894,28 @@ def page_app():
 '''
     write('app.html', 'KELI 앱 설치', body, desc='KELI 플랫폼을 휴대폰 홈 화면에 앱으로 설치하는 방법(아이폰·안드로이드·PC)과 스토어 앱 안내.')
 
+def write_feed():
+    """새 소식 알림함·푸시 알림용 최신 글 목록(assets/feed.json). k = 글마다 바뀌지 않는 열쇠"""
+    import datetime as _dt
+    today = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).date()
+    def d(x): t = dkey(x); return f'{t[0]:04d}.{t[1]:02d}.{t[2]:02d}' if t[0] else ''
+    out = []
+    for n in NOTICES:
+        out.append({'k': f'n:{n["id"]}', 'kind': '공지', 'title': n['title'], 'date': d(n), 'href': f'notice-{n["id"]}.html'})
+    for it in FEED_ITEMS:
+        out.append({'k': f'e:{it["id"]}', 'kind': '행사', 'title': it['title'], 'date': d({'date': it.get('posted') or it.get('start')}), 'href': ev_href(it)})
+    for it in PRESS_ALL:
+        u = it.get('src') == 'unn'
+        out.append({'k': f'p:{it["id"]}', 'kind': ('언론 보도' if u else '보도자료'), 'title': it['title'], 'date': d(it), 'href': pr_href(it), **({'ext': 1} if u else {})})
+    for x in INS_POSTS:
+        out.append({'k': f'i:{x["id"]}', 'kind': '인사이트', 'title': x['title'], 'date': d(x), 'href': f'insight-{x["id"]}.html'})
+    for v in VIDEOS_KELI:
+        a = v.get('age_days'); vd = (today - _dt.timedelta(days=int(a))).strftime('%Y.%m.%d') if isinstance(a, (int, float)) else ''
+        out.append({'k': f'v:{v["id"]}', 'kind': '영상', 'title': v['title'], 'date': vd, 'href': v.get('url') or 'videos.html', 'ext': 1})
+    out = [x for x in out if x['date']]
+    out.sort(key=lambda x: x['date'], reverse=True)
+    json.dump({'built': BUILD, 'items': out[:30]}, open(os.path.join(OUT, 'assets', 'feed.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+
 def write_app_files():
     man = {'id': '/', 'name': 'KELI 플랫폼 · 한림대학교', 'short_name': 'KELI', 'lang': 'ko', 'dir': 'ltr',
            'description': '한림대학교가 수업에서 검증한 AI 교육 서비스 HAI Ecosystems를 대학·기관과 함께 쓰는 고등교육 AI 공유 플랫폼',
@@ -3951,7 +4035,7 @@ def main():
     page_videos(); page_insight(); page_demos(); page_experience()   # 구 플랫폼 백업(old-keli)은 사이트에 싣지 않고 별도 보관(2026-11-12 유은님 지시)
     page_newsletter(); page_search(); page_en(); build_kb()
     page_privacy()
-    page_admin(); page_app(); write_app_files()
+    page_admin(); page_app(); write_app_files(); write_feed()
     open(os.path.join(OUT, 'assets', 'build.txt'), 'w').write(BUILD)
     n = write_sitemap()
     print('pages', len([f for f in os.listdir(OUT) if f.endswith('.html')]), 'sitemap urls', n)
