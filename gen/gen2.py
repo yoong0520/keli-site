@@ -2240,6 +2240,8 @@ def _manual_keli_videos():
             y, mo, dd = map(int, re.findall(r'\d+', v['added'])[:3]); v['age_days'] = (today - _dt.date(y, mo, dd)).days
         v['manual'] = True
         VIDEOS.setdefault('items', []).append(v)
+    # 화면(JS)이 videos.live.json 순서대로 다시 그리므로 최신순으로 정렬해 둔다
+    VIDEOS['items'] = sorted(VIDEOS.get('items', []), key=lambda x: x.get('age_days') if isinstance(x.get('age_days'), (int, float)) else 99999)
 _manual_keli_videos()
 VIDEO_ITEMS = sorted(_not_hidden('videos', VIDEOS.get('items', [])), key=lambda v: v.get('age_days') if isinstance(v.get('age_days'), (int, float)) else 99999)   # 최신 영상부터
 # 구 KELI 플랫폼에서 옮겨 온 영상(한림지식공유세미나 · 파트너 영상) — content/videos_extra.json, 자동 수집 영상과 겹치면 뺀다
