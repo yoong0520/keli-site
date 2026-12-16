@@ -1361,7 +1361,7 @@ JS = r"""
   (function(){
     var boxes=qsa('[data-videos]'); if(!boxes.length||location.protocol==='file:') return;
     function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
-    function card(v){ var meta=[(v.group==='keli'?'KELI 영상':'HAI · 소프트랩'), v.published||v.published_text||'', v.views||''].filter(Boolean).join(' · ');
+    function card(v){ var meta=[(v.group==='keli'?'KELI 영상':'HAI · 소프트랩'), v.note||'', v.published||v.published_text||'', v.views||''].filter(Boolean).join(' · ');
       return '<div class="vid" data-vid="'+esc(v.id)+'" data-embed="'+esc(v.embed)+'"><button type="button" class="vid-play" aria-label="'+esc(v.title)+' 재생"><img src="'+esc(v.thumb)+'" alt="" loading="lazy"><span class="play"></span>'+(v.length?'<span class="len">'+esc(v.length)+'</span>':'')+'</button><div class="vid-body"><span class="m">'+esc(meta)+'</span>'+(v.is_live_recording?'<span class="badge" style="margin-left:6px">실시간 녹화</span>':'')+'<strong class="t">'+esc(v.title)+'</strong><a class="more" href="'+esc(v.url)+'" target="_blank" rel="noopener">YouTube에서 보기</a></div></div>'; }
     fetch('assets/videos.live.json',{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(f){
       var items=hid('videos', f.items||[]); if(!items.length) return; var keli=items.filter(function(v){ return v.group==='keli'; }), rel=items.filter(function(v){ return v.group!=='keli'; });
@@ -2214,6 +2214,33 @@ PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도�
 def _load_videos():
     return _load_json(os.path.join(OUT, 'assets', 'videos.live.json'), {"source": "https://www.youtube.com/@HALLYMNEWS", "fetched_at": "", "items": []})
 VIDEOS = _load_videos()
+# 사무국이 직접 고른 KELI 영상(content/videos_extra.json 의 group "keli", 다른 채널 영상 포함)을 KELI 영상에 더한다 (2026-12-16 유은님 지시)
+#   게시일(date)이 비어 있으면 배포 때 YouTube 영상 화면에서 읽어 온다. 자동 수집 영상과 같은 id면 자동 수집본을 쓴다.
+def _manual_keli_videos():
+    import datetime as _dt, urllib.request as _ur
+    today = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).date()
+    have = {v.get('id') for v in VIDEOS.get('items', [])}
+    for v in _load_json(os.path.join(CONTENT, 'videos_extra.json'), {}).get('items', []):
+        if v.get('group') != 'keli' or v.get('id') in have: continue
+        v = dict(v); d = v.get('date', '')
+        if not d or not v.get('length'):
+            try:
+                h = _ur.urlopen(_ur.Request(v['url'] + '&hl=ko', headers={'User-Agent': 'Mozilla/5.0', 'Accept-Language': 'ko'}), timeout=20).read().decode('utf-8', 'ignore')
+                m = re.search(r'"(?:uploadDate|publishDate)":"(\d{4})-(\d{2})-(\d{2})', h) or re.search(r'itemprop="(?:uploadDate|datePublished)" content="(\d{4})-(\d{2})-(\d{2})', h)
+                if m and not d: d = f'{m.group(1)}.{m.group(2)}.{m.group(3)}'
+                ls = re.search(r'"lengthSeconds":"(\d+)"', h)
+                if ls and not v.get('length'):
+                    t = int(ls.group(1)); v['length'] = (f'{t // 3600}:{t % 3600 // 60:02d}:{t % 60:02d}' if t >= 3600 else f'{t // 60}:{t % 60:02d}')
+            except Exception as e:
+                print('manual video info failed', v.get('id'), e)
+        if d:
+            y, mo, dd = map(int, re.findall(r'\d+', d)[:3]); v['date'] = d; v['published'] = d
+            v['age_days'] = (today - _dt.date(y, mo, dd)).days
+        elif v.get('added'):   # 게시일을 못 읽으면 등록일로 순서만 정함(화면에는 날짜를 쓰지 않음)
+            y, mo, dd = map(int, re.findall(r'\d+', v['added'])[:3]); v['age_days'] = (today - _dt.date(y, mo, dd)).days
+        v['manual'] = True
+        VIDEOS.setdefault('items', []).append(v)
+_manual_keli_videos()
 VIDEO_ITEMS = sorted(_not_hidden('videos', VIDEOS.get('items', [])), key=lambda v: v.get('age_days') if isinstance(v.get('age_days'), (int, float)) else 99999)   # 최신 영상부터
 # 구 KELI 플랫폼에서 옮겨 온 영상(한림지식공유세미나 · 파트너 영상) — content/videos_extra.json, 자동 수집 영상과 겹치면 뺀다
 _VX = _load_json(os.path.join(CONTENT, 'videos_extra.json'), {}).get('items', [])
@@ -2225,7 +2252,7 @@ VIDEOS_KELI = [v for v in VIDEO_ITEMS if v.get('group') == 'keli']
 VIDEOS_REL = [v for v in VIDEO_ITEMS if v.get('group') != 'keli']
 
 def vid_card(v):
-    meta = ' · '.join(x for x in [{'keli': 'KELI 영상', 'seminar': '한림지식공유세미나', 'partner': '파트너 영상'}.get(v.get('group'), 'HAI · 소프트랩'), v.get('published') or v.get('date') or v.get('published_text') or '', v.get('views') or ''] if x)
+    meta = ' · '.join(x for x in [{'keli': 'KELI 영상', 'seminar': '한림지식공유세미나', 'partner': '파트너 영상'}.get(v.get('group'), 'HAI · 소프트랩'), v.get('note') or '', v.get('published') or v.get('date') or v.get('published_text') or '', v.get('views') or ''] if x)
     live = '<span class="badge" style="margin-left:6px">실시간 녹화</span>' if v.get('is_live_recording') else ''
     return (f'<div class="vid" data-vid="{v["id"]}" data-embed="{E(v["embed"])}">'
             f'<button type="button" class="vid-play" aria-label="{E(v["title"])} 재생"><img src="{v["thumb"]}" alt="" loading="lazy"><span class="play"></span>'
