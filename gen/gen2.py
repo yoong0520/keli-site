@@ -2300,7 +2300,20 @@ def svc_opts_html():
     return out, when
 # 서비스 영상 = HAI 활용 매뉴얼 사이트의 '영상 보기'(assets/manual_videos.json). 영상이 없는 서비스는 버튼을 숨긴다(포털의 지워진 Drive 파일 제외).
 MANUAL_VIDEOS = _load_json(os.path.join(OUT, 'assets', 'manual_videos.json'), {}).get('items', [])
+# AI에듀테크센터 데모 영상 폴더(구글드라이브, scripts/fetch_drive_demos.py) — 공유가 확인된 영상만 들어 있다. 있으면 맨 앞에 둔다.
+DRIVE_DEMOS = _load_json(os.path.join(OUT, 'assets', 'drive_demos.live.json'), {'items': [], 'common': []})
+def drive_videos_for(name):
+    n = _svc_n(name)
+    for it in sorted(DRIVE_DEMOS.get('items', []), key=lambda x: -len(_svc_n(x['service']))):
+        k = _svc_n(it['service'])
+        if k and (n == k or n.startswith(k) or k.startswith(n)):
+            return [{'label': ('데모 영상' if v['lang'] == 'KR' else 'English'), 'embed': v['embed'], 'drive': 1} for v in it['videos']]
+    return []
 def videos_for(name):
+    dv = drive_videos_for(name)
+    if dv: return dv + [dict(v, label=('이전 영상' if v['label'] == '데모 영상' else v['label'])) for v in _manual_videos_for(name)]
+    return _manual_videos_for(name)
+def _manual_videos_for(name):
     n = _svc_n(name)
     for mv in sorted(MANUAL_VIDEOS, key=lambda x: -len(_svc_n(x.get('portalName') or x['name']))):
         for k in {_svc_n(mv.get('portalName') or ''), _svc_n(mv['name'])}:
@@ -2418,7 +2431,7 @@ def follow_card(d, pre='try'):
             f'<div class="vid-body"><span class="m">{E(d.get("category", ""))} {st}</span><strong class="t">{nm}</strong>'
             f'<span class="small muted">{E(d.get("summary", ""))}</span>{steps}<div class="vbtns">{btns}</div><div class="vbtns docs">{docs}</div>{trial_box(slug, d["name"], True) if slug else ""}</div></div>')
 
-DEMO_NOTE = f'서비스별 영상은 HAI 활용 매뉴얼 사이트(haimanual.csedu4all.com)의 「영상 보기」와 같은 영상을 매일 자동으로 가져오며, 서비스 정보는 한림 AI 교육 포털(ai.hallym.ac.kr/hallym-ai)에서 가져옵니다. <span data-demo-date>{E(DEMOS.get("fetched_at", ""))}</span> 기준 {len({d["service_id"] for d in DEMO_ITEMS})}개 서비스 · 영상 {len(DEMO_ITEMS)}건.'
+DEMO_NOTE = f'서비스별 영상은 AI에듀테크센터 데모 영상 폴더(새 영상)와 HAI 활용 매뉴얼 사이트(haimanual.csedu4all.com)의 「영상 보기」 영상을 매일 자동으로 가져오며, 서비스 정보는 한림 AI 교육 포털(ai.hallym.ac.kr/hallym-ai)에서 가져옵니다. <span data-demo-date>{E(DEMOS.get("fetched_at", ""))}</span> 기준 {len({d["service_id"] for d in DEMO_ITEMS})}개 서비스 · 영상 {len(DEMO_ITEMS)}건.'
 
 # ------------------------------------------------------------------ 홈 숫자 3 (관리자 입력 + 포털 자동 수집)
 STATS = _load_json(os.path.join(OUT, 'assets', 'stats.json'), {
@@ -3292,9 +3305,11 @@ def page_demos():
 <div class="row" style="margin-bottom:16px"><h2 style="font-size:26px">{E(cat)}</h2><span class="muted small">{len(items)}건</span></div>
 <div class="grid g3 vids fgrid">{''.join(follow_card(d, 'demo') for d in items)}</div>
 </div></section>'''
+    _c = (DRIVE_DEMOS.get('common') or [])
+    _big = (f'<button type="button" class="btn" data-vmodal="{E(_c[0]["embed"])}" data-vtitle="한림대학교 AI 교육 서비스 한눈에 보기">▶ 서비스 전체 소개 영상</button>' if _c else '')
     body = crumb(('services.html', 'HAI Ecosystems'), (None, '전체 데모 영상')) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">HAI Ecosystems · 데모 영상</span><h1>서비스를 먼저<br>영상으로 봅니다.</h1><p class="lead">한림 AI 교육 포털에 등록된 서비스별 데모 영상을 한곳에 모았습니다. 썸네일을 누르면 이 자리에서 바로 재생됩니다.</p>
-<div class="acts"><a class="btn" href="experience.html">HAI 체험관</a><a class="btn ghost" href="services.html">서비스 목록</a><a class="btn ghost" href="{PORTAL_DEMOS}" target="_blank" rel="noopener">한림 AI 교육 포털</a><a class="more" href="join.html#inquiry">도입 문의</a></div>{MKT_NOTICE}</div></section>{secs}
+<div class="acts">{_big}<a class="btn{' ghost' if _big else ''}" href="experience.html">HAI 체험관</a><a class="btn ghost" href="services.html">서비스 목록</a><a class="btn ghost" href="{PORTAL_DEMOS}" target="_blank" rel="noopener">한림 AI 교육 포털</a><a class="more" href="join.html#inquiry">도입 문의</a></div>{MKT_NOTICE}</div></section>{secs}
 <section class="sec" style="padding-top:0"><div class="wrap"><p class="note">{DEMO_NOTE} 영상 저작권은 한림대학교에 있습니다.</p></div></section>
 '''
     body += f'<script>{TRIAL_JS}</script>'
