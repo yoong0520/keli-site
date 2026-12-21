@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""한림대학교 홍보 보도자료(www.hallym.ac.kr/pr/5865/subview.do)에서 제목에 KELI 또는 켈리가 들어간 글을 모아
+"""한림대학교 홍보 보도자료(www.hallym.ac.kr/pr/5865/subview.do)에서 제목이나 본문에 KELI 또는 켈리가 들어간 글을 모아
 assets/press.live.json 에 기록한다. KELI 사이트의 '뉴스레터 › 보도자료'는 이 파일만 보고 그린다.
 
 - 게시판 검색(findType=sj 제목, findWord=KELI / 켈리)을 페이지 끝까지 읽어 합치고 중복을 제거한다.
@@ -17,14 +17,15 @@ PUBLIC = BASE + '/pr/5865/subview.do'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'press.live.json')
 UA = {'User-Agent': 'KELI-site press fetcher (+https://keli-aied.org/)'}
 KEYWORDS = ['KELI', '켈리']
+KEEP_BODY = re.compile(r'KELI|(?<![가-힣])켈리.{0,40}(한림|AI|교육|대학|플랫폼|얼라이언스|협의체)|(한림|AI|교육|대학|플랫폼|얼라이언스|협의체).{0,40}(?<![가-힣])켈리(?!\s*(전|명예)?\s*(뉴욕|원장|병원))', re.S)
 
 def get(url):
     req = urllib.request.Request(url, headers=UA)
     with urllib.request.urlopen(req, timeout=40) as r:
         return r.read().decode('utf-8', 'ignore')
 
-def search_url(word, page):
-    q = urllib.parse.urlencode({'findType': 'sj', 'findWord': word, 'page': page})
+def search_url(word, page, ftype='sj'):
+    q = urllib.parse.urlencode({'findType': ftype, 'findWord': word, 'page': page})
     return f'{BASE}{BOARD}/artclList.do?{q}'
 
 def parse_list(h):
@@ -94,16 +95,23 @@ def parse_detail(h, it):
 def main():
     try:
         seen, items = set(), []
-        for w in KEYWORDS:
-            page, total = 1, 1
-            while page <= total and page <= 20:
-                rows, total = parse_list(get(search_url(w, page)))
-                if not rows:
-                    break
-                for r in rows:
-                    if r['id'] not in seen and re.search(r'KELI|켈리', r['title'], flags=re.I):
+        # 제목 검색(sj) + 본문 검색(cn): 제목에 KELI가 없어도 본문에서 KELI를 다룬 보도자료를 놓치지 않게 (2026-12-22 유은님 지시)
+        for ftype in ('sj', 'cn'):
+            for w in KEYWORDS:
+                page, total = 1, 1
+                while page <= total and page <= 20:
+                    try:
+                        rows, total = parse_list(get(search_url(w, page, ftype)))
+                    except Exception as e:
+                        if ftype == 'sj': raise
+                        print('content search failed', w, page, e, file=sys.stderr); break
+                    if not rows:
+                        break
+                    for r in rows:
+                        if r['id'] in seen: continue
+                        if ftype == 'sj' and not re.search(r'KELI|켈리', r['title'], flags=re.I): continue
                         seen.add(r['id']); items.append(r)
-                page += 1
+                    page += 1
         if not items:
             raise RuntimeError('no KELI press releases found')
         for it in items:
@@ -111,9 +119,12 @@ def main():
                 parse_detail(get(it['url']), it)
             except Exception as e:
                 print('detail failed', it['url'], e, file=sys.stderr)
+        # 본문 검색으로만 걸린 글은 본문에 KELI·켈리가 실제로 있는지 다시 확인한다
+        # ('로버트 켈리' 같은 사람 이름은 빼고, KELI 또는 AI·교육·플랫폼 맥락의 켈리만)
+        items = [it for it in items if re.search(r'KELI|켈리', it.get('title') or '', flags=re.I) or KEEP_BODY.search(re.sub(r'로버트\s*켈리', ' ', re.sub(r'<[^>]+>', ' ', it.get('body_html') or '')))]
         items.sort(key=lambda x: (x.get('date') or '', x['id']), reverse=True)
         kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-        data = {'source': PUBLIC, 'filter': '제목에 KELI 또는 켈리가 들어간 보도자료', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
+        data = {'source': PUBLIC, 'filter': '제목이나 본문에 KELI 또는 켈리가 들어간 보도자료', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
                 'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items}
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

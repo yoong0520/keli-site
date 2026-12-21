@@ -537,6 +537,9 @@ details.li .body p { margin: 0 0 10px; } details.li .body ul, details.li .body o
 details.li .body img, details.li .body iframe { max-width: 100%; border-radius: 12px; } details.li .body table { border-collapse: collapse; } details.li .body td, details.li .body th { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; }
 /* steps */
 .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.steps.svd-flow { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.svd-list { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+.svd-lang dd .chips { margin: 0; }
 .step { background: var(--bg2); border-radius: 20px; padding: 24px; display: flex; flex-direction: column; gap: 8px; }
 .sec.alt .step { background: var(--bg); }
 .step .n { font-size: 14px; font-weight: 700; color: var(--accent); }
@@ -1494,7 +1497,23 @@ MANUAL_STAGES_FIXED = {   # 매뉴얼 data.js steps 항목 → 이 사이트 slu
     'smartlead': ['class', 'assess', 'analysis'],
 }
 SVC_LIVE = _load_json(os.path.join(OUT, 'assets', 'services.live.json'), None)   # 포털 서비스 목록(배포 때마다 scripts/fetch_services.py 가 새로 받음)
+# 서비스 상세 보강(content/service_detail.json): 사무국이 받은 소개 자료로 페이지를 보강하고, 포털에 아직 없는 서비스(extra)도 목록에 넣는다 (2026-12-22 HAI-Korean)
+SVC_DETAIL = {k: v for k, v in _load_json(os.path.join(CONTENT, 'service_detail.json'), {}).items() if isinstance(v, dict)}
 SERVICES, AREAS, SERVICES_FROM_PORTAL = build_services()
+for _slug, _dd in SVC_DETAIL.items():
+    _hit = next((x for x in SERVICES if x['slug'] == _slug), None)
+    if not _hit and _dd.get('extra'):
+        _cur = next((c for c in CURATED if c['slug'] == _slug), None)
+        if _cur and str(_slug) not in set(str(x) for x in HIDDEN.get('services', [])):
+            _an = _dd.get('area_name') or 'AI 학습 지원'
+            _hit = dict(_cur, note='', icon='', roles=[], portal_id=None, portal_status='', launch_date='', curated=True,
+                        area=_area_key(_an) if SERVICES_FROM_PORTAL else _cur['area'], area_name=_an)
+            _pos = max([i for i, x in enumerate(SERVICES) if x['area'] == _hit['area']] or [len(SERVICES) - 1]) + 1
+            SERVICES.insert(_pos, _hit)
+    if _hit:
+        for _k in ('one', 'head', 'desc', 'features', 'usage', 'stage', 'status', 'url', 'img'):
+            if _dd.get(_k): _hit[_k] = _dd[_k]
+        _hit['detail'] = _dd
 AREA_LABEL = {a[0]: a[1] for a in AREAS}
 AREA_EN = {a[0]: a[2] for a in AREAS}
 _manual_live = (SVC_LIVE or {}).get('manual_stages') or {}
@@ -2217,7 +2236,7 @@ def pr_row(it, summary=True):
     sub = ' · '.join(x for x in (by, E((it.get('summary') or '')[:90]) if summary else '') if x)
     return li_row(pr_href(it), it['title'], [(src, '')], sub, E(it.get('date') or ''), f'{pr_ext(it)} data-pr="{it["id"]}" data-src="{pr_key(it)}"', pr_thumb(it), 'li li-ev')
 
-PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건, 주요 언론(조선·동아·중앙 등 전국 일간지·경제지·통신사·방송사, 강원 지역 일간지)에서 「한림대 KELI」·「한림대 켈리」를 다룬 기사 {len(MEDIA_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
+PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목이나 본문에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건, 주요 언론(조선·동아·중앙 등 전국 일간지·경제지·통신사·방송사, 강원 지역 일간지)에서 「한림대 KELI」·「한림대 켈리」를 다룬 기사 {len(MEDIA_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
 
 # ------------------------------------------------------------------ 영상: 한림대학교 유튜브(@HALLYMNEWS)의 KELI 영상 연동
 def _load_videos():
@@ -2744,6 +2763,44 @@ def page_services():
 '''
     write('services.html', 'KELI Marketplace', body)
 
+def svc_detail_html(s):
+    """content/service_detail.json 의 보강 내용 → 상세 페이지 섹션들(숫자 · 왜 · 학습 흐름 · 과정 · 언어 · 도입 절차)"""
+    d = s.get('detail') or {}
+    if not d: return ''
+    out = ''
+    if d.get('stats'):
+        out += ('<section class="sec" style="padding-top:8px"><div class="wrap"><div class="stat-grid">'
+                + ''.join(f'<div class="stat"><span class="k">{E(x["k"])}</span><span class="num">{E(x["num"])}</span><p>{E(x.get("p", ""))}</p></div>' for x in d['stats'])
+                + '</div></div></section>')
+    if d.get('why'):
+        w = d['why']
+        out += (f'<section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">WHY {E(s["name"].upper())}</span><h2>{E(w["title"])}</h2></div><div class="grid g2 svd-why">'
+                + ''.join(f'<div class="card"><span class="k">{i+1:02d} · {E(x["k"])}</span><h3>{E(x["t"])}</h3><p>{E(x["p"])}</p></div>' for i, x in enumerate(w['items']))
+                + '</div></div></section>')
+    if d.get('flow'):
+        f = d['flow']
+        out += (f'<section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">LEARNING FLOW</span><h2>{E(f["title"])}</h2><p class="lead">별도 프로그램 설치 없이 PC·태블릿·스마트폰 브라우저에서 같은 계정으로 이용합니다.</p></div><div class="steps svd-flow">'
+                + ''.join(f'<div class="step"><span class="n">{i+1:02d}</span><strong>{E(x["t"])}</strong><p>{E(x["p"])}</p></div>' for i, x in enumerate(f['steps']))
+                + '</div></div></section>')
+    if d.get('tracks'):
+        t = d['tracks']
+        out += (f'<section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">COURSES</span><h2>{E(t["title"])}</h2></div><div class="grid g2" style="align-items:stretch">'
+                + ''.join(f'<div class="card svd-track"><span class="k">{E(x["eyebrow"])}</span><h3 style="font-size:24px">{E(x["t"])}</h3><p style="font-size:17px;color:var(--fg)">{E(x["lead"])}</p><p><b>대상</b> · {E(x["for"])}</p><ul class="svd-list">'
+                          + ''.join(f'<li>{E(p)}</li>' for p in x['points']) + '</ul></div>' for x in t['items'])
+                + '</div></div></section>')
+    if d.get('langs'):
+        l = d['langs']
+        out += (f'<section class="sec"><div class="wrap"><div class="head"><span class="eyebrow">MY LANGUAGE</span><h2>{E(l["title"])}.</h2></div><dl class="kv svd-lang">'
+                + ''.join(f'<dt>{E(r["k"])}</dt><dd><div class="chips">' + ''.join(f'<span class="chip">{E(v)}</span>' for v in r['v']) + '</div></dd>' for r in l['rows'])
+                + '</dl>' + (f'<p class="note" style="margin-top:12px">{E(l["note"])}</p>' if l.get('note') else '')
+                + (f'<p class="note">추가 예정 콘텐츠 · {E(d["next"])}</p>' if d.get('next') else '') + '</div></section>')
+    if d.get('adopt'):
+        a = d['adopt']
+        out += (f'<section class="sec alt"><div class="wrap"><div class="head"><span class="eyebrow">FOR CAMPUS · CENTERS</span><h2>{E(a["title"])}.</h2></div><div class="steps">'
+                + ''.join(f'<div class="step"><span class="n">{i+1:02d}</span><strong>{E(x["t"])}</strong><p>{E(x["p"])}</p></div>' for i, x in enumerate(a['steps']))
+                + '</div>' + (f'<p class="note" style="margin-top:16px">{E(d["contact"])}. KELI 도입 문의는 사무국(033-248-3246, 3242, 3044 · contact@keliedu.org)으로 하셔도 됩니다.</p>' if d.get('contact') else '') + '</div></section>')
+    return out
+
 def page_service(s):
     area = AREA_LABEL.get(s['area'], s['area'])
     if s.get('img') or s.get('icon'):
@@ -2765,7 +2822,7 @@ def page_service(s):
         status += f' · {E(str(s["launch_date"]))} 예정'
     provider = '한림대학교 (HAI Ecosystems)'
     roles = f'<dt>대상</dt><dd>{E(" · ".join(s["roles"]))}</dd>' if s.get('roles') else ''
-    src = f'<dt>등록 정보</dt><dd><a href="{PORTAL_DEMOS}" target="_blank" rel="noopener">한림 AI 교육 포털</a>에 등록된 정보를 자동으로 가져옵니다{(" (" + E((SVC_LIVE or {}).get("fetched_at", "")) + " 기준)") if SVC_LIVE else ""}.</dd>' if s.get('portal_id') else ''
+    src = (f'<dt>자료 출처</dt><dd>{E(s["detail"]["source"])}</dd>' if (s.get('detail') or {}).get('source') else '') + (f'<dt>등록 정보</dt><dd><a href="{PORTAL_DEMOS}" target="_blank" rel="noopener">한림 AI 교육 포털</a>에 등록된 정보를 자동으로 가져옵니다{(" (" + E((SVC_LIVE or {}).get("fetched_at", "")) + " 기준)") if SVC_LIVE else ""}.</dd>' if s.get('portal_id') else '')
     _t = next((t for t in TRY_DEMOS if t['svc'] == s['slug']), None)   # 미니 체험판이 있으면 그 자리에서 대화창, 없으면 체험관의 영상·매뉴얼 카드로
     _f = next((d for d in DEMO_ITEMS if svc_slug_of(d['name']) == s['slug']), None)
     _tr = TRIALS.get(s['slug'])
@@ -2800,7 +2857,7 @@ def page_service(s):
 <div class="stages">{stages}</div>
 <p class="note" style="margin-top:12px">{stage_note} <a href="curriculum.html">AI 융합교육과정 보기</a></p>
 </div></section>
-{'<section class="sec glass"><div class="wrap"><div class="row" style="margin-bottom:20px"><h2 style="font-size:28px">같은 영역의 서비스</h2><a class="more" href="services.html#' + E(s['area']) + '">' + E(area) + ' 전체</a></div><div class="grid g3">' + sib + '</div></div></section>' if sib else ''}
+{svc_detail_html(s)}{'<section class="sec glass"><div class="wrap"><div class="row" style="margin-bottom:20px"><h2 style="font-size:28px">같은 영역의 서비스</h2><a class="more" href="services.html#' + E(s['area']) + '">' + E(area) + ' 전체</a></div><div class="grid g3">' + sib + '</div></div></section>' if sib else ''}
 <section class="sec"><div class="wrap"><div class="cta"><h2>내 교과목에 적용하려면.</h2><p class="lead">첫걸음은 1개 교과목 × 1개 서비스 × 1개 학기입니다.</p><div class="acts"><a class="btn" href="join.html?service={s['slug']}#inquiry">도입 문의</a><a class="more" href="archive.html#case">실증 사례 보기</a></div></div></div></section>
 '''
     if _t: body += try_modal_html()

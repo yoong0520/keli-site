@@ -1277,6 +1277,17 @@
      "text": ""
     }
    ]
+  },
+  "hai-korean": {
+   "lead": "TOPIK 모의고사부터 AI 아바타 회화, 손글씨 쓰기, 생활 한국어까지 HAI-Korean의 학습 흐름을 직접 눌러 봅니다.",
+   "steps": [
+    {
+     "img": "media/walk/hai-korean/m1.jpg",
+     "title": "화면 언어를 골라요",
+     "text": ""
+    }
+   ],
+   "manual": ""
   }
  }
 }

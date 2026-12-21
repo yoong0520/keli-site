@@ -1591,8 +1591,111 @@ def _tag():
         dict(title='태그 한 줄로 우리 대학에도 붙여요', text='태그 관리의 설치 스크립트 한 줄을 서비스 페이지에 넣고, 셀 단추는 이벤트 정의서(CSV)로 정해요. (Use Case 6)', do='설치 스크립트의 「복사」를 눌러 보세요.', ui=tag(), img=I + 'm7.jpg'),
     ]
 
+# ------------------------------------------------------------------ HAI-Korean (AI 한국어 코스웨어 · 브로슈어 2종 기반, 2026-12-22)
+def _korean():
+    """화면 출처: AI에듀테크센터 HAI-Korean 브로슈어(대학용 TOPIK · 다문화·평생교육용, 2026. 11. 30.)의 「실제 서비스 화면 구성 예시」·기능 설명.
+    브로슈어에 없는 문항(레벨 테스트 예시)과 대화 문장은 「체험용 예시」로 표시한다."""
+    TH = '--mk:#0b5cff;--mk-side:#0b1f4d'
+    def sd(active):
+        return side('HAI-Korean', 'AI KOREAN COURSEWARE', [('TOPIK 학습관', [('home', 'home', '학습 홈'), ('mock', 'edit', 'TOPIK 모의고사'), ('note', 'mark', '오답노트')]), ('말하기·쓰기', [('ai', 'chat', 'AI 아바타 회화'), ('hw', 'doc', '손글씨 쓰기')]), ('생활 한국어', [('life', 'user', '생활 한국어')])],
+                    active, user=('학습자', '외국인 유학생'), go={'home': 2, 'mock': 3, 'note': 5, 'ai': 6, 'hw': 7, 'life': 8})
+    def lang():
+        L = [('한국어', '학습을 시작해요', '화면 언어를 고르세요'), ('English', 'Start learning', 'Choose your screen language'), ('O‘zbek', 'O‘qishni boshlang', 'Ekran tilini tanlang')]
+        btns = ''.join(f'<button type="button" class="{"on" if k == 0 else ""}" data-on data-set="[data-lt]|{b}"{" data-goal" if k == 1 else ""}>{a}</button>' for k, (a, b, c) in enumerate(L))
+        main = ('<div class="mk-h"><h3>화면 언어</h3><span class="mk-badge">다양한 언어 지원</span></div><div class="mk-box"><span class="mk-lbl">메뉴와 안내 문구까지 바뀌어요</span><div class="mk-seg">' + btns + '</div>'
+                '<p style="font-size:20px;font-weight:800;margin-top:8px" data-lt>학습을 시작해요</p></div>'
+                '<div class="mk-box tint"><b>AI 회화 안내 언어</b><span>English · 中文 · 日本語 · Français · O‘zbek</span></div>'
+                '<p class="mk-ref">별도 설치 없이 PC·태블릿·스마트폰 브라우저에서 같은 계정으로 이용해요.</p>')
+        return frame(TH, sd('home'), ('HAI-Korean', '화면 언어'), main)
+    def level():
+        O = ['마셔요', '먹어요', '입어요', '타요']
+        opts = ''.join(f'<button type="button" class="mk-opt" data-on>{k + 1}. {t}</button>' for k, t in enumerate(O))
+        main = ('<div class="mk-row"><div class="mk-h"><h3>레벨 테스트</h3><span class="mk-badge">문법·어휘·회화 9문항 · 10분</span></div><small>1 / 9</small></div>'
+                '<div class="mk-box"><span class="mk-chip">어휘</span><b>(   )에 들어갈 말로 가장 알맞은 것을 고르십시오.</b><span style="font-size:16px">저는 아침마다 커피를 (   ).</span><div class="mk-opts" id="mko">' + opts + '</div>'
+                '<p class="mk-demo" data-need hidden>먼저 답을 하나 골라 주세요.</p><div class="mk-box tint" data-right hidden><b>정답이에요! 「마셔요」</b><span>진단이 끝나면 수준에 맞는 학습과 모의고사를 추천받아요.</span></div>'
+                '<div class="mk-box tint" data-wrong hidden><b>아쉬워요. 정답은 「마셔요」예요.</b><span>커피·물·우유처럼 마시는 것에는 「마시다」를 써요.</span></div>'
+                '<div class="mk-row end"><span class="mk-eg">체험용 예시 문항</span><button type="button" class="mk-btn" data-check="#mko|0" data-goal>정답 확인</button></div></div>')
+        return frame(TH, sd('home'), ('HAI-Korean', '레벨 테스트'), main)
+    def home():
+        C = [('모의고사 · 읽기', 'TOPIK II 자체 모의고사 읽기 1회', '50문항 · 70분 · 만점 100점', '응시하기', True), ('실전 문제 풀이', '최근 풀이 이력을 분석해 지금 필요한 유형만', '최대 10문항', '풀기', False),
+             ('듣기 집중 연습', 'TOPIK II 3~6급 유형별 강의', '풀이 순서까지 익히기', '듣기', False), ('오답노트', '틀린 문항이 복습 주기에 맞춰 다시 출제', '오늘 복습 3문항', '오늘 복습하기', False)]
+        cards = ''.join(f'<div class="mk-card"><span class="mk-chip">{a}</span><strong>{b}</strong><small class="mk-meta">{c}</small>'
+                        + (f'<button type="button" class="mk-btn sm" data-show="[data-go1]" data-goal>{d}</button>' if g else f'<span class="mk-btn sm soft" style="cursor:default">{d}</span>') + '</div>' for a, b, c, d, g in C)
+        main = ('<div class="mk-h"><h3>TOPIK 학습관</h3><span class="mk-badge">풀고, 확인하고, 다시 풀고</span></div><div class="mk-pills"><span class="on">듣기</span><span>읽기</span><span>쓰기</span><span>말하기</span><span>어휘</span><span>문법</span><span>실전 유형</span></div>'
+                '<div class="mk-grid two">' + cards + '</div>' + toast('data-go1', 'TOPIK II 모의고사 읽기를 시작해요. 답안은 자동으로 저장되고 객관식은 자동 채점돼요.')
+                + '<p class="mk-ref">모의고사 16회분 제공 중(2026. 11. 기준): TOPIK II 읽기 6회 · 듣기 5회 · 쓰기 5회. TOPIK I도 추가 예정이에요.</p>')
+        return frame(TH, sd('home'), ('HAI-Korean', 'TOPIK 학습관'), main)
+    EXP_KO = '기대와 반대되는 결과이므로 ‘~했는데도’의 뜻인 ‘-고도’를 쓴 ‘참여하고도’가 알맞다.'
+    EXP_EN = 'The result is the opposite of what you would expect, so ‘-고도’ (meaning “even though I did …”) fits: ‘참여하고도’.'
+    def mock():
+        O = ['참여했더니', '참여하고도', '참여하는 탓에', '참여할수록']
+        opts = ''.join(f'<button type="button" class="mk-opt" data-on>{"①②③④"[k]} {t}</button>' for k, t in enumerate(O))
+        main = ('<div class="mk-row"><div class="mk-h"><h3>TOPIK II 모의고사 · 읽기</h3></div><small>70분 · 답안 자동 저장</small></div>'
+                '<div class="mk-box"><span class="mk-chip">1번</span><b>(   )에 들어갈 말로 가장 알맞은 것을 고르십시오.</b><span style="font-size:16px">나는 분리수거에 (   ) 상을 받지 못했다.</span><div class="mk-opts" id="mko">' + opts + '</div>'
+                '<p class="mk-demo" data-need hidden>먼저 답을 하나 골라 주세요.</p>'
+                f'<div class="mk-box tint" data-right hidden><b>정답 ② 참여하고도</b><span>해설 · {EXP_KO}</span></div><div class="mk-box tint" data-wrong hidden><b>오답 · 정답은 ② 참여하고도</b><span>해설 · {EXP_KO}</span><span class="mk-ref">틀린 문항은 오답노트에 자동으로 모여요.</span></div>'
+                '<div class="mk-row end"><button type="button" class="mk-btn" data-check="#mko|1" data-goal>채점하기</button></div></div><p class="mk-ref">문항 출처: HAI-Korean 브로슈어의 「모의고사 결과 · 해설 화면」</p>')
+        return frame(TH, sd('mock'), ('HAI-Korean', 'TOPIK 모의고사'), main)
+    def explain():
+        main = ('<div class="mk-row"><div class="mk-h"><h3>결과 · 해설</h3><span class="mk-st ing">1번 오답</span></div></div>'
+                '<div class="mk-box"><b>나는 분리수거에 (   ) 상을 받지 못했다.</b><span>정답 ② 참여하고도 · 내 답 ① 참여했더니</span>'
+                '<div class="mk-f">해설 언어<div class="mk-seg"><button type="button" class="on" data-on data-hide="[data-en]" data-show="[data-ko]">한국어</button><button type="button" data-on data-hide="[data-ko]" data-show="[data-en]" data-goal>English</button><span class="mk-btn sm line" style="cursor:default;justify-content:center">O‘zbek</span></div></div>'
+                f'<div class="mk-box tint" data-ko><b>해설</b><span>{EXP_KO}</span></div><div class="mk-box tint" data-en hidden><b>Explanation</b><span>{EXP_EN}</span><span class="mk-eg">체험용 번역 예시</span></div>'
+                '<label class="mk-f">메모<input class="mk-in" placeholder="이 문항에 메모를 남기면 오답노트로 이어져요" aria-label="메모"></label></div>'
+                '<p class="mk-ref">모의고사 정답·오답 해설을 학습자 언어로 제공해요(단계적 확대).</p>')
+        return frame(TH, sd('mock'), ('HAI-Korean', '결과 · 해설'), main)
+    def note():
+        st = ''.join(f'<div class="mk-stat"><small>{l}</small><b>{v}</b></div>' for l, v in [('오늘 복습', '3문항'), ('반복 오답', '2문항'), ('저장 문항', '12문항'), ('복습 정답률', '67%')])
+        main = ('<div class="mk-h"><h3>오답노트</h3><span class="mk-badge">간격 반복(SM-2)</span></div>' + f'<div class="mk-stats">{st}</div>'
+                '<table class="mk-tbl"><tr><th>문항</th><th>영역</th><th>틀린 횟수</th><th>다음 복습</th></tr><tr><td>나는 분리수거에 (   ) 상을 받지 못했다.</td><td>읽기 · 문법</td><td>1</td><td><b>오늘</b></td></tr><tr><td>듣기 3급 · 대화 듣고 고르기</td><td>듣기</td><td>2</td><td><b>오늘</b></td></tr><tr><td>쓰기 · 문장 완성</td><td>쓰기</td><td>1</td><td>3일 뒤</td></tr></table>'
+                '<div class="mk-row end"><button type="button" class="mk-btn" data-show="[data-rv]" data-goal>오늘 복습하기</button></div>'
+                + toast('data-rv', '오늘 복습할 3문항을 다시 풀어요. 맞히면 다음 복습 날짜가 뒤로 미뤄지고, 틀리면 더 자주 돌아와요.') + '<p class="mk-ref">표 안의 수치는 체험용 예시예요.</p>')
+        return frame(TH, sd('note'), ('HAI-Korean', '오답노트'), main)
+    def avatar():
+        main = ('<div class="mk-row"><div class="mk-h"><h3>AI 아바타 회화</h3><span class="mk-badge">실시간 음성 대화</span></div></div>'
+                '<div class="mk-f">캐릭터·목소리 고르기<div class="mk-seg"><button type="button" class="on" data-on data-set="[data-who]|하나">튜터 ‘하나’</button><button type="button" data-on data-set="[data-who]|도윤">선배 ‘도윤’</button></div></div>'
+                '<div class="mk-log" id="mklog" style="min-height:120px">' + ai('“안녕하세요! 오늘 뭐 했어요?”', '', '<span data-who>하나</span>')
+                + '<div data-say hidden>' + me('오늘 도서관에서 한국어를 공부했어요.') + '</div>' + dots('AI')
+                + '<div data-fb hidden>' + ai('<b>발음 평가</b><span>‘공부했어요’ [공부해써요]의 받침 소리를 조금 더 분명하게 말해 보세요. 다시 말하면 바로 확인해 드려요.</span><span class="mk-eg">체험용 예시 대화</span>', '', 'AI') + '</div></div>'
+                '<div class="mk-row end"><button type="button" class="mk-btn" data-show-now="[data-say]" data-wait="[data-dots]" data-show="[data-fb]" data-goal>🎤 말하기</button></div>'
+                '<p class="mk-ref">상황별 회화 패턴 5가지 · 발음 평가·교정 · 대화 기록 다시 보기(다음에 접속해도 이어서 대화)</p>')
+        return frame(TH, sd('ai'), ('HAI-Korean', 'AI 아바타 회화'), main)
+    def hand():
+        main = ('<div class="mk-h"><h3>손글씨 쓰기</h3><span class="mk-badge">AI 한글 인식</span></div><div class="mk-box"><span class="mk-lbl">따라 써 보세요</span><b style="font-size:18px">한국어를 공부해요.</b>'
+                '<div class="mk-drawwrap"><canvas data-draw id="mkans" data-goal aria-label="손글씨 칸"></canvas><span data-drawhint>여기에 손가락이나 마우스로 써 보세요</span></div>'
+                '<div class="mk-row"><button type="button" class="mk-btn sm line" data-clear="#mkans">지우기</button><span class="mk-chip">공책 사진 올리기</span></div></div>'
+                '<p class="mk-ref">화면에 직접 쓰거나 공책 사진을 올리면 AI가 한글 손글씨를 읽어 정답 문장과 비교하고, 맞춤법이 의심되는 곳을 표시해요.</p>')
+        return frame(TH, sd('hw'), ('HAI-Korean', '손글씨 쓰기'), main)
+    def life():
+        S = [('STEP 1', '한글 자모 영상', '3차시 · 약 2시간 · 한국어 설명 + 영어 자막'), ('STEP 2', '기초 한국어 단어', '6세트 · 듣고 따라 말하기'), ('STEP 3', '상황·주제 한국어', '6유닛 · 병원에서 · 시장에서'), ('STEP 4', '한국 문화 표현', '6유닛 · 명절 인사 나누기')]
+        cards = ''.join(f'<div class="mk-card"><span class="mk-chip">{a}</span><strong>{b}</strong><small class="mk-meta">{c}</small>' + ('<button type="button" class="mk-btn sm" data-show="[data-pl]" data-goal>▶ 듣고 따라 말하기</button>' if k == 2 else '') + '</div>' for k, (a, b, c) in enumerate(S))
+        main = ('<div class="mk-h"><h3>생활 한국어</h3><span class="mk-badge">다문화·평생교육</span></div><p class="mk-ref">결혼이민자 · 외국인 근로자·주민 · 중도입국 청소년 · 평생교육 수강생을 위한 과정이에요.</p>'
+                '<div class="mk-grid two">' + cards + '</div>' + toast('data-pl', '「병원에서」 표현을 음성으로 들려줘요. 글자가 낯설어도 소리로 먼저 배우고 따라 해요. (체험판에서는 소리가 나지 않아요)')
+                + '<p class="mk-ref">다음 단계: 실력을 공인 시험으로 확인하고 싶다면 TOPIK 학습관으로 이어져요.</p>')
+        return frame(TH, sd('life'), ('HAI-Korean', '생활 한국어'), main)
+    def prof():
+        main = ('<div class="mk-h"><h3>교재 기반 AI 문항 생성</h3><span class="mk-badge">교수자</span></div><div class="mk-box"><span class="mk-filechip">' + ic('doc', 13) + '한국어 중급 교재.pdf</span>'
+                '<span class="mk-lbl">AI가 만든 문항 (승인 대기)</span><b>(   )에 들어갈 말로 가장 알맞은 것을 고르십시오.</b><span>비가 많이 (   ) 경기가 취소되었다. ① 와서 ② 오면 ③ 오고 ④ 오려고</span><span class="mk-ref">정답 ① · 해설: 앞의 일이 뒤의 일의 원인이므로 ‘-아서/어서’가 알맞다.</span><span class="mk-eg">체험용 예시 문항</span>'
+                '<div class="mk-row end"><button type="button" class="mk-btn sm line">수정</button><button type="button" class="mk-btn" data-show="[data-ok]" data-goal>승인</button></div></div>'
+                + toast('data-ok', '교수 승인을 마친 문항이 문제은행에 등록됐어요. 학습이 부진한 학생은 강좌 화면에 자동으로 표시돼요.')
+                + '<p class="mk-ref">대학마다 회원·강좌·데이터를 분리한 전용 공간에서 운영하고, 기관·중간 관리자 권한을 나눠 맡겨요.</p>')
+        return frame(TH, side('HAI-Korean', 'FOR INSTRUCTORS', [('', [('c', 'edit', '강좌 운영'), ('q', 'doc', 'AI 문제은행'), ('s', 'user', '수강생 관리')])], 'q', user=('교수자', '○○대학교')), ('HAI-Korean', 'AI 문제은행'), main)
+    I = 'media/walk/hai-korean/'
+    return [
+        dict(title='화면 언어를 골라요', text='한국어 · English · O‘zbek 중에서 화면 언어를 골라요. 메뉴와 안내 문구까지 바뀌어서 처음 온 학습자도 혼자 메뉴를 찾을 수 있어요.', do='화면 언어를 「English」로 바꿔 보세요.', ui=lang(), img=I + 'm1.jpg'),
+        dict(title='레벨 테스트로 출발점을 정해요', text='문법·어휘·회화 문항으로 지금 수준을 진단하고, 맞는 학습과 모의고사를 추천받아요. (대학용 9문항 · 10분)', do='알맞은 답을 고르고 「정답 확인」을 눌러 보세요.', ui=level(), img=I + 'm2.jpg'),
+        dict(title='TOPIK 학습관에서 시작해요', text='듣기·읽기·쓰기·말하기·어휘·문법·실전 유형 영역별 학습, 맞춤 문제 풀이, 실전 모의고사, 오답노트가 한 화면에 모여 있어요.', do='「모의고사 · 읽기」의 「응시하기」를 눌러 보세요.', ui=home(), img=I + 'm3.jpg'),
+        dict(title='실전처럼 모의고사를 풀어요', text='실제 시험과 같은 구성으로 응시해요. 답안은 자동 저장되고, 객관식은 자동으로 채점돼요.', do='답을 고르고 「채점하기」를 눌러 보세요.', ui=mock(), img=I + 'm4.jpg'),
+        dict(title='해설을 내 언어로 봐요', text='모의고사 정답·오답 해설을 학습자의 언어로 볼 수 있어요. 문항마다 메모를 남기면 오답노트로 이어져요.', do='해설 언어를 「English」로 바꿔 보세요.', ui=explain(), img=I + 'm5.jpg'),
+        dict(title='잊기 전에 다시 풀어요', text='틀린 문항은 오답노트에 자동으로 모이고, 간격 반복(SM-2) 주기에 맞춰 다시 출제돼요. 오늘 복습·반복 오답·저장 문항·복습 정답률을 한눈에 봐요.', do='「오늘 복습하기」를 눌러 보세요.', ui=note(), img=I + 'm6.jpg'),
+        dict(title='AI 아바타와 말해요', text='튜터 ‘하나’나 선배 ‘도윤’과 음성으로 대화하며 상황별 표현을 연습하고, 발음 평가와 교정을 받아요.', do='「말하기」를 눌러 AI 아바타에게 대답해 보세요.', ui=avatar(), img=I + 'm7.jpg'),
+        dict(title='손글씨로 써 봐요', text='화면에 손가락·펜으로 쓰거나 공책 사진을 올리면 AI가 한글을 읽어 정답 문장과 비교해요.', do='손글씨 칸에 「한국어를 공부해요.」를 따라 써 보세요.', ui=hand(), img=I + 'm8.jpg'),
+        dict(title='생활 한국어를 차근차근 배워요', text='다문화·평생교육 과정은 한글 자모 영상 → 기초 단어 → 상황·주제 한국어 → 한국 문화 표현 순서로 배우고, 수업이 없는 날에도 스마트폰으로 이어 가요.', do='「상황·주제 한국어」의 「듣고 따라 말하기」를 눌러 보세요.', ui=life(), img=I + 'm9.jpg'),
+        dict(title='교수자는 AI로 문항을 만들어요', text='교재 PDF에서 정답·해설을 갖춘 문항을 AI가 만들고, 교수가 승인하면 문제은행에 등록돼요. 주차별 강의·과제·시험·퀴즈·공지도 한곳에서 운영해요.', do='AI가 만든 문항을 확인하고 「승인」을 눌러 보세요.', ui=prof(), img=I + 'm10.jpg'),
+    ]
+
 MOCKS = {'hai-docs': _docs(), 'hai-tutor': _tutor(), 'hai-mate': _mate(), 'hai-gpt': _gpt(), 'hai-mathtutor': _math(), 'lxp': _lxp(), 'hai-forum': _forum(), 'hai-fist': _fist(), 'hai-lens': _lens(), 'hai-way': _way(), 'hai-research': _research(),
-         'hai-bdpi': _bdpi(), 'hai-check': _check(), 'hai-lrs': _lrs(), 'hai-sync': _sync(), 'hai-security': _security(), 'hai-pbl': _pbl(), 'hai-epilearn': _epilearn(), 'hai-medlearn-x': _medlearn(), 'hai-llm': _llm(), 'hai-tag': _tag()}
+         'hai-bdpi': _bdpi(), 'hai-check': _check(), 'hai-lrs': _lrs(), 'hai-sync': _sync(), 'hai-security': _security(), 'hai-pbl': _pbl(), 'hai-epilearn': _epilearn(), 'hai-medlearn-x': _medlearn(), 'hai-llm': _llm(), 'hai-tag': _tag(), 'hai-korean': _korean()}
 
 MK_CSS = r"""
 /* 매뉴얼 기반 재구성용 보조 */
