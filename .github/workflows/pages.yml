@@ -35,6 +35,11 @@ jobs:
         run: python3 scripts/fetch_press.py
       - name: Fetch KELI news articles from news.unn.net + kyosu.net
         run: python3 scripts/fetch_unn.py
+      - name: Fetch KELI articles from major outlets (Naver News Search API, content/press_media.json)
+        run: python3 scripts/fetch_media.py
+        env:
+          NAVER_CLIENT_ID: ${{ secrets.NAVER_CLIENT_ID }}
+          NAVER_CLIENT_SECRET: ${{ secrets.NAVER_CLIENT_SECRET }}
       - name: Fetch KELI videos from YouTube @HALLYMNEWS
         run: python3 scripts/fetch_videos.py
       - name: Fetch service demo videos from ai.hallym.ac.kr/hallym-ai

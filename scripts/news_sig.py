@@ -6,6 +6,7 @@ FIELDS = {
     'events.live.json': ['id', 'title', 'start', 'end', 'place', 'when', 'thumb_remote', 'body_html'],
     'press.live.json': ['id', 'url', 'title', 'date', 'category', 'body_html'],
     'unn.live.json': ['url', 'title', 'date'],
+    'media.live.json': ['url', 'title', 'date'],
     'videos.live.json': ['id', 'title'],
 }
 def sig(path, name):

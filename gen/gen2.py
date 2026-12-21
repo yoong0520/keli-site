@@ -1115,14 +1115,14 @@ JS = r"""
     if(h && qs('.tab[data-val="'+h+'"]',bar)) init=h;
     apply(init);
   });
-  // 보도자료 출처 탭(뉴스레터): 한림대학교(기본) · 한국대학신문 · 교수신문 (2026-12-07 유은님 지시)
+  // 보도자료 출처 탭(뉴스레터): 전체 · 한림대학교(기본) · 한국대학신문 · 교수신문 · 주요 언론 (2026-12-07, 12-21 유은님 지시)
   (function(){
     var bar=qs('[data-press-tabs]'); if(!bar) return;
     var list=qs('[data-press="list"]'), cnt=qs('[data-press-count]'), cur='hallym';
     var h=location.hash.replace('#',''); if(qs('.tab[data-val="'+h+'"]',bar)) cur=h;
     function apply(){
-      var n={hallym:0,unn:0,kyosu:0}, shown=0;
-      qsa('[data-src]',list).forEach(function(el){ var k=el.getAttribute('data-src'); n[k]=(n[k]||0)+1; var on=(k===cur); el.hidden=!on; if(on) shown++; });
+      var n={all:0,hallym:0,unn:0,kyosu:0,major:0}, shown=0;
+      qsa('[data-src]',list).forEach(function(el){ var k=el.getAttribute('data-src'); n[k]=(n[k]||0)+1; n.all++; var on=(cur==='all'||k===cur); el.hidden=!on; if(on) shown++; });
       qsa('.tab',bar).forEach(function(t){ var v=t.getAttribute('data-val'); t.setAttribute('aria-pressed',String(v===cur)); var c=qs('[data-n]',t); if(c) c.textContent=n[v]||0; });
       if(cnt) cnt.textContent=shown+'건';
     }
@@ -1330,11 +1330,12 @@ JS = r"""
     function ext(it,p){ return (it.src==='unn' || p.indexOf(String(it.id))<0) ? ' target="_blank" rel="noopener"' : ''; }
     function th(it){ return it.thumb ? '<span class="li-thumb"><img src="'+esc(it.thumb)+'" alt="" loading="lazy"></span>' : '<span class="li-thumb li-thumb-ph"><span>'+(it.src==='unn'?esc(it.source||'한국대학신문'):'한림대학교')+'</span></span>'; }
     function meta(it){ return it.src==='unn' ? '언론 보도 · '+esc(it.source||'한국대학신문')+(it.reporter?' · '+esc(it.reporter):'') : '보도자료 · 한림대학교'+(it.category?' · '+esc(it.category):''); }
-    function key(it){ return it.src!=='unn' ? 'hallym' : (it.source==='교수신문' ? 'kyosu' : 'unn'); }
+    function key(it){ return it.src!=='unn' ? 'hallym' : (it.major ? 'major' : (it.source==='교수신문' ? 'kyosu' : 'unn')); }
     function row(it,p,sum){ var src=it.src==='unn'?esc(it.source||'한국대학신문'):'한림대학교', by=it.src==='unn'?esc(it.reporter||''):esc(it.category||''), sb=[by,(sum&&it.summary)?esc(it.summary.slice(0,90)):''].filter(Boolean).join(' · '); return '<a class="li li-ev" href="'+href(it,p)+'"'+ext(it,p)+' data-src="'+key(it)+'">'+th(it)+'<span><span class="badge" style="margin-right:8px">'+src+'</span><span class="t">'+esc(it.title)+'</span>'+(sb?'<br><span class="m">'+sb+'</span>':'')+'</span><span class="d">'+esc(it.date||'')+'</span></a>'; }
     function load(u){ return fetch(u,{cache:'no-store'}).then(function(r){ return r.ok ? r.json() : {items:[]}; }).catch(function(){ return {items:[]}; }); }
-    Promise.all([load('assets/press.live.json'), load('assets/unn.live.json')]).then(function(fs){
-      var a=hid('press', fs[0].items||[]), b=hid('unn', (fs[1].items||[]).map(function(x){ x.src='unn'; return x; }));
+    Promise.all([load('assets/press.live.json'), load('assets/unn.live.json'), load('assets/media.live.json')]).then(function(fs){
+      var uu={}; (fs[1].items||[]).forEach(function(x){ uu[x.url]=1; });
+      var a=hid('press', fs[0].items||[]), b=hid('unn', (fs[1].items||[]).map(function(x){ x.src='unn'; return x; }).concat((fs[2].items||[]).filter(function(x){ return !uu[x.url]; }).map(function(x){ x.src='unn'; x.major=1; return x; })));
       var items=a.concat(b).sort(function(x,y){ return (y.date||'').localeCompare(x.date||''); }); if(!items.length) return;
       boxes.forEach(function(bx){ var p=(bx.getAttribute('data-pages')||'').split(','); var kind=bx.getAttribute('data-press');
         if(kind==='rows') bx.innerHTML=items.slice(0,3).map(function(it){ return row(it,p,false); }).join('');
@@ -2151,7 +2152,14 @@ UNN = _load_json(os.path.join(OUT, 'assets', 'unn.live.json'), {"source": "https
 UNN_ITEMS = _not_hidden('unn', UNN.get('items', []))
 for _u in UNN_ITEMS:
     _u['src'] = 'unn'
-PRESS_ALL = sorted(PRESS_ITEMS + UNN_ITEMS, key=dkey, reverse=True)   # 한림대 보도자료 + 한국대학신문·교수신문, 최신순
+# 주요 언론(조선·동아·중앙 등, scripts/fetch_media.py) — 한국대학신문 기사와 같은 꼴(src='unn')로 보여 주되 탭은 'major' (2026-12-21 유은님 지시)
+MEDIA = _load_json(os.path.join(OUT, 'assets', 'media.live.json'), {"items": []})
+MEDIA_ITEMS = _not_hidden('unn', MEDIA.get('items', []))
+_unn_urls = {x.get('url') for x in UNN_ITEMS}
+MEDIA_ITEMS = [x for x in MEDIA_ITEMS if x.get('url') not in _unn_urls]
+for _u in MEDIA_ITEMS:
+    _u['src'] = 'unn'; _u['major'] = 1
+PRESS_ALL = sorted(PRESS_ITEMS + UNN_ITEMS + MEDIA_ITEMS, key=dkey, reverse=True)   # 한림대 보도자료 + 한국대학신문·교수신문 + 주요 언론, 최신순
 
 # 행사 사진이 없으면(원본 게시판의 기본 마스코트 그림) 같은 행사를 다룬 한림대 보도자료의 대표 사진을 쓴다 (2026-11-24 유은님 지시)
 _EV_STOP = {'KELI', 'MOU', '업무협약', '협약', '체결', '한림대학교', '한림대', '방문', '행사', '개최', '및', '참여', '협의', '추진', '기관', '대학교', '협의체'}
@@ -2197,10 +2205,11 @@ def pr_meta(it):
     return '보도자료 · 한림대학교' + ((' · ' + E(it['category'])) if it.get('category') else '')
 
 def pr_key(it):
-    """보도자료 목록의 출처 탭: hallym(한림대학교) · unn(한국대학신문) · kyosu(교수신문)"""
+    """보도자료 목록의 출처 탭: hallym(한림대학교) · unn(한국대학신문) · kyosu(교수신문) · major(주요 언론)"""
     if it.get('src') != 'unn': return 'hallym'
+    if it.get('major'): return 'major'
     return 'kyosu' if (it.get('source') or '') == '교수신문' else 'unn'
-PRESS_TABS = [('hallym', '한림대학교'), ('unn', '한국대학신문'), ('kyosu', '교수신문')]
+PRESS_TABS = [('hallym', '한림대학교'), ('unn', '한국대학신문'), ('kyosu', '교수신문'), ('major', '주요 언론')]
 
 def pr_row(it, summary=True):
     src = E(it.get('source') or '한국대학신문') if it.get('src') == 'unn' else '한림대학교'
@@ -2208,7 +2217,7 @@ def pr_row(it, summary=True):
     sub = ' · '.join(x for x in (by, E((it.get('summary') or '')[:90]) if summary else '') if x)
     return li_row(pr_href(it), it['title'], [(src, '')], sub, E(it.get('date') or ''), f'{pr_ext(it)} data-pr="{it["id"]}" data-src="{pr_key(it)}"', pr_thumb(it), 'li li-ev')
 
-PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
+PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건, 주요 언론(조선·동아·중앙 등 전국 일간지·경제지·통신사·방송사, 강원 지역 일간지)에서 「한림대 KELI」·「한림대 켈리」를 다룬 기사 {len(MEDIA_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
 
 # ------------------------------------------------------------------ 영상: 한림대학교 유튜브(@HALLYMNEWS)의 KELI 영상 연동
 def _load_videos():
@@ -3254,7 +3263,8 @@ def page_feed_event(it):
 def page_newsletter():
     rows = ''.join(pr_row(it) if pr_key(it) == 'hallym' else pr_row(it).replace('<a ', '<a hidden ', 1) for it in PRESS_ALL)   # 기본 탭은 한림대학교
     _n = {k: len([x for x in PRESS_ALL if pr_key(x) == k]) for k, _ in PRESS_TABS}
-    press_tabs = '<div class="tabs" role="group" aria-label="보도자료 출처" data-press-tabs>' + ''.join(f'<button type="button" class="tab" data-val="{k}" aria-pressed="{"true" if k == "hallym" else "false"}">{v} <span class="tab-n" data-n>{_n[k]}</span></button>' for k, v in PRESS_TABS) + '</div>'
+    _n['all'] = len(PRESS_ALL)
+    press_tabs = '<div class="tabs" role="group" aria-label="보도자료 출처" data-press-tabs>' + ''.join(f'<button type="button" class="tab" data-val="{k}" aria-pressed="{"true" if k == "hallym" else "false"}">{v} <span class="tab-n" data-n>{_n[k]}</span></button>' for k, v in [('all', '전체')] + PRESS_TABS) + '</div>'
     body = crumb(('news.html', '소식'), (None, '뉴스레터')) + f'''
 <section class="hero" style="padding-top:48px"><div class="wrap"><span class="eyebrow">뉴스레터</span><h1>KELI 소식을<br>이메일로 받아 보세요.</h1><p class="lead">새 서비스, 행사, 보도자료를 발행호마다 정리해 보냅니다. 언제든 해지할 수 있습니다.</p></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">

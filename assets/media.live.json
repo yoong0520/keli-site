@@ -1,0 +1,68 @@
+{
+  "source": "네이버 뉴스 검색 API + 사무국 등록(content/press_media.json)",
+  "filter": "주요 언론사 기사 중 제목·요약에 한림과 KELI·켈리가 함께 든 기사",
+  "fetched_at": "2026. 12. 21.",
+  "count": 5,
+  "items": [
+    {
+      "url": "https://www.kado.net/news/articleView.html?idxno=2079418",
+      "source": "강원도민일보",
+      "title": "한림대 켈리 얼라이언스 출범 선언",
+      "reporter": "신재훈 기자",
+      "date": "2026.10.21",
+      "summary": "한림대가 20일 서울 용산 서울드래곤시티 그랜드볼룸에서 ‘2026 KELI 국제 심포지엄 및 데모데이’를 열고 켈리 얼라이언스 출범을 선언했다. 이날 행사는 AI로 연결하는 고등교육 혁신 생태계를 주제로 열려 129개 기관에서 300여명이 참석한 가운데 진행됐다.",
+      "photo_remote": "https://cdn.kado.net/news/photo/202610/2079418_889613_5643.jpg",
+      "id": "x4417374a97",
+      "major": 1,
+      "thumb": ""
+    },
+    {
+      "url": "https://nocutnews.co.kr/news/6594309",
+      "source": "노컷뉴스",
+      "title": "\"함께 만드는 AI교육 혁신\" 한림대 'KELI Alliance' 출범",
+      "reporter": "강원CBS 구본호 기자",
+      "date": "2026.10.20",
+      "summary": "대학과 기업, 연구기관이 인공지능(AI) 교육 서비스를 공동 개발하고 검증하는 고등교육 혁신 협력체가 공식 출범했다. 한림대학교는 20일 서울 용산 드래곤시티 그랜드볼룸에서 '2026 KELI 국제 심포지엄 및 데모데이'를 개최하고 'KELI Alliance(켈리 얼라이언스)'의 출범을 선언했다.",
+      "photo_remote": "https://file2.nocutnews.co.kr/newsroom/image/2026/10/20/202610201543375846_6.jpg",
+      "id": "x90e650213d",
+      "major": 1,
+      "thumb": ""
+    },
+    {
+      "url": "https://www.kwnews.co.kr/article/20261020501262",
+      "source": "강원일보",
+      "title": "한림대 ‘켈리 얼라이언스’ 출범⋯“고등교육 혁신 주도”",
+      "reporter": "김오미 기자",
+      "date": "2026.10.20",
+      "summary": "한림대가 20일 서울 용산 서울드래곤시티에서 열린 ‘2026 KELI 국제 심포지엄 및 데모데이’에서 ‘켈리 얼라이언스’를 공식 출범했다. 켈리 얼라이언스는 대학·기업·연구기관이 AI 교육 서비스를 함께 개발하고 검증하는 협력체다.",
+      "photo_remote": "https://kbhvfnyo14945.edge.naverncp.com/data2/content/image/2026/10/20/.cache/512/20261020501252.jpg",
+      "id": "x29c8ece98e",
+      "major": 1,
+      "thumb": ""
+    },
+    {
+      "url": "https://www.kwnews.co.kr/article/20261014501234",
+      "source": "강원일보",
+      "title": "한림대 ‘2026 KELI 국제 심포지엄 및 데모데이’ 개최",
+      "reporter": "김오미 기자",
+      "date": "2026.10.14",
+      "summary": "한림대가 오는 20일 서울 용산 서울드래곤시티 그랜드볼룸에서 ‘2026 KELI 국제 심포지엄 및 데모데이’를 개최한다. ‘AI로 연결하는 고등교육 혁신 생태계’를 주제로 열리는 이날 행사에서는 국내외 대학과 에듀테크 기업, 공공·연구기관 관계자가 참여한다.",
+      "photo_remote": "https://kbhvfnyo14945.edge.naverncp.com/data2/content/image/2026/10/14/.cache/512/20261014501232.png",
+      "id": "x6c4a1b38c2",
+      "major": 1,
+      "thumb": ""
+    },
+    {
+      "url": "https://www.kwnews.co.kr/article/20260927500686",
+      "source": "강원일보",
+      "title": "한림대 ‘2026 KELI 국제 심포지엄’ 개최",
+      "reporter": "김오미 기자",
+      "date": "2026.09.27",
+      "summary": "한림대가 다음달 20일 서울드래곤시티 그랜드볼룸에서 ‘2026 KELI 국제 심포지엄’을 개최한다. 글로컬대학30 사업의 하나로 AI 기반 고등교육 혁신 성과를 공유하고, 국내외 파트너와 함께 지속 가능한 AI 교육 생태계 확산 방안을 모색한다.",
+      "photo_remote": "https://kbhvfnyo14945.edge.naverncp.com/data2/content/image/2026/09/27/.cache/512/20260927500684.png",
+      "id": "x524003ff75",
+      "major": 1,
+      "thumb": ""
+    }
+  ]
+}
