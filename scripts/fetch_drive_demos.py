@@ -71,14 +71,18 @@ def main():
             common.append(v); continue
         if not svc.upper().startswith('HAI'):   # 서비스 데모가 아닌 영상(예: KELI 포털 사용자 매뉴얼)은 싣지 않는다
             continue
-        up = f['name'].upper()
-        v['who'] = '교수용' if 'PROF' in up else ('학생용' if 'STU' in up else '')
+        path = f.get('path', '')
+        if not re.search(r'_데모(/|$)|demo_4min', path):   # 서비스의 「HAI-xxx_데모」 폴더(video·demo_4min) 영상만. 사용자 매뉴얼 영상 등은 제외
+            continue
+        v['strength'] = 1 if '강점시연' in f['name'] else 0   # KELI 행사 시연용 「강점 시연」 영상(2026-12-22 이주성 부장님 안내)
         items.setdefault(svc, []).append(v)
-    rank = {'4분': 0, '요점': 1, '': 2}
+    rank = {'4분': 0, '요점': 1, '': 2}   # 다른 학교 방문 때 보여 주는 데모 = 「데모_4분」(없으면 「데모_요점」)
     out = []
     for svc, vs in sorted(items.items()):
         vs.sort(key=lambda v: (rank.get(v['kind'], 3), v['lang'] != 'KR'))
-        best = [v for v in vs if v['kind'] == vs[0]['kind']]   # 같은 서비스에 4분짜리와 짧은 판이 함께 있으면 4분짜리(KR·EN)만
+        demo = [v for v in vs if not v.get('strength')]
+        best = [v for v in demo if v['kind'] == demo[0]['kind']] if demo else []   # 같은 서비스에 4분짜리와 짧은 판이 함께 있으면 4분짜리(KR·EN)만
+        best += [v for v in vs if v.get('strength')]
         out.append({'service': svc, 'videos': best})
     data = {'source': f'https://drive.google.com/drive/folders/{conf["folder"]}', 'read_from': source,
             'fetched_at': datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime('%Y. %-m. %-d.'),

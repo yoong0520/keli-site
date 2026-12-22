@@ -2335,7 +2335,7 @@ def drive_videos_for(name):
     for it in sorted(DRIVE_DEMOS.get('items', []), key=lambda x: -len(_svc_n(x['service']))):
         k = _svc_n(it['service'])
         if k and (n == k or n.startswith(k) or k.startswith(n)):
-            return [{'label': ((v.get('who') + ' 영상') if v.get('who') else ('데모 영상' if v['lang'] == 'KR' else 'English')), 'embed': v['embed'], 'drive': 1} for v in it['videos']]
+            return [{'label': ('강점 시연 영상' if v.get('strength') else ('데모 영상' if v['lang'] == 'KR' else 'English')), 'embed': v['embed'], 'drive': 1} for v in it['videos']]
     return []
 def videos_for(name):
     dv = drive_videos_for(name)

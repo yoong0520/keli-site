@@ -24,7 +24,7 @@
      "kind": "4분",
      "embed": "https://drive.google.com/file/d/1_XTOYvQTf_ktRMVdfmRORiczqXI27pvJ/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1_XTOYvQTf_ktRMVdfmRORiczqXI27pvJ&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "18weusOBnHWwtWn6eUKsizhDxMgt5Bbke",
@@ -33,7 +33,16 @@
      "kind": "4분",
      "embed": "https://drive.google.com/file/d/18weusOBnHWwtWn6eUKsizhDxMgt5Bbke/preview",
      "thumb": "https://drive.google.com/thumbnail?id=18weusOBnHWwtWn6eUKsizhDxMgt5Bbke&sz=w1280",
-     "who": ""
+     "strength": 0
+    },
+    {
+     "id": "10foF5ix55yS7q0SJGKgWWSxTJjixOiIF",
+     "name": "HAI-Coder_강점시연_동영상매뉴얼_KR.mp4",
+     "lang": "KR",
+     "kind": "",
+     "embed": "https://drive.google.com/file/d/10foF5ix55yS7q0SJGKgWWSxTJjixOiIF/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=10foF5ix55yS7q0SJGKgWWSxTJjixOiIF&sz=w1280",
+     "strength": 1
     }
    ]
   },
@@ -47,7 +56,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1_Jy0DpOucQIB9TfuDTYkXUCcVWuiJpHK/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1_Jy0DpOucQIB9TfuDTYkXUCcVWuiJpHK&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "1j_ZWTV2B-kXq06zaayQbJ84t4yzADTLM",
@@ -56,21 +65,16 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1j_ZWTV2B-kXq06zaayQbJ84t4yzADTLM/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1j_ZWTV2B-kXq06zaayQbJ84t4yzADTLM&sz=w1280",
-     "who": ""
-    }
-   ]
-  },
-  {
-   "service": "HAI-LRS",
-   "videos": [
+     "strength": 0
+    },
     {
-     "id": "1lSSJDRZNBOQ0XFJvJ0uPsuzDcNN1rej1",
-     "name": "HAI-LRS_PROF.mp4",
+     "id": "1iPJqHAcS00oKt5-ZwavoNyI4G2AzB1VA",
+     "name": "HAI-Docs_강점시연_동영상매뉴얼_KR.mp4",
      "lang": "KR",
      "kind": "",
-     "embed": "https://drive.google.com/file/d/1lSSJDRZNBOQ0XFJvJ0uPsuzDcNN1rej1/preview",
-     "thumb": "https://drive.google.com/thumbnail?id=1lSSJDRZNBOQ0XFJvJ0uPsuzDcNN1rej1&sz=w1280",
-     "who": "교수용"
+     "embed": "https://drive.google.com/file/d/1iPJqHAcS00oKt5-ZwavoNyI4G2AzB1VA/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1iPJqHAcS00oKt5-ZwavoNyI4G2AzB1VA&sz=w1280",
+     "strength": 1
     }
    ]
   },
@@ -84,7 +88,7 @@
      "kind": "4분",
      "embed": "https://drive.google.com/file/d/1ls7PsmJYT21U3LHZj1IApoXCy_taa-PL/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1ls7PsmJYT21U3LHZj1IApoXCy_taa-PL&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "17SrUbO-jg6m2OuRBf-g64W48kj2E2U5Y",
@@ -93,7 +97,7 @@
      "kind": "4분",
      "embed": "https://drive.google.com/file/d/17SrUbO-jg6m2OuRBf-g64W48kj2E2U5Y/preview",
      "thumb": "https://drive.google.com/thumbnail?id=17SrUbO-jg6m2OuRBf-g64W48kj2E2U5Y&sz=w1280",
-     "who": ""
+     "strength": 0
     }
    ]
   },
@@ -107,7 +111,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1DZL3LzZcWUgBUajpgGuhIVNbQRVwi4FL/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1DZL3LzZcWUgBUajpgGuhIVNbQRVwi4FL&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "1WylTx9lZBioa5-yYbDOGDqFTrXllihhN",
@@ -116,7 +120,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1WylTx9lZBioa5-yYbDOGDqFTrXllihhN/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1WylTx9lZBioa5-yYbDOGDqFTrXllihhN&sz=w1280",
-     "who": ""
+     "strength": 0
     }
    ]
   },
@@ -130,7 +134,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/15MDJZXI0T8dY4ueF1v_9YhRMo1WXTLS3/preview",
      "thumb": "https://drive.google.com/thumbnail?id=15MDJZXI0T8dY4ueF1v_9YhRMo1WXTLS3&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "1-9HMnbxzIcpZdwYwV3hQwHMraYrvg-zE",
@@ -139,7 +143,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1-9HMnbxzIcpZdwYwV3hQwHMraYrvg-zE/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1-9HMnbxzIcpZdwYwV3hQwHMraYrvg-zE&sz=w1280",
-     "who": ""
+     "strength": 0
     }
    ]
   },
@@ -153,7 +157,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/12MsiXexoXZc4J2XoV0Yk1Zj0jcOAHn4N/preview",
      "thumb": "https://drive.google.com/thumbnail?id=12MsiXexoXZc4J2XoV0Yk1Zj0jcOAHn4N&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "1ikRQtFFzLNzK-8tVvoe4_XJiU_MHMaqa",
@@ -162,7 +166,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1ikRQtFFzLNzK-8tVvoe4_XJiU_MHMaqa/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1ikRQtFFzLNzK-8tVvoe4_XJiU_MHMaqa&sz=w1280",
-     "who": ""
+     "strength": 0
     }
    ]
   },
@@ -176,7 +180,7 @@
      "kind": "4분",
      "embed": "https://drive.google.com/file/d/1D5ud7KUZgpxT1KiU18DC21IiSH5V67Av/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1D5ud7KUZgpxT1KiU18DC21IiSH5V67Av&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "1P6I12aPdottzAVL2AOoWmqccmUipFRgT",
@@ -185,7 +189,16 @@
      "kind": "4분",
      "embed": "https://drive.google.com/file/d/1P6I12aPdottzAVL2AOoWmqccmUipFRgT/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1P6I12aPdottzAVL2AOoWmqccmUipFRgT&sz=w1280",
-     "who": ""
+     "strength": 0
+    },
+    {
+     "id": "1XjkjBwlcAwKcV2YGi6eV-YzzEbSvTUgk",
+     "name": "HAI-Security_강점시연_따라하기_KR.mp4",
+     "lang": "KR",
+     "kind": "",
+     "embed": "https://drive.google.com/file/d/1XjkjBwlcAwKcV2YGi6eV-YzzEbSvTUgk/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1XjkjBwlcAwKcV2YGi6eV-YzzEbSvTUgk&sz=w1280",
+     "strength": 1
     }
    ]
   },
@@ -199,7 +212,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1f3vyliOD4Y2VkEXXwBM_h5D5uXT1GIPQ/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1f3vyliOD4Y2VkEXXwBM_h5D5uXT1GIPQ&sz=w1280",
-     "who": ""
+     "strength": 0
     },
     {
      "id": "1coprUSi--uTPEs2oRi2EQjmSn-7Vd_xu",
@@ -208,7 +221,7 @@
      "kind": "요점",
      "embed": "https://drive.google.com/file/d/1coprUSi--uTPEs2oRi2EQjmSn-7Vd_xu/preview",
      "thumb": "https://drive.google.com/thumbnail?id=1coprUSi--uTPEs2oRi2EQjmSn-7Vd_xu&sz=w1280",
-     "who": ""
+     "strength": 0
     }
    ]
   }
