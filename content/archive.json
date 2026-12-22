@@ -2,6 +2,29 @@
   "_안내": "아카이브 자료 목록. 관리자 화면(admin.html)에서 고칩니다. cat: case(실증 사례집)·trend(기술 동향·연구)·manual(매뉴얼·소개자료), type: pdf·video·link·image",
   "items": [
     {
+      "id": "hai-brochure",
+      "cat": "manual",
+      "type": "pdf",
+      "title": "HAI Ecosystems 홍보 브로슈어 (국/영문)",
+      "org": "KELI 사무국",
+      "date": "2026.12",
+      "url": "",
+      "published": true,
+      "files": [
+        {
+          "name": "[KELI 사무국] HAI Ecosystems 홍보 브로슈어(국문).pdf",
+          "url": "content/files/2026/12/mxyz3zmg_[KELI_사무국]_HAI_Ecosystems_홍보_브로슈어(국문).pdf",
+          "size": "7.0 MB"
+        },
+        {
+          "name": "[KELI 사무국] HAI Ecosystems 홍보 브로슈어(영문).pdf",
+          "url": "content/files/2026/12/mxyz3zmg_[KELI_사무국]_HAI_Ecosystems_홍보_브로슈어(영문).pdf",
+          "size": "7.1 MB"
+        }
+      ],
+      "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>HAI(Higher-education AI) 서비스 21종을 7개 분야로 나눠, 한 쪽에 하나씩 소개한 30쪽 브로슈어</li><li>서비스마다 한 줄 소개, 데모 화면, 핵심 기능 4가지, 대상, KELI Alliance 단가(VAT 별도)를 함께 정리</li><li>국문판과 영문판(Service Brochure 2026) 두 가지, PDF로 바로 보거나 내려받을 수 있음</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026. 12. · KELI 사무국</dd><dt>형태</dt><dd>A4 세로 30쪽 · PDF · 국문 / 영문</dd><dt>용도</dt><dd>대학 도입 검토 · 기관 소개 · 해외 교류</dd></dl><p><a class=\"btn\" href=\"content/files/2026/12/mxyz3zmg_[KELI_사무국]_HAI_Ecosystems_홍보_브로슈어(국문).pdf\" target=\"_blank\" rel=\"noopener\">국문판 열기</a> <a class=\"btn ghost\" href=\"content/files/2026/12/mxyz3zmg_[KELI_사무국]_HAI_Ecosystems_홍보_브로슈어(영문).pdf\" target=\"_blank\" rel=\"noopener\">영문판 열기 (English)</a></p><div class=\"gallery\"><figure class=\"art-fig gal-item\"><img src=\"content/files/2026/12/hai-brochure/cover_ko.jpg\" alt=\"HAI Ecosystems 홍보 브로슈어 국문판 표지\"><figcaption>▲ HAI Ecosystems 홍보 브로슈어 · 국문 표지</figcaption></figure><figure class=\"art-fig gal-item\"><img src=\"content/files/2026/12/hai-brochure/cover_en.jpg\" alt=\"HAI Ecosystems 홍보 브로슈어 영문판 표지\"><figcaption>▲ HAI Ecosystems Service Brochure · 영문 (English) 표지</figcaption></figure></div><h2 class=\"art-h\">주요 내용</h2><ul class=\"art-ul\"><li>결정하시는 분께(2쪽): 한림대학교 실증 결과(AI 리터러시 +14.3%, 시험 점수 +13.79점), 업체 제시가보다 평균 46% 낮은 단가, 대표 서비스 6종을 한 쪽에 모음</li><li>길잡이(3쪽): 교수·학생·직원이 겪는 고민별로 맞는 서비스와 쪽 번호를 안내</li><li>서비스 소개(5~25쪽): AI 학습 지원, AI 교수 지원, AI 의료교육, AI 연구 지원, AI 진로·취업, AI 행정 지원, AI 플랫폼 7개 분야 21종</li><li>실제 수업 사례와 성과(26쪽): 3년 사이 실증 대학 10곳에서 46곳(협약 예정 포함), 실증 강좌 22개에서 64개, 교수진 AI 활용 수업 사례집 9편</li><li>단가와 6종 기관 패키지(27~28쪽): 학생 1,000명 기준 연 5,000만 원, 개별 구독보다 64% 절감, 첫해 초기 설치비 1,000만 원(1회) 별도</li><li>도입 절차와 문의(29쪽): 둘러보기, 데모 신청(KELI Marketplace), 정식 도입의 세 걸음</li></ul><h2 class=\"art-h\">활용 방법</h2><ul class=\"art-ul\"><li>국내 대학·기관에는 국문판을, 해외 기관에는 영문판을 사용</li><li>온라인: 아래 \"자료 파일\"의 PDF를 메일에 첨부하거나 이 페이지 주소를 공유</li><li>서비스 쪽의 QR을 찍으면 데모 영상과 매뉴얼로 바로 이동</li></ul><div class=\"art-note\">※ 단가는 기관 규모와 도입 조건에 따라 협의로 조정할 수 있으며, 수치는 브로슈어에 적힌 기준일을 따릅니다.<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>"
+    },
+    {
       "id": "k126vol07",
       "cat": "trend",
       "type": "pdf",
