@@ -2952,12 +2952,12 @@ def page_join():
 </div></section>
 
 <section class="sec" id="members"><div class="wrap">
-<div class="head"><h2>함께하는 기관.</h2><p class="lead">대학 {n_u}곳, 에듀테크 기업 {n_c}곳{f', 협력 기관 {n_i}곳' if n_i else ''}이 참여하고 있습니다.{f' 해외 대학 {n_a}곳과도 MOU를 맺었습니다.' if n_a else ''}</p></div>
+<div class="head"><h2>함께하는 기관.</h2><p class="lead">대학 {n_u}곳, 에듀테크 기업 {n_c}곳{f', 협력 기관 {n_i}곳' if n_i else ''}이 참여하고 있습니다.{f' 해외 대학·기관 {n_a}곳과도 협약(MOU)을 맺었습니다.' if n_a else ''}</p></div>
 <h3 style="margin-bottom:12px">대학</h3><div class="chips" style="margin-bottom:28px">{univ}</div>
 <h3 style="margin-bottom:12px">에듀테크 기업</h3><div class="chips"{' style="margin-bottom:28px"' if inst or abroad else ''}>{corp}</div>
 {f'<h3 style="margin-bottom:12px">협력 기관</h3><div class="chips"{mb_inst}>{inst}</div>' if inst else ''}
-{f'<h3 style="margin-bottom:12px">해외 대학</h3><div class="chips">{abroad}</div>' if abroad else ''}
-<p class="note" style="margin-top:16px">2026. 10. 기준 KELI 포털 파트너 목록입니다. <span class="mou-tag">협약</span> 표시는 행사 게시판의 협약 체결 행사에서 자동으로 더한 기관, <span class="mou-tag">MOU</span> 표시는 업무협약(MOU)을 맺은 해외 대학입니다. 가입·탈퇴에 따라 갱신됩니다.</p>
+{f'<h3 style="margin-bottom:12px">해외 대학·기관</h3><div class="chips">{abroad}</div>' if abroad else ''}
+<p class="note" style="margin-top:16px">2026. 10. 기준 KELI 포털 파트너 목록입니다. <span class="mou-tag">협약</span> 표시는 행사 게시판의 협약 체결 행사에서 자동으로 더한 기관, <span class="mou-tag">MOU</span> 표시는 협약(MOU)을 맺은 해외 대학·기관입니다. 가입·탈퇴에 따라 갱신됩니다.</p>
 </div></section>
 
 <section class="sec alt" id="inquiry"><div class="wrap">
