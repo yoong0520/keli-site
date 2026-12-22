@@ -16,7 +16,7 @@ BOARD = '/bbs/pr/876'
 PUBLIC = BASE + '/pr/5865/subview.do'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'press.live.json')
 UA = {'User-Agent': 'KELI-site press fetcher (+https://keli-aied.org/)'}
-from press_terms import TERMS as KEYWORDS, relevant   # 모든 출처 공통 검색어(scripts/press_terms.py)
+from press_terms import TERMS as KEYWORDS, relevant, in_period   # 모든 출처 공통 검색어(scripts/press_terms.py)
 
 def get(url):
     req = urllib.request.Request(url, headers=UA)
@@ -120,7 +120,7 @@ def main():
                 print('detail failed', it['url'], e, file=sys.stderr)
         # 본문 검색으로만 걸린 글은 본문에 KELI·켈리가 실제로 있는지 다시 확인한다
         # ('로버트 켈리' 같은 사람 이름은 빼고, KELI 또는 AI·교육·플랫폼 맥락의 켈리만)
-        items = [it for it in items if relevant((it.get('title') or '') + ' ' + re.sub(r'<[^>]+>', ' ', it.get('body_html') or ''))]
+        items = [it for it in items if in_period(it.get('date')) and relevant((it.get('title') or '') + ' ' + re.sub(r'<[^>]+>', ' ', it.get('body_html') or ''))]
         items.sort(key=lambda x: (x.get('date') or '', x['id']), reverse=True)
         kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
         data = {'source': PUBLIC, 'filter': '제목이나 본문에 KELI·켈리·HAI Ecosystems·HAI 서비스 등 KELI 관련어가 들어간 보도자료', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),

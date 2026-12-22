@@ -14,8 +14,16 @@ _KELLY = re.compile(r'(?<![가-힣])켈리.{0,40}(한림|AI|교육|대학|플랫
 _HAI = re.compile(r'HAI\s*[- ]?\s*(Ecosystems?|에코\s*시스템|서비스)', re.I)
 _HAI_SVC = re.compile(r'HAI-(Tutor|MathTutor|Math|Mate|Fist|FIST|Security|Coder|Sync|Forum|BDPI|Check|Lens|LENS|PBL|Research|Way|GPT|LRS|LLM|EpiLearn|MedLearn-?X|Docs|Tag|Korean|AI)\b', re.I)
 
+_KELLY_STRONG = re.compile(r'(?<![가-힣])켈리\s*(얼라이언스|협의체|플랫폼)|[‘\'"]켈리[’\'"]')
+MIN_DATE = '2025'   # KELI 관련 기사는 2025년부터(그 전 기사는 '켈리 경영대학원' 같은 다른 뜻이라 뺀다)
+
+def in_period(date):
+    return not date or str(date) >= MIN_DATE
+
 def relevant(text, need_hallym_for_svc=True):
     t = _PERSON.sub(' ', text or '')
-    if _KELI.search(t) or _KELLY.search(t) or _HAI.search(t):
+    if _KELI.search(t) or _HAI.search(t) or _KELLY_STRONG.search(t):
+        return True
+    if _KELLY.search(t) and '한림' in t:   # 그냥 '켈리'는 한림과 함께 나올 때만
         return True
     return bool(_HAI_SVC.search(t)) and ('한림' in t or not need_hallym_for_svc)

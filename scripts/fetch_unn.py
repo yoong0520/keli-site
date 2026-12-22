@@ -16,7 +16,7 @@ BASE = 'https://news.unn.net'
 LIST = BASE + '/news/articleList.html'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'unn.live.json')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36', 'Accept-Language': 'ko', 'Referer': BASE + '/'}
-from press_terms import TERMS, relevant   # 모든 출처 공통 검색어(scripts/press_terms.py)
+from press_terms import TERMS, relevant, in_period   # 모든 출처 공통 검색어(scripts/press_terms.py)
 
 import time
 def _retry(fn, tries=4):
@@ -257,7 +257,7 @@ def main_unn(ky):
                 it['thumb'] = localize(it['thumb_small'], 'unn', it['id'], referer=BASE + '/') or ''
             it['summary'] = (it['summary'][:180] + '…') if len(it['summary']) > 180 else it['summary']
             it['source'] = '한국대학신문'
-    items = items + ky
+    items = [x for x in items + ky if in_period(x.get('date'))]   # 2025년 이전 기사(다른 뜻의 '켈리')는 뺌
     items.sort(key=lambda x: x['date'], reverse=True)
     kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
     data = {'source': LIST + ' · ' + KYOSU + '/news/articleList.html', 'filter': '한국대학신문·교수신문에서 검색어 ' + ' · '.join(TERMS) + ' 결과 중 제목이나 요약에 KELI 관련어가 든 기사', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
