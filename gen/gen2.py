@@ -2908,10 +2908,13 @@ def page_join():
     # 관심 서비스: 한림 AI 교육 포털의 서비스 목록(분류별)에서 자동 생성 — 통합 플랫폼(KELI·HAI-AI)은 제외
     svc_opts, svc_when = svc_opts_html()
     MOU = _mou_partners()
-    def _mchip(m): return (f'<a class="chip mou" href="{m["href"]}" title="협약 체결 행사 보기">' if m['href'] else '<span class="chip mou">') + f'{E(m["name"])}<span class="mou-tag">협약</span>' + ('</a>' if m['href'] else '</span>')
+    def _mchip(m, tag='협약'): return (f'<a class="chip mou" href="{m["href"]}" title="관련 행사 보기">' if m['href'] else '<span class="chip mou">') + f'{E(m["name"])}<span class="mou-tag">{tag}</span>' + ('</a>' if m['href'] else '</span>')
     univ = ''.join(f'<span class="chip">{E(u)}</span>' for u in UNIV) + ''.join(_mchip(m) for m in MOU if m['kind'] == '대학')
     corp = ''.join(f'<span class="chip">{E(c)}</span>' for c in CORP) + ''.join(_mchip(m) for m in MOU if m['kind'] == '기업')
     inst = ''.join(_mchip(m) for m in MOU if m['kind'] == '기관')
+    abroad = ''.join(_mchip(m, 'MOU') for m in MOU if m['kind'] == '해외대학')   # 해외 협약 대학(2026-12-23 유은님 지시) — 국내 대학 수와 따로 셈
+    n_a = sum(m['kind'] == '해외대학' for m in MOU)
+    mb_inst = ' style="margin-bottom:28px"' if abroad else ''
     n_u, n_c, n_i = len(UNIV) + sum(m['kind'] == '대학' for m in MOU), len(CORP) + sum(m['kind'] == '기업' for m in MOU), sum(m['kind'] == '기관' for m in MOU)
     body = crumb((None, 'KELI 협의체 참여')) + f'''
 <section class="hero" style="padding-top:48px"><div class="wrap">
@@ -2949,11 +2952,12 @@ def page_join():
 </div></section>
 
 <section class="sec" id="members"><div class="wrap">
-<div class="head"><h2>함께하는 기관.</h2><p class="lead">대학 {n_u}곳, 에듀테크 기업 {n_c}곳{f', 협력 기관 {n_i}곳' if n_i else ''}이 참여하고 있습니다.</p></div>
+<div class="head"><h2>함께하는 기관.</h2><p class="lead">대학 {n_u}곳, 에듀테크 기업 {n_c}곳{f', 협력 기관 {n_i}곳' if n_i else ''}이 참여하고 있습니다.{f' 해외 대학 {n_a}곳과도 MOU를 맺었습니다.' if n_a else ''}</p></div>
 <h3 style="margin-bottom:12px">대학</h3><div class="chips" style="margin-bottom:28px">{univ}</div>
-<h3 style="margin-bottom:12px">에듀테크 기업</h3><div class="chips"{' style="margin-bottom:28px"' if inst else ''}>{corp}</div>
-{f'<h3 style="margin-bottom:12px">협력 기관</h3><div class="chips">{inst}</div>' if inst else ''}
-<p class="note" style="margin-top:16px">2026. 10. 기준 KELI 포털 파트너 목록입니다. <span class="mou-tag">협약</span> 표시는 행사 게시판의 협약 체결 행사에서 자동으로 더한 기관입니다. 가입·탈퇴에 따라 갱신됩니다.</p>
+<h3 style="margin-bottom:12px">에듀테크 기업</h3><div class="chips"{' style="margin-bottom:28px"' if inst or abroad else ''}>{corp}</div>
+{f'<h3 style="margin-bottom:12px">협력 기관</h3><div class="chips"{mb_inst}>{inst}</div>' if inst else ''}
+{f'<h3 style="margin-bottom:12px">해외 대학</h3><div class="chips">{abroad}</div>' if abroad else ''}
+<p class="note" style="margin-top:16px">2026. 10. 기준 KELI 포털 파트너 목록입니다. <span class="mou-tag">협약</span> 표시는 행사 게시판의 협약 체결 행사에서 자동으로 더한 기관, <span class="mou-tag">MOU</span> 표시는 업무협약(MOU)을 맺은 해외 대학입니다. 가입·탈퇴에 따라 갱신됩니다.</p>
 </div></section>
 
 <section class="sec alt" id="inquiry"><div class="wrap">
