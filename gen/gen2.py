@@ -2335,11 +2335,13 @@ def drive_videos_for(name):
     for it in sorted(DRIVE_DEMOS.get('items', []), key=lambda x: -len(_svc_n(x['service']))):
         k = _svc_n(it['service'])
         if k and (n == k or n.startswith(k) or k.startswith(n)):
-            return [{'label': ('데모 영상' if v['lang'] == 'KR' else 'English'), 'embed': v['embed'], 'drive': 1} for v in it['videos']]
+            return [{'label': ((v.get('who') + ' 영상') if v.get('who') else ('데모 영상' if v['lang'] == 'KR' else 'English')), 'embed': v['embed'], 'drive': 1} for v in it['videos']]
     return []
 def videos_for(name):
     dv = drive_videos_for(name)
-    if dv: return dv + [dict(v, label=('이전 영상' if v['label'] == '데모 영상' else v['label'])) for v in _manual_videos_for(name)]
+    if dv:
+        have = {v['label'] for v in dv}
+        return dv + [dict(v, label=('이전 영상' if v['label'] in ('데모 영상',) or v['label'] in have else v['label'])) for v in _manual_videos_for(name) if v['label'] not in have or v['label'] == '데모 영상']
     return _manual_videos_for(name)
 def _manual_videos_for(name):
     n = _svc_n(name)

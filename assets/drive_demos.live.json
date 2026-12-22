@@ -1,8 +1,216 @@
 {
  "source": "https://drive.google.com/drive/folders/1ld24A_SdqHo_CMf_UlRV2NiykgZFVGHL",
- "read_from": "list",
- "fetched_at": "2026. 12. 21.",
- "not_shared": 19,
- "common": [],
- "items": []
+ "read_from": "folder",
+ "fetched_at": "2026. 12. 23.",
+ "not_shared": 0,
+ "common": [
+  {
+   "id": "1MRlIAYLktuDQ5oAd5GatcZX70LPrXM2L",
+   "name": "한림대_AI교육서비스_큰그림_KR.mp4",
+   "lang": "KR",
+   "kind": "",
+   "embed": "https://drive.google.com/file/d/1MRlIAYLktuDQ5oAd5GatcZX70LPrXM2L/preview",
+   "thumb": "https://drive.google.com/thumbnail?id=1MRlIAYLktuDQ5oAd5GatcZX70LPrXM2L&sz=w1280"
+  }
+ ],
+ "items": [
+  {
+   "service": "HAI-Coder",
+   "videos": [
+    {
+     "id": "1_XTOYvQTf_ktRMVdfmRORiczqXI27pvJ",
+     "name": "HAI-Coder_데모_4분_KR.mp4",
+     "lang": "KR",
+     "kind": "4분",
+     "embed": "https://drive.google.com/file/d/1_XTOYvQTf_ktRMVdfmRORiczqXI27pvJ/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1_XTOYvQTf_ktRMVdfmRORiczqXI27pvJ&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "18weusOBnHWwtWn6eUKsizhDxMgt5Bbke",
+     "name": "HAI-Coder_데모_4분_EN.mp4",
+     "lang": "EN",
+     "kind": "4분",
+     "embed": "https://drive.google.com/file/d/18weusOBnHWwtWn6eUKsizhDxMgt5Bbke/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=18weusOBnHWwtWn6eUKsizhDxMgt5Bbke&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-Docs",
+   "videos": [
+    {
+     "id": "1_Jy0DpOucQIB9TfuDTYkXUCcVWuiJpHK",
+     "name": "HAI-Docs_데모_요점_KR.mp4",
+     "lang": "KR",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1_Jy0DpOucQIB9TfuDTYkXUCcVWuiJpHK/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1_Jy0DpOucQIB9TfuDTYkXUCcVWuiJpHK&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "1j_ZWTV2B-kXq06zaayQbJ84t4yzADTLM",
+     "name": "HAI-Docs_데모_요점_EN.mp4",
+     "lang": "EN",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1j_ZWTV2B-kXq06zaayQbJ84t4yzADTLM/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1j_ZWTV2B-kXq06zaayQbJ84t4yzADTLM&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-LRS",
+   "videos": [
+    {
+     "id": "1lSSJDRZNBOQ0XFJvJ0uPsuzDcNN1rej1",
+     "name": "HAI-LRS_PROF.mp4",
+     "lang": "KR",
+     "kind": "",
+     "embed": "https://drive.google.com/file/d/1lSSJDRZNBOQ0XFJvJ0uPsuzDcNN1rej1/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1lSSJDRZNBOQ0XFJvJ0uPsuzDcNN1rej1&sz=w1280",
+     "who": "교수용"
+    }
+   ]
+  },
+  {
+   "service": "HAI-Lens",
+   "videos": [
+    {
+     "id": "1ls7PsmJYT21U3LHZj1IApoXCy_taa-PL",
+     "name": "HAI-Lens_데모_4분_KR.mp4",
+     "lang": "KR",
+     "kind": "4분",
+     "embed": "https://drive.google.com/file/d/1ls7PsmJYT21U3LHZj1IApoXCy_taa-PL/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1ls7PsmJYT21U3LHZj1IApoXCy_taa-PL&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "17SrUbO-jg6m2OuRBf-g64W48kj2E2U5Y",
+     "name": "HAI-Lens_데모_4분_EN.mp4",
+     "lang": "EN",
+     "kind": "4분",
+     "embed": "https://drive.google.com/file/d/17SrUbO-jg6m2OuRBf-g64W48kj2E2U5Y/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=17SrUbO-jg6m2OuRBf-g64W48kj2E2U5Y&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-MathTutor",
+   "videos": [
+    {
+     "id": "1DZL3LzZcWUgBUajpgGuhIVNbQRVwi4FL",
+     "name": "HAI-MathTutor_데모_요점_KR.mp4",
+     "lang": "KR",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1DZL3LzZcWUgBUajpgGuhIVNbQRVwi4FL/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1DZL3LzZcWUgBUajpgGuhIVNbQRVwi4FL&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "1WylTx9lZBioa5-yYbDOGDqFTrXllihhN",
+     "name": "HAI-MathTutor_데모_요점_EN.mp4",
+     "lang": "EN",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1WylTx9lZBioa5-yYbDOGDqFTrXllihhN/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1WylTx9lZBioa5-yYbDOGDqFTrXllihhN&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-MedLearn-x",
+   "videos": [
+    {
+     "id": "15MDJZXI0T8dY4ueF1v_9YhRMo1WXTLS3",
+     "name": "HAI-MedLearn-x_데모_요점_KR.mp4",
+     "lang": "KR",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/15MDJZXI0T8dY4ueF1v_9YhRMo1WXTLS3/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=15MDJZXI0T8dY4ueF1v_9YhRMo1WXTLS3&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "1-9HMnbxzIcpZdwYwV3hQwHMraYrvg-zE",
+     "name": "HAI-MedLearn-x_데모_요점_EN.mp4",
+     "lang": "EN",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1-9HMnbxzIcpZdwYwV3hQwHMraYrvg-zE/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1-9HMnbxzIcpZdwYwV3hQwHMraYrvg-zE&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-Research",
+   "videos": [
+    {
+     "id": "12MsiXexoXZc4J2XoV0Yk1Zj0jcOAHn4N",
+     "name": "HAI-Research_데모_요점_KR.mp4",
+     "lang": "KR",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/12MsiXexoXZc4J2XoV0Yk1Zj0jcOAHn4N/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=12MsiXexoXZc4J2XoV0Yk1Zj0jcOAHn4N&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "1ikRQtFFzLNzK-8tVvoe4_XJiU_MHMaqa",
+     "name": "HAI-Research_데모_요점_EN.mp4",
+     "lang": "EN",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1ikRQtFFzLNzK-8tVvoe4_XJiU_MHMaqa/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1ikRQtFFzLNzK-8tVvoe4_XJiU_MHMaqa&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-Security",
+   "videos": [
+    {
+     "id": "1D5ud7KUZgpxT1KiU18DC21IiSH5V67Av",
+     "name": "HAI-Security_데모_4분_KR.mp4",
+     "lang": "KR",
+     "kind": "4분",
+     "embed": "https://drive.google.com/file/d/1D5ud7KUZgpxT1KiU18DC21IiSH5V67Av/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1D5ud7KUZgpxT1KiU18DC21IiSH5V67Av&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "1P6I12aPdottzAVL2AOoWmqccmUipFRgT",
+     "name": "HAI-Security_데모_4분_EN.mp4",
+     "lang": "EN",
+     "kind": "4분",
+     "embed": "https://drive.google.com/file/d/1P6I12aPdottzAVL2AOoWmqccmUipFRgT/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1P6I12aPdottzAVL2AOoWmqccmUipFRgT&sz=w1280",
+     "who": ""
+    }
+   ]
+  },
+  {
+   "service": "HAI-Way",
+   "videos": [
+    {
+     "id": "1f3vyliOD4Y2VkEXXwBM_h5D5uXT1GIPQ",
+     "name": "HAI-Way_데모_요점_KR.mp4",
+     "lang": "KR",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1f3vyliOD4Y2VkEXXwBM_h5D5uXT1GIPQ/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1f3vyliOD4Y2VkEXXwBM_h5D5uXT1GIPQ&sz=w1280",
+     "who": ""
+    },
+    {
+     "id": "1coprUSi--uTPEs2oRi2EQjmSn-7Vd_xu",
+     "name": "HAI-Way_데모_요점_EN.mp4",
+     "lang": "EN",
+     "kind": "요점",
+     "embed": "https://drive.google.com/file/d/1coprUSi--uTPEs2oRi2EQjmSn-7Vd_xu/preview",
+     "thumb": "https://drive.google.com/thumbnail?id=1coprUSi--uTPEs2oRi2EQjmSn-7Vd_xu&sz=w1280",
+     "who": ""
+    }
+   ]
+  }
+ ]
 }

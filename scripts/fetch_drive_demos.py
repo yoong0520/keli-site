@@ -67,8 +67,12 @@ def main():
         v = {'id': f['id'], 'name': f['name'], 'lang': lang, 'kind': kind,
              'embed': f'https://drive.google.com/file/d/{f["id"]}/preview',
              'thumb': f'https://drive.google.com/thumbnail?id={f["id"]}&sz=w1280'}
-        if 'common' in f.get('path', '').lower().split('/') or not svc.upper().startswith('HAI'):
+        if 'common' in f.get('path', '').lower().split('/'):
             common.append(v); continue
+        if not svc.upper().startswith('HAI'):   # 서비스 데모가 아닌 영상(예: KELI 포털 사용자 매뉴얼)은 싣지 않는다
+            continue
+        up = f['name'].upper()
+        v['who'] = '교수용' if 'PROF' in up else ('학생용' if 'STU' in up else '')
         items.setdefault(svc, []).append(v)
     rank = {'4분': 0, '요점': 1, '': 2}
     out = []
