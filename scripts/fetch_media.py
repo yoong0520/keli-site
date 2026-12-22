@@ -19,8 +19,7 @@ CONF = os.path.join(ROOT, 'content', 'press_media.json')
 OUT = os.path.join(ROOT, 'assets', 'media.live.json')
 LIVE = 'https://keli-aied.org/assets/media.live.json'
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36', 'Accept-Language': 'ko'}
-TERMS = ['한림대 KELI', '한림대 켈리']
-KEEP = re.compile(r'KELI|(?<![가-힣])켈리', re.I)
+from press_terms import TERMS, relevant   # 모든 출처 공통 검색어(scripts/press_terms.py)
 
 def text(s):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
@@ -91,7 +90,7 @@ def main():
                 src = outlet_of(url, outlets)
                 t, s = text(r.get('title')), text(r.get('description'))
                 if not src or url in found: continue
-                if not (KEEP.search(t + ' ' + s) and '한림' in (t + ' ' + s)): continue
+                if not (relevant(t + ' ' + s) and ('한림' in (t + ' ' + s) or re.search(r'KELI|켈리', t + ' ' + s, re.I))): continue
                 try: dd = datetime.datetime.strptime(r.get('pubDate', ''), '%a, %d %b %Y %H:%M:%S %z').strftime('%Y.%m.%d')
                 except Exception: dd = ''
                 found[url] = {'url': url, 'source': src, 'title': t, 'summary': s, 'date': dd, 'term': term}

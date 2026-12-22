@@ -16,8 +16,7 @@ BOARD = '/bbs/pr/876'
 PUBLIC = BASE + '/pr/5865/subview.do'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'press.live.json')
 UA = {'User-Agent': 'KELI-site press fetcher (+https://keli-aied.org/)'}
-KEYWORDS = ['KELI', '켈리']
-KEEP_BODY = re.compile(r'KELI|(?<![가-힣])켈리.{0,40}(한림|AI|교육|대학|플랫폼|얼라이언스|협의체)|(한림|AI|교육|대학|플랫폼|얼라이언스|협의체).{0,40}(?<![가-힣])켈리(?!\s*(전|명예)?\s*(뉴욕|원장|병원))', re.S)
+from press_terms import TERMS as KEYWORDS, relevant   # 모든 출처 공통 검색어(scripts/press_terms.py)
 
 def get(url):
     req = urllib.request.Request(url, headers=UA)
@@ -109,7 +108,7 @@ def main():
                         break
                     for r in rows:
                         if r['id'] in seen: continue
-                        if ftype == 'sj' and not re.search(r'KELI|켈리', r['title'], flags=re.I): continue
+                        if ftype == 'sj' and not relevant(r['title']): continue
                         seen.add(r['id']); items.append(r)
                     page += 1
         if not items:
@@ -121,10 +120,10 @@ def main():
                 print('detail failed', it['url'], e, file=sys.stderr)
         # 본문 검색으로만 걸린 글은 본문에 KELI·켈리가 실제로 있는지 다시 확인한다
         # ('로버트 켈리' 같은 사람 이름은 빼고, KELI 또는 AI·교육·플랫폼 맥락의 켈리만)
-        items = [it for it in items if re.search(r'KELI|켈리', it.get('title') or '', flags=re.I) or KEEP_BODY.search(re.sub(r'로버트\s*켈리', ' ', re.sub(r'<[^>]+>', ' ', it.get('body_html') or '')))]
+        items = [it for it in items if relevant((it.get('title') or '') + ' ' + re.sub(r'<[^>]+>', ' ', it.get('body_html') or ''))]
         items.sort(key=lambda x: (x.get('date') or '', x['id']), reverse=True)
         kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-        data = {'source': PUBLIC, 'filter': '제목이나 본문에 KELI 또는 켈리가 들어간 보도자료', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
+        data = {'source': PUBLIC, 'filter': '제목이나 본문에 KELI·켈리·HAI Ecosystems·HAI 서비스 등 KELI 관련어가 들어간 보도자료', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
                 'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items}
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

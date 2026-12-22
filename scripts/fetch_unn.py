@@ -16,8 +16,7 @@ BASE = 'https://news.unn.net'
 LIST = BASE + '/news/articleList.html'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'unn.live.json')
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36', 'Accept-Language': 'ko', 'Referer': BASE + '/'}
-TERMS = ['한림대 KELI', '한림대 켈리']
-KEEP = re.compile(r'KELI|켈리', re.I)
+from press_terms import TERMS, relevant   # 모든 출처 공통 검색어(scripts/press_terms.py)
 
 import time
 def _retry(fn, tries=4):
@@ -70,7 +69,7 @@ def total_of(h):
 # ------------------------------------------------------------------ 교수신문(www.kyosu.net) — 같은 엔디소프트 기사 시스템
 KYOSU = 'https://www.kyosu.net'
 KY_UA = dict(UA, Referer=KYOSU + '/')
-KY_TERMS = ['KELI', '켈리']   # 교수신문은 낱말 하나로 찾아야 잘 나온다 (2026-12-04 유은님 확인)
+KY_TERMS = TERMS   # 공통 검색어 전체(2026-12-23). 교수신문은 낱말 하나(KELI·켈리)로 찾아야 잘 나온다(2026-12-04)
 KY_KEEP = re.compile(r'KELI', re.I)
 KY_KEEP2 = re.compile(r'(?<![가-힣])켈리.{0,40}(한림|AI|교육|대학|플랫폼|얼라이언스)|(한림|AI|교육|대학|플랫폼|얼라이언스).{0,40}(?<![가-힣])켈리', re.S)   # '케켈리제' 같은 인명은 뺀다
 
@@ -136,7 +135,7 @@ def fetch_kyosu():
     items, skip = [], set()
     old = _old()
     known = {x['id']: x for x in old.get('items', []) if x.get('source') == '교수신문'}
-    old_skip = set(old.get('kyosu_skip', []))
+    old_skip = set(old.get('kyosu_skip', [])) if old.get('terms_ver') == 2 else set()   # 검색어·판정이 바뀌면(2026-12-23) 예전에 뺀 기사도 다시 본다
     for idx in ids[:120]:
         if 'k' + idx in known:   # 이미 가져온 기사는 다시 열지 않는다(사진 파일이 없으면 다시 받는다)
             it = known['k' + idx]
@@ -153,7 +152,7 @@ def fetch_kyosu():
         title = re.sub(r'\s*[-|<]\s*교수신문\s*$', '', _meta(a, 'og:title')).strip()
         desc = _meta(a, 'og:description') or _meta(a, 'description')
         hay = title + ' ' + desc
-        if not title or not (KY_KEEP.search(hay) or KY_KEEP2.search(hay)):
+        if not title or not relevant(hay):
             skip.add(idx)
             continue
         d = re.search(r'(\d{4})-(\d{2})-(\d{2})', _meta(a, 'article:published_time'))
@@ -224,7 +223,7 @@ def main_unn(ky):
                     if it['id'] in seen:
                         continue
                     seen.add(it['id'])
-                    if KEEP.search(it['title'] + ' ' + it['summary']):
+                    if relevant(it['title'] + ' ' + it['summary']):
                         it['term'] = term
                         items.append(it)
                 if page * 20 >= total_of(h):
@@ -261,9 +260,9 @@ def main_unn(ky):
     items = items + ky
     items.sort(key=lambda x: x['date'], reverse=True)
     kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-    data = {'source': LIST + ' · ' + KYOSU + '/news/articleList.html', 'filter': '한국대학신문·교수신문에서 검색어 ' + ' · '.join(TERMS) + ' 결과 중 제목이나 요약에 KELI·켈리가 든 기사', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
+    data = {'source': LIST + ' · ' + KYOSU + '/news/articleList.html', 'filter': '한국대학신문·교수신문에서 검색어 ' + ' · '.join(TERMS) + ' 결과 중 제목이나 요약에 KELI 관련어가 든 기사', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
             'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items,
-            'kyosu_skip': getattr(fetch_kyosu, 'skip', [])}
+            'kyosu_skip': getattr(fetch_kyosu, 'skip', []), 'terms_ver': 2}
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     print('ok', len(items), [(i.get('source'), i['date'], i['title'][:40]) for i in items])

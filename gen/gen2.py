@@ -2236,7 +2236,7 @@ def pr_row(it, summary=True):
     sub = ' · '.join(x for x in (by, E((it.get('summary') or '')[:90]) if summary else '') if x)
     return li_row(pr_href(it), it['title'], [(src, '')], sub, E(it.get('date') or ''), f'{pr_ext(it)} data-pr="{it["id"]}" data-src="{pr_key(it)}"', pr_thumb(it), 'li li-ev')
 
-PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 중 제목이나 본문에 KELI 또는 켈리가 들어간 글 {len(PRESS_ITEMS)}건과, 한국대학신문(news.unn.net)에서 「한림대 KELI」·「한림대 켈리」로, 교수신문(kyosu.net)에서 「KELI」·「켈리」로 검색한 기사 {len(UNN_ITEMS)}건, 주요 언론(조선·동아·중앙 등 전국 일간지·경제지·통신사·방송사, 강원 지역 일간지)에서 「한림대 KELI」·「한림대 켈리」를 다룬 기사 {len(MEDIA_ITEMS)}건을 자동으로 가져옵니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
+PRESS_NOTE = f'한림대학교 보도자료(hallym.ac.kr › 홍보 › 보도자료) 글 {len(PRESS_ITEMS)}건, 한국대학신문(news.unn.net)·교수신문(kyosu.net) 기사 {len(UNN_ITEMS)}건, 주요 언론(조선·동아·중앙 등 전국 일간지·경제지·통신사·방송사, 강원 지역 일간지) 기사 {len(MEDIA_ITEMS)}건을 자동으로 가져옵니다. 모든 출처에 같은 검색어(「한림대 KELI」·「한림대 켈리」, 「KELI」·「켈리」, 「KELI Alliance」·「켈리 얼라이언스」, 「HAI Ecosystems」·「HAI 에코시스템」·「HAI 서비스」, 「한림대 HAI-서비스명」)를 쓰고, 제목·요약·본문에 KELI 관련어가 실제로 든 글만 남깁니다. 신문 기사는 제목·요약·사진만 보여 주고 원문으로 연결합니다. <span data-press-date>{E(PRESS.get("fetched_at", ""))}</span> 기준.'
 
 # ------------------------------------------------------------------ 영상: 한림대학교 유튜브(@HALLYMNEWS)의 KELI 영상 연동
 def _load_videos():
