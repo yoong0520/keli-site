@@ -566,6 +566,7 @@ table.tbl th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .chk { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
 .chk input { width: 18px; height: 18px; margin-top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mem-grp { border-top: 2px solid var(--fg); padding-top: 18px; margin-bottom: 40px; } .mem-lab { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; } .mem-lab strong { font-size: 24px; font-weight: 800; } .mem-lab span { color: var(--muted); font-size: 15px; } .mem-h { font-size: 17px; margin: 22px 0 10px; } .mem-lab + .mem-h { margin-top: 0; }
 .chip.mou { display: inline-flex; align-items: center; gap: 6px; color: inherit; } a.chip.mou:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--accent); } .mou-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #E8F0FF; color: var(--accent); font-size: 11px; font-weight: 700; line-height: 1.6; vertical-align: 1px; }
 .nowrap { white-space: nowrap; letter-spacing: -.02em; font-size: .93em; }
 html[lang=en] .nowrap { white-space: normal; }
@@ -2127,7 +2128,7 @@ def _mou_partners():
         if ev_status(it)[0] == 'upcoming': continue   # 협약식이 끝난(또는 진행 중인) 행사만
         for n in _mou_orgs(it.get('title')):
             if _org_key(n) in seen: continue
-            seen.add(_org_key(n)); out.append({'name': n, 'kind': _org_kind(n), 'href': ev_href(it), 'date': (it.get('start') or '')[:10]})
+            seen.add(_org_key(n)); out.append({'name': n, 'kind': _PCONF.get('kind', {}).get(_org_key(n)) or _org_kind(n), 'href': ev_href(it), 'date': (it.get('start') or '')[:10]})
     for a in _PCONF.get('add', []):
         if a.get('name') and _org_key(a['name']) not in seen:
             seen.add(_org_key(a['name'])); out.append({'name': a['name'], 'kind': a.get('kind') or _org_kind(a['name']), 'href': a.get('href', ''), 'date': a.get('date', '')})
@@ -2912,10 +2913,19 @@ def page_join():
     univ = ''.join(f'<span class="chip">{E(u)}</span>' for u in UNIV) + ''.join(_mchip(m) for m in MOU if m['kind'] == '대학')
     corp = ''.join(f'<span class="chip">{E(c)}</span>' for c in CORP) + ''.join(_mchip(m) for m in MOU if m['kind'] == '기업')
     inst = ''.join(_mchip(m) for m in MOU if m['kind'] == '기관')
-    abroad = ''.join(_mchip(m, 'MOU') for m in MOU if m['kind'] == '해외대학')   # 해외 협약 대학(2026-12-23 유은님 지시) — 국내 대학 수와 따로 셈
-    n_a = sum(m['kind'] == '해외대학' for m in MOU)
-    mb_inst = ' style="margin-bottom:28px"' if abroad else ''
+    # 국내 / 해외 두 묶음 (2026-12-23 유은님 지시). 해외: 해외대학 · 해외기관(기업 포함), MOU 표시
+    ab_u = ''.join(_mchip(m, 'MOU') for m in MOU if m['kind'] == '해외대학')
+    ab_o = ''.join(_mchip(m, 'MOU') for m in MOU if m['kind'] == '해외기관')
+    n_au, n_ao = sum(m['kind'] == '해외대학' for m in MOU), sum(m['kind'] == '해외기관' for m in MOU)
     n_u, n_c, n_i = len(UNIV) + sum(m['kind'] == '대학' for m in MOU), len(CORP) + sum(m['kind'] == '기업' for m in MOU), sum(m['kind'] == '기관' for m in MOU)
+    def _grp(label, sub, rows):
+        rows = [(h, c) for h, c in rows if c]
+        if not rows: return ''
+        inner = ''.join(f'<h3 class="mem-h">{h}</h3><div class="chips">{c}</div>' for h, c in rows)
+        return f'<div class="mem-grp"><div class="mem-lab"><strong>{label}</strong><span>{sub}</span></div>{inner}</div>'
+    dom_sub = f'대학 {n_u}곳 · 에듀테크 기업 {n_c}곳' + (f' · 협력 기관 {n_i}곳' if n_i else '')
+    ab_sub = ' · '.join(x for x in [f'대학 {n_au}곳' if n_au else '', f'기관 {n_ao}곳' if n_ao else ''] if x)
+    members = _grp('국내', dom_sub, [('대학', univ), ('에듀테크 기업', corp), ('협력 기관', inst)]) + _grp('해외', ab_sub, [('대학', ab_u), ('기업·기관', ab_o)])
     body = crumb((None, 'KELI 협의체 참여')) + f'''
 <section class="hero" style="padding-top:48px"><div class="wrap">
 <span class="eyebrow">KELI 협의체 참여</span>
@@ -2952,11 +2962,8 @@ def page_join():
 </div></section>
 
 <section class="sec" id="members"><div class="wrap">
-<div class="head"><h2>함께하는 기관.</h2><p class="lead">대학 {n_u}곳, 에듀테크 기업 {n_c}곳{f', 협력 기관 {n_i}곳' if n_i else ''}이 참여하고 있습니다.{f' 해외 대학·기관 {n_a}곳과도 협약(MOU)을 맺었습니다.' if n_a else ''}</p></div>
-<h3 style="margin-bottom:12px">대학</h3><div class="chips" style="margin-bottom:28px">{univ}</div>
-<h3 style="margin-bottom:12px">에듀테크 기업</h3><div class="chips"{' style="margin-bottom:28px"' if inst or abroad else ''}>{corp}</div>
-{f'<h3 style="margin-bottom:12px">협력 기관</h3><div class="chips"{mb_inst}>{inst}</div>' if inst else ''}
-{f'<h3 style="margin-bottom:12px">해외 대학·기관</h3><div class="chips">{abroad}</div>' if abroad else ''}
+<div class="head"><h2>함께하는 기관.</h2><p class="lead">국내 {n_u + n_c + n_i}곳{f', 해외 {n_au + n_ao}곳' if n_au + n_ao else ''}의 대학·기업·기관이 함께하고 있습니다.</p></div>
+{members}
 <p class="note" style="margin-top:16px">2026. 10. 기준 KELI 포털 파트너 목록입니다. <span class="mou-tag">협약</span> 표시는 행사 게시판의 협약 체결 행사에서 자동으로 더한 기관, <span class="mou-tag">MOU</span> 표시는 협약(MOU)을 맺은 해외 대학·기관입니다. 가입·탈퇴에 따라 갱신됩니다.</p>
 </div></section>
 
