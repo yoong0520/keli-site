@@ -1386,6 +1386,7 @@ JS = r"""
     // 펼침 메뉴 항목이 줄을 바꿀 때 「·」가 줄 첫머리에 오지 않게: 「·」를 앞 낱말에 붙인다
     qsa('.mega-col li a',mega).forEach(function(a){ [].forEach.call(a.childNodes,function(t){ if(t.nodeType===3) t.nodeValue=t.nodeValue.replace(/\s*\u2060?·\u2060?\s+/g,'\u00a0· '); }); });
     // 상단 메뉴 글자를 아래 펼침 메뉴의 칸(제목) 시작점과 같은 줄에 맞춘다(넓은 화면)
+    // ※ 유은님 확정(2026. 12. 23.): 상단 메뉴 다섯 개의 가로 간격은 무슨 일이 있어도 똑같게 유지한다. 고친 뒤에는 1100·1280·1440·1920px에서 간격을 재어 확인할 것
     function align(){ var nav=qs('.nav'); if(!nav) return; navLinks.forEach(function(a){ a.style.marginLeft=''; }); nav.classList.remove('aligned');
       var cols=qs('.mega-cols',mega), util=qs('.hdr .util'); if(cols){ cols.style.marginRight=''; cols.style.display=''; cols.style.justifyContent=''; cols.style.gap=''; qsa('.mega-col',cols).forEach(function(c){ c.style.marginRight=''; c.style.flex=''; c.style.width=''; c.style.paddingRight=''; c.style.boxSizing=''; qsa('li a',c).forEach(function(a){ a.style.whiteSpace=''; a.style.wordBreak=''; a.style.flexWrap=''; a.style.rowGap=''; }); }); }
       if(window.innerWidth<=1024) return; nav.classList.add('aligned');
