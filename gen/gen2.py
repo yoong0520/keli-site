@@ -1383,17 +1383,26 @@ JS = r"""
   (function(){
     var mega=qs('#mega'), hdr=qs('.hdr'), dim=qs('#dim'); if(!mega||!hdr) return;
     var navLinks=qsa('.nav a[data-menu]'), timer=null;
+    // 펼침 메뉴 항목이 줄을 바꿀 때 「·」가 줄 첫머리에 오지 않게: 「·」를 앞 낱말에 붙인다
+    qsa('.mega-col li a',mega).forEach(function(a){ [].forEach.call(a.childNodes,function(t){ if(t.nodeType===3) t.nodeValue=t.nodeValue.replace(/\s*\u2060?·\u2060?\s+/g,'\u00a0· '); }); });
     // 상단 메뉴 글자를 아래 펼침 메뉴의 칸(제목) 시작점과 같은 줄에 맞춘다(넓은 화면)
     function align(){ var nav=qs('.nav'); if(!nav) return; navLinks.forEach(function(a){ a.style.marginLeft=''; }); nav.classList.remove('aligned');
-      var cols=qs('.mega-cols',mega), util=qs('.hdr .util'); if(cols){ cols.style.marginRight=''; cols.style.display=''; cols.style.justifyContent=''; cols.style.gap=''; qsa('.mega-col',cols).forEach(function(c){ c.style.marginRight=''; c.style.flex=''; }); }
+      var cols=qs('.mega-cols',mega), util=qs('.hdr .util'); if(cols){ cols.style.marginRight=''; cols.style.display=''; cols.style.justifyContent=''; cols.style.gap=''; qsa('.mega-col',cols).forEach(function(c){ c.style.marginRight=''; c.style.flex=''; c.style.width=''; c.style.paddingRight=''; c.style.boxSizing=''; qsa('li a',c).forEach(function(a){ a.style.whiteSpace=''; a.style.wordBreak=''; a.style.flexWrap=''; a.style.rowGap=''; }); }); }
       if(window.innerWidth<=1024) return; nav.classList.add('aligned');
       if(cols&&util){ var ur=util.getBoundingClientRect(), cr=cols.getBoundingClientRect(); cols.style.marginRight=Math.max(0, cr.right-ur.left+16)+'px'; }   // 펼침 메뉴 칸을 오른쪽 단추(검색·ENG·도입 문의) 앞에서 끝나게
       if(cols){ // 상단 메뉴 글자 사이 가로 간격을 모두 같게: 칸마다 오른쪽 여백을 따로 준다(2026. 12. 9.)
         var cs=qsa('.mega-col',cols); cols.style.justifyContent='flex-start'; cols.style.display='flex'; cols.style.gap='0'; cs.forEach(function(c){ c.style.marginRight=''; c.style.flex='none'; });
-        var W=cols.getBoundingClientRect().width, tw=cs.map(function(c){ var r=document.createRange(); r.selectNodeContents(qs('.mega-col-title',c)); return r.getBoundingClientRect().width; }), cw=cs.map(function(c){ return c.getBoundingClientRect().width; }), n=cs.length;
+        var W=cols.getBoundingClientRect().width, tw=cs.map(function(c){ var a=qs('.nav a[data-menu="'+c.getAttribute('data-menu')+'"]'); if(a) return a.getBoundingClientRect().width; var r=document.createRange(); r.selectNodeContents(qs('.mega-col-title',c)); return r.getBoundingClientRect().width; }), cw=cs.map(function(c){ return c.getBoundingClientRect().width; }), n=cs.length;
         var sumT=0; for(var i=0;i<n-1;i++) sumT+=tw[i]; var G=(W-cw[n-1]-sumT)/(n-1), ok=true;
-        for(var i=0;i<n-1;i++){ var m=tw[i]+G-cw[i]; if(m<10) ok=false; cs[i].style.marginRight=m+'px'; }
-        if(!ok){ cols.style.display=''; cols.style.justifyContent=''; cols.style.gap=''; cs.forEach(function(c){ c.style.marginRight=''; c.style.flex=''; }); }
+        // 칸이 좁아 긴 항목이 꺾이면, 상단 메뉴 글자가 오른쪽 단추 앞을 넘지 않는 데까지 간격을 넓히고 펼침 칸은 오른쪽으로 더 쓴다(2026. 12. 23.)
+        var need=0; for(var i=0;i<n-1;i++) need=Math.max(need, cw[i]-tw[i]+16);
+        if(need>G&&util){ var nl=cols.getBoundingClientRect().left, lastW=tw.length?(function(){ var a=qs('.nav a[data-menu="'+cs[n-1].getAttribute('data-menu')+'"]'); return a?a.getBoundingClientRect().width:0; })():0;
+          var gmax=(util.getBoundingClientRect().left-24-nl-sumT-lastW)/(n-1), g2=Math.min(need,gmax);
+          if(g2>G){ var mr=parseFloat(cols.style.marginRight)||0; cols.style.marginRight=Math.max(-400, mr-(g2-G)*(n-1))+'px'; G=g2; } }
+        for(var i=0;i<n-1;i++){ var m=tw[i]+G-cw[i]; if(m<16) ok=false; cs[i].style.marginRight=m+'px'; }
+        if(!ok){ // 펼침 메뉴의 긴 항목 때문에 칸이 넓어도 상단 메뉴 간격은 똑같이 둔다: 칸 너비를 (제목 + 같은 간격)으로 정하고 긴 항목은 줄을 바꾼다(2026. 12. 23.)
+          for(var i=0;i<n-1;i++){ var c=cs[i]; c.style.marginRight='0'; c.style.width=(tw[i]+G)+'px'; c.style.boxSizing='border-box'; c.style.paddingRight='16px'; qsa('li a',c).forEach(function(a){ if(a.parentNode.classList.contains('feat')){ a.style.flexWrap='wrap'; a.style.rowGap='4px'; return; } a.style.whiteSpace='normal'; a.style.wordBreak='keep-all'; }); }
+        }
       }
       var x=nav.getBoundingClientRect().left;
       navLinks.forEach(function(a){ var c=qs('.mega-col[data-menu="'+a.getAttribute('data-menu')+'"] .mega-col-title',mega); if(!c) return; var cl=c.getBoundingClientRect().left; a.style.marginLeft=Math.max(0,cl-x)+'px'; x=cl+a.getBoundingClientRect().width; }); }
