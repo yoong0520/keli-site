@@ -1913,6 +1913,38 @@ CSS = CSS + r"""
 .li > span:has(> .badge):has(> .t) > br { display: none; }
 .li > span:has(> .badge):has(> .t) > .m, .li > span:has(> .badge):has(> .t) > .badge ~ :not(.t):not(.badge) { flex-basis: 100%; margin-top: 8px; }
 """
+CSS = CSS + r"""
+/* 휴대폰 글씨 크기 정리 (2026-12-27 유은님): 402×874 기준, 큰 글씨를 한 단계씩 줄여 한눈에 읽히게 */
+@media (max-width: 600px) {
+  body { font-size: 15px; line-height: 1.7; }
+  h1 { font-size: 28px; } .hero h1 { font-size: clamp(26px, 7.4vw, 30px); }
+  h2, h2[style*="font-size"] { font-size: 22px !important; }
+  h3 { font-size: 17px; } h3[style*="font-size"] { font-size: 18px !important; }
+  .lead, p.lead { font-size: 15.5px; line-height: 1.65; }
+  .eyebrow { font-size: 13px; }
+  a.more { font-size: 15px; }
+  .btn { font-size: 14.5px; }
+  .li .t { font-size: 15.5px; } .li .m, .li .d { font-size: 13px; }
+  .art, .post { font-size: 15.5px; line-height: 1.8; }
+  .svc .cv-name { font-size: 15.5px; } .svc p { font-size: 13.5px; }
+  .walk-name { font-size: 22px !important; } .walk-tag { font-size: 14px !important; } .walk-lead { font-size: 14px !important; }
+  .card p, .step p { font-size: 14.5px; }
+}
+/* 체험 「직접 해 보기」 휴대폰: 이음이 안내 상자와 힌트 단추가 잘리지 않게 작게, 촘촘하게 */
+@media (max-width: 860px) {
+  .walk-main { grid-template-rows: minmax(0, 50%) minmax(0, 1fr); }
+  .walk-side { gap: 8px; padding-top: 10px; }
+  .walk-side .fd-q { gap: 10px; } .walk-side .walk-av { width: 40px; height: 40px; }
+  .walk-side .fd-bubble { padding: 10px 14px; }
+  .walk-side .fd-bubble .fd-who { font-size: 12.5px; }
+  .walk-side .fd-bubble p.walk-h { font-size: 15px; line-height: 1.5; }
+  .walk-side .fd-bubble p.walk-t { font-size: 13.5px; line-height: 1.6; }
+  .walk-side .walk-hint { margin-top: 6px; font-size: 13px; padding: 5px 12px; }
+  .walk-side .walk-nav { padding-top: 6px; box-shadow: none; border-top: 1px solid var(--line); }
+  .walk-side .walk-nav .btn { font-size: 14px; padding: 8px 16px; }
+  .walk-panel .try-head { padding-top: 10px; padding-bottom: 10px; } .walk-panel .try-head h2 { font-size: 21px !important; }
+}
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -3787,6 +3819,9 @@ WALK_JS = r"""(function(){
   var m=document.querySelector('.walk-modal'); if(!m) return; var D=window.KELI_WALK||{}, cur=null, i=0, last=null, S=[], busy=false, tmr=null, tmr2=null, keepUi=false;
   var q=function(s){ return m.querySelector(s); };
   var main=q('.walk-main'), shot=q('.walk-shot'), img=q('.walk-shot img'), ui=q('.walk-ui'), hot=q('.walk-hot'), miss=q('.walk-miss'), typ=q('.walk-type'), big=q('.walk-big'), zb=q('.walk-zoomb'), orig=q('.walk-orig'), dots=q('.walk-dots'), h=q('.walk-h'), t=q('.walk-t'), sn=q('.walk-step'), av=q('.walk-av'), opts=q('.walk-opts'), hint=q('.walk-hint'), end=q('.walk-end'), prev=q('.walk-prev'), next=q('.walk-next'), tt=q('#walk-title'), bub=q('.walk-side .fd-bubble');
+  // 「…」로 묶은 이름(단추·알림 이름)은 줄 중간에서 끊지 않는다(2026-12-27 유은님 줄바꿈 기준)
+  (function(){ var busy2=false; function kq(){ if(busy2||h.querySelector('span')) return; var tx=h.textContent; if(tx.indexOf('「')<0) return; busy2=true; h.innerHTML=tx.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}).replace(/「[^」]{1,30}」[을를이가은는의에과와도로]?/g,function(m){return '<span style="white-space:nowrap">'+m+'</span>';}); busy2=false; }
+    if(window.MutationObserver) new MutationObserver(kq).observe(h,{childList:true,characterData:true,subtree:true}); })();
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function kind(s){ return s.ui?'ui':(s.hot?'tap':(s.q?'quiz':'view')); }
   function each(sel,fn){ if(!sel) return; Array.prototype.forEach.call(ui.querySelectorAll(sel),fn); }
