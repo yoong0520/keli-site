@@ -3277,7 +3277,7 @@ def page_archive():
 <section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap">
 <span class="eyebrow">아카이브</span>
 <h1>검증된 경험을<br>다음 대학의 근거로.</h1>
-<p class="lead">실증 사례집, 기술 동향·연구, 매뉴얼·소개자료와 글로컬대학30 보고서를 한 곳에 모았습니다.</p>
+<p class="lead">매뉴얼과 연구 보고서, 실증 사례를 한 곳에 모았습니다.</p>
 </div></section>{secs}
 <section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
 <p class="note">자료는 새 창에서 열립니다. 일부 PDF는 한림 AI 교육 포털에 있습니다.</p>
