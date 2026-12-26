@@ -1827,6 +1827,34 @@ CSS = CSS + r"""
 .sec.space .kd-cycle li::before { color: #9CC2FF; }
 .sec.space .kd-cycle li + li::after { border-top-color: rgba(160, 195, 255, .35); }
 """
+CSS = CSS + r"""
+/* 조직도 우주 디자인 (2026-12-27 유은님 「더 멋있게」): 밤하늘 위 유리 카드, 빛나는 연결선 */
+.sec.space .org { --accent: #8FB6FF; }
+.sec.space .note, .sec.space .muted { color: #A9B8D8; }
+.sec.space .org-box { background: rgba(14, 32, 92, .62); border: 1px solid rgba(160, 195, 255, .26); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 18px 40px rgba(0, 6, 30, .40); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.sec.space .org-box span { color: #B9C8E8; }
+.sec.space .org-box .org-ic { background: rgba(143, 182, 255, .14); color: #9CC2FF; box-shadow: 0 0 0 1px rgba(143, 182, 255, .25); }
+.sec.space .org-tags b { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: #EAF1FF; }
+/* 총회: 맨 위 흰 빛 카드 */
+.sec.space .org-box.top { background: linear-gradient(180deg, #ffffff, #EEF3FD); color: #0F1E3D; border-color: #fff; box-shadow: 0 0 50px rgba(150, 190, 255, .35), 0 18px 40px rgba(0, 6, 30, .35); }
+.sec.space .org-box.top span { color: #4A5670; opacity: 1; }
+.sec.space .org-box.top .org-ic { background: #1F49B6; color: #fff; box-shadow: none; }
+.sec.space .org-box.top .org-tags b { background: #E8EDF8; border-color: #D5DEF0; color: #0F1E3D; }
+/* 운영위원회: 빛나는 테두리 */
+.sec.space .org-box.mid { border: 1.5px solid rgba(143, 182, 255, .85); box-shadow: 0 0 0 4px rgba(143, 182, 255, .10), 0 0 36px rgba(110, 160, 255, .35); }
+/* KELI 사무국: 깊은 파랑 + 빛 */
+.sec.space .org-box.hot { background: linear-gradient(140deg, #2B5BD6, #1F49B6 55%, #173A96); border-color: rgba(190, 215, 255, .55); box-shadow: 0 0 60px rgba(90, 140, 255, .55), 0 18px 40px rgba(0, 6, 30, .40); }
+.sec.space .org-box.hot span { color: #DCE7FF; opacity: 1; }
+.sec.space .org-box.hot .org-ic { background: rgba(255,255,255,.16); color: #fff; box-shadow: none; }
+.sec.space .org-box.hot .org-tags b { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.22); color: #fff; }
+/* 연결선 이름표 */
+.sec.space .org-line b { background: rgba(10, 25, 80, .9); border-color: rgba(160, 195, 255, .35); color: #CFE0FF; }
+.sec.space .org-line, .sec.space .org-row::before, .sec.space .org-row::after, .sec.space .org-row .org-box::before { filter: drop-shadow(0 0 4px rgba(143, 182, 255, .7)); }
+/* 참여기관 바닥 */
+.sec.space .org-base { background: rgba(255,255,255,.04); border: 1.5px dashed rgba(160, 195, 255, .40); color: #fff; }
+.sec.space .org-base .org-m { color: #EAF1FF; }
+.sec.space .org-base .org-ic { background: rgba(143, 182, 255, .14); color: #9CC2FF; }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -2849,7 +2877,7 @@ def page_about():
 </div>
 </div></section>
 
-<section class="sec alt" id="org"><div class="wrap">
+<section class="sec space" id="org"><div class="space-stars" aria-hidden="true"></div><div class="wrap">
 <div class="head"><span class="eyebrow">조직도</span><h2>KELI 협의체의 기구와 사무국.</h2><p class="lead">총회와 운영위원회가 의결하고, 두 전문위원회가 심의하며, 주관기관 안의 KELI 사무국이 실무를 맡습니다.</p></div>
 <div class="org" role="img" aria-label="조직도: 총회가 의결하고, 운영위원회가 사업을 결정하며, 기술·표준위원회와 품질·윤리위원회가 심의하고, KELI 사무국이 집행하여 참여기관(대학·에듀테크 기업·유관기관)을 지원합니다">
 <div class="org-lv"><div class="org-box top"><i class="org-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M15.5 13.6c3 .2 5.5 2.2 5.5 5.4"/></svg></i><strong>총회</strong><span>전 참여기관 대표 · 연 1회</span><div class="org-tags"><b>사업계획·결산 승인</b><b>규정 제·개정</b><b>임원 선출</b></div></div></div>
