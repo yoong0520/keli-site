@@ -768,7 +768,11 @@ html[lang=en] .nowrap { white-space: normal; }
 .bvid.auto .play { display: none; } .bvid .snd { display: none; position: absolute; left: 14px; bottom: 14px; border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; color: #fff; background: rgba(0,0,0,.55); padding: 8px 14px; border-radius: 999px; backdrop-filter: blur(6px); } .bvid .snd:hover { background: rgba(11,92,255,.85); } .bvid.auto .snd { display: block; }
 .bv .cap { max-width: 1100px; margin: 16px auto 0; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 13px; color: #a1a1a6; } .bv .cap a { color: #7fb4ff; } .bv .cap .cr { display: inline-flex; align-items: center; gap: 8px; } .bv .cap .cr b { color: #f5f5f7; font-weight: 600; }
 @media (max-width: 600px) { .bvid { border-radius: 12px; } .bvid .play > span { width: 64px; height: 64px; font-size: 26px; } .bvid .play em { display: none; } }
-.site-banner { background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; padding: 10px 0; text-align: center; } .site-banner a { color: #fff; text-decoration: underline; margin-left: 8px; }
+/* 안내 띠: 꽉 찬 파랑 대신 옅은 바탕 + 가는 선 (2026-12-27 유은님 「파란 바가 촌스러움」) */
+.site-banner { background: #F5F8FE; border-bottom: 1px solid var(--line); color: #0F1E3D; font-size: 14px; font-weight: 500; padding: 9px 0; text-align: center; }
+.site-banner .wrap::before { content: "안내"; display: inline-block; margin-right: 10px; padding: 1px 9px; border-radius: 999px; background: #0B5CFF; color: #fff; font-size: 12px; font-weight: 700; vertical-align: 1px; }
+html[lang="en"] .site-banner .wrap::before { content: "Notice"; }
+.site-banner a { color: #0B5CFF; font-weight: 700; text-decoration: none; margin-left: 10px; } .site-banner a:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* 관리자(콘텐츠 스튜디오) */
 .cms-root { padding: 0; }
 .login-wrap { min-height: 100vh; background: var(--bg2); padding: 48px 16px; }
