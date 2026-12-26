@@ -1795,6 +1795,38 @@ a.card:hover, a.stat:hover { transform: translateY(-3px); border-color: #C9D5EA;
 .ftr .bot { border-top-color: rgba(255,255,255,.12); color: #8F9BB5; }
 .ftr .copy button { border-color: rgba(255,255,255,.22); color: #C3CDE0; }
 """
+CSS = CSS + r"""
+/* 「KELI란」 우주 배경 (2026-12-27 유은님 「우주처럼」): 남색 밤하늘 그라데이션 + 점 별빛(십자 별 없음) + 궤도 빛 */
+.sec.space { position: relative; overflow: hidden; color: #EAF1FF; background: radial-gradient(ellipse 60% 55% at 74% 50%, rgba(70, 110, 230, .35), transparent 70%), radial-gradient(ellipse 80% 40% at 50% 110%, rgba(56, 120, 255, .22), transparent 70%), linear-gradient(160deg, #123a9e 0%, #0a1f66 45%, #06103a 100%); }
+.sec.space > .wrap { position: relative; z-index: 1; }
+.space-stars, .space-stars::before { position: absolute; inset: 0; pointer-events: none; }
+.space-stars { background-image: radial-gradient(1.2px 1.2px at 23px 41px, rgba(255,255,255,.85), transparent 60%), radial-gradient(1px 1px at 137px 89px, rgba(255,255,255,.6), transparent 60%), radial-gradient(1.6px 1.6px at 211px 167px, rgba(190,215,255,.9), transparent 60%), radial-gradient(1px 1px at 71px 203px, rgba(255,255,255,.55), transparent 60%), radial-gradient(1.3px 1.3px at 179px 23px, rgba(255,255,255,.7), transparent 60%), radial-gradient(.9px .9px at 251px 241px, rgba(255,255,255,.5), transparent 60%); background-size: 280px 280px; opacity: .9; }
+.space-stars::before { content: ""; background-image: radial-gradient(1.8px 1.8px at 60px 120px, rgba(255,255,255,.95), transparent 60%), radial-gradient(1.4px 1.4px at 330px 40px, rgba(170,205,255,.9), transparent 60%), radial-gradient(1.2px 1.2px at 210px 300px, rgba(255,255,255,.8), transparent 60%), radial-gradient(1.5px 1.5px at 420px 210px, rgba(255,255,255,.85), transparent 60%); background-size: 480px 380px; animation: space-twinkle 5s ease-in-out infinite alternate; }
+@keyframes space-twinkle { from { opacity: .35; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .space-stars::before { animation: none; } }
+.sec.space h2 { color: #fff; }
+.sec.space .eyebrow { color: #8FB6FF; }
+.sec.space .lead { color: #C9D6F2; }
+.sec.space .lead .hl { color: #9CC2FF; }
+.sec.space .chip { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.18); color: #EAF1FF; }
+.sec.space .btn.ghost, .sec.space a.btn.ghost { background: rgba(255,255,255,.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.28); }
+.sec.space .btn.ghost:hover { background: rgba(255,255,255,.14); }
+.sec.space .more { color: #9CC2FF; }
+/* 궤도: 빛나는 선과 유리 행성 */
+.sec.space .orbit-svg .ring { stroke: rgba(160, 195, 255, .45); }
+.sec.space .orbit-svg .spokes line { stroke: rgba(160, 195, 255, .22); }
+.sec.space .ob-node { background: rgba(14, 32, 92, .72); border: 1px solid rgba(160, 195, 255, .30); color: #fff; box-shadow: 0 0 0 1px rgba(255,255,255,.04) inset, 0 12px 30px rgba(0, 6, 30, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.sec.space .ob-node span { color: #B9C8E8; }
+.sec.space .ob-node .org-ic { background: rgba(255,255,255,.10); color: #9CC2FF; }
+.sec.space .ob-node.src { background: #fff; color: #0F1E3D; border-color: #fff; box-shadow: 0 0 40px rgba(150, 190, 255, .45); }
+.sec.space .ob-node.src span { color: #5B6475; } .sec.space .ob-node.src .org-ic { background: #E8EDF8; color: #1F49B6; }
+.sec.space .ob-core { box-shadow: 0 0 60px rgba(90, 140, 255, .65), 0 0 140px rgba(60, 110, 255, .35); }
+.sec.space .ob-tag { background: rgba(10, 25, 80, .85); color: #CFE0FF; border-color: rgba(160, 195, 255, .35); }
+.sec.space .kd-cycle .k { color: #B9C8E8; }
+.sec.space .kd-cycle li { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: #fff; }
+.sec.space .kd-cycle li::before { color: #9CC2FF; }
+.sec.space .kd-cycle li + li::after { border-top-color: rgba(160, 195, 255, .35); }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -2724,7 +2756,7 @@ def page_index():
 <p class="note" style="margin-top:16px">기준: AI 교육 서비스 수와 AI 결합 강좌 수는 한림 AI 교육 포털(ai.hallym.ac.kr)의 등록 서비스 수와 "AI 강좌 수"를 매일 자동으로 가져옵니다. 참여 기관 수는 사무국이 직접 입력합니다(2026. 10. KELI 리플렛·포털 파트너 목록).</p>
 </div></section>
 
-<section class="sec" id="intro"><div class="wrap">
+<section class="sec space" id="intro"><div class="space-stars" aria-hidden="true"></div><div class="wrap">
 <div class="grid g2 intro-grid">
 <div class="head" style="margin:0">
 <span class="eyebrow">KELI란</span>
