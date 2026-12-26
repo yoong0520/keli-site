@@ -1904,6 +1904,14 @@ CSS = CSS + r"""
 CSS = CSS + r"""
 .cl { display: inline-block; }   /* 쉼표 단위 줄바꿈: 덩어리 안에서는 되도록 끊지 않음 */
 """
+CSS = CSS + r"""
+/* 게시글 목록 줄맞춤 (2026-12-27 유은님): 제목이 두 줄이 되면 둘째 줄도 제목 첫 글자 세로선에서 시작. 요약 줄은 왼쪽 끝 */
+.li > span:has(> .badge):has(> .t) { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0; min-width: 0; }
+.li > span:has(> .badge):has(> .t) > .badge { flex: none; align-self: flex-start; margin-top: .2em; }
+.li > span:has(> .badge):has(> .t) > .t { flex: 1 1 0; min-width: 0; }
+.li > span:has(> .badge):has(> .t) > br { display: none; }
+.li > span:has(> .badge):has(> .t) > .m, .li > span:has(> .badge):has(> .t) > .badge ~ :not(.t):not(.badge) { flex-basis: 100%; margin-top: 8px; }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
