@@ -74,8 +74,10 @@ def main():
     conf = json.load(open(CONF, encoding='utf-8'))
     outlets = conf.get('outlets', {})
     found = {}
+    try: hidden = set(json.load(open(os.path.join(ROOT, 'content', 'hidden.json'), encoding='utf-8')).get('unn', []))   # 사무국이 숨긴 기사(관련 없는 기사)는 다시 넣지 않는다
+    except Exception: hidden = set()
     for it in old_items():
-        if it.get('url'): found[it['url']] = dict(it, keep=1)
+        if it.get('url') and item_id(it['url']) not in hidden: found[it['url']] = dict(it, keep=1)
     for it in conf.get('items', []):   # 사무국이 넣은 기사가 가장 우선
         if it.get('url'): found[it['url']] = dict(found.get(it['url'], {}), **it, manual_seed=1)
     cid, sec = os.environ.get('NAVER_CLIENT_ID', ''), os.environ.get('NAVER_CLIENT_SECRET', '')
@@ -107,6 +109,7 @@ def main():
                 if m.get(k) and not (it.get('manual_seed') and k in ('title', 'date') and it.get(k)): it[k] = m[k]
             if m: it['fetched'] = 1
         if not it.get('title') or not it.get('date'): continue
+        if item_id(url) in hidden: continue
         it['id'] = item_id(url)
         it['major'] = 1
         it['summary'] = (it.get('summary') or '')[:180] + ('…' if len(it.get('summary') or '') > 180 else '')
