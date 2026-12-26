@@ -160,7 +160,7 @@ PORTAL_STATUS = {'live': 'live', 'coming_soon': 'soon', 'beta': 'live', 'pilot':
 PORTAL_AREA_EN = {'AI 학습 지원': 'Learning', 'AI 교수 지원': 'Teaching', 'AI 연구 지원': 'Research', 'AI 진로·취업': 'Career', 'AI 플랫폼': 'Platforms',
                   'AI 의료교육': 'Medical', 'AI 행정 지원': 'Admin', 'AI 운영 지원': 'Operations'}
 ROLE_KO = {'student': '학생', 'faculty': '교수', 'staff': '직원', 'all': '전체 구성원'}
-PINNED = ['keli', 'hai-ai']   # 포털 목록에 없는 플랫폼 자체(KELI · 통합 포털)는 사무국 보강 정보로 맨 앞에 둔다
+PINNED = []   # 2026. 12. 26. 유은님 지시로 KELI · HAI-AI(한림 AI 교육 포털) 카드 삭제. 예전: ['keli', 'hai-ai']   # 포털 목록에 없는 플랫폼 자체(KELI · 통합 포털)는 사무국 보강 정보로 맨 앞에 둔다
 
 def _norm(name):
     n = re.sub(r'\(.*?\)', '', str(name or '')).lower()
