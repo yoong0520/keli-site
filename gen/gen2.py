@@ -572,6 +572,15 @@ table.tbl th { color: var(--muted); font-weight: 600; font-size: 13px; }
 .chk { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; }
 .chk input { width: 18px; height: 18px; margin-top: 4px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.mem-sub { --mc: #0B5CFF; background: #fff; border: 1px solid var(--line); border-top: 4px solid var(--mc); border-radius: 18px; padding: 22px 24px 24px; margin-bottom: 16px; }
+.mem-sub .mem-h { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; font-size: 18px; font-weight: 800; color: var(--mc); }
+.mem-sub .mem-h::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--mc); flex: none; }
+.mem-n { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--mc) 10%, #fff); color: var(--mc); font-size: 13px; font-weight: 700; }
+.mem-sub .chips { gap: 8px; }
+.mem-grp .mem-sub .chip { background: color-mix(in srgb, var(--mc) 6%, #fff); border: 1px solid color-mix(in srgb, var(--mc) 20%, #fff); color: #1F2937; font-weight: 500; }
+.mem-sub a.chip:hover { border-color: var(--mc); text-decoration: none; }
+.mem-grp .mem-sub .mou-tag { background: var(--mc); color: #fff; }
+@media (max-width: 640px) { .mem-sub { padding: 18px 16px 18px; } }
 .mem-grp { border-top: 2px solid var(--fg); padding-top: 18px; margin-bottom: 40px; } .mem-lab { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; } .mem-lab strong { font-size: 24px; font-weight: 800; } .mem-lab span { color: var(--muted); font-size: 15px; } .mem-h { font-size: 17px; margin: 22px 0 10px; } .mem-lab + .mem-h { margin-top: 0; }
 .chip.mou { display: inline-flex; align-items: center; gap: 6px; color: inherit; } a.chip.mou:hover { text-decoration: none; box-shadow: inset 0 0 0 1px var(--accent); } .mou-tag { display: inline-block; padding: 1px 7px; border-radius: 999px; background: #E8F0FF; color: var(--accent); font-size: 11px; font-weight: 700; line-height: 1.6; vertical-align: 1px; }
 .nowrap { white-space: nowrap; letter-spacing: -.02em; font-size: .93em; }
@@ -3019,13 +3028,14 @@ def page_join():
     n_au, n_ao = sum(m['kind'] == '해외대학' for m in MOU), sum(m['kind'] == '해외기관' for m in MOU)
     n_u, n_c, n_i = len(UNIV) + sum(m['kind'] == '대학' for m in MOU), len(CORP) + sum(m['kind'] == '기업' for m in MOU), sum(m['kind'] == '기관' for m in MOU)
     def _grp(label, sub, rows):
-        rows = [(h, c) for h, c in rows if c]
+        # 종류별 색(2026-12-27 유은님 「색깔로 구분」): 대학 파랑 · 에듀테크 기업 청록 · 기관 보라
+        rows = [(h, c, col) for h, c, col in rows if c]
         if not rows: return ''
-        inner = ''.join(f'<h3 class="mem-h">{h}</h3><div class="chips">{c}</div>' for h, c in rows)
+        inner = ''.join(f'<div class="mem-sub" style="--mc:{col}"><h3 class="mem-h">{h}<span class="mem-n">{c.count("class=\"chip")}곳</span></h3><div class="chips">{c}</div></div>' for h, c, col in rows)
         return f'<div class="mem-grp"><div class="mem-lab"><strong>{label}</strong><span>{sub}</span></div>{inner}</div>'
     dom_sub = f'대학 {n_u}곳 · 에듀테크 기업 {n_c}곳' + (f' · 협력 기관 {n_i}곳' if n_i else '')
     ab_sub = ' · '.join(x for x in [f'대학 {n_au}곳' if n_au else '', f'기관 {n_ao}곳' if n_ao else ''] if x)
-    members = _grp('국내', dom_sub, [('대학', univ), ('에듀테크 기업', corp), ('협력 기관', inst)]) + _grp('해외', ab_sub, [('대학', ab_u), ('기업·기관', ab_o)])
+    members = _grp('국내', dom_sub, [('대학', univ, '#0B5CFF'), ('에듀테크 기업', corp, '#0891B2'), ('협력 기관', inst, '#7C3AED')]) + _grp('해외', ab_sub, [('대학', ab_u, '#0B5CFF'), ('기업·기관', ab_o, '#7C3AED')])
     body = crumb((None, 'KELI 협의체 참여')) + f'''
 <section class="hero" style="padding-top:48px"><div class="wrap">
 <span class="eyebrow">KELI 협의체 참여</span>
