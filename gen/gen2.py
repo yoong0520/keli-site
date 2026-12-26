@@ -1532,6 +1532,26 @@ for _slug, _dd in SVC_DETAIL.items():
         _hit['detail'] = _dd
 AREA_LABEL = {a[0]: a[1] for a in AREAS}
 AREA_EN = {a[0]: a[2] for a in AREAS}
+# AI 서비스 분야별 색 (2026-12-26 유은님 지시: 모든 화면에서 분야에 맞춘 색을 쓰고 서비스별 색을 통일)
+# 서비스의 색 = 그 서비스가 속한 분야의 색. 분야 탭·서비스 카드·서비스 상세·체험관·데모 영상에 같은 색을 쓴다.
+AREA_COLOR = {'learning': '#0B5CFF', 'teaching': '#7C3AED', 'research': '#059669', 'career': '#D97706',
+              'platforms': '#0891B2', 'medical': '#E11D48', 'admin': '#1E3A8A', 'operations': '#475569'}
+def area_color(key): return AREA_COLOR.get(key, '#475569')
+def area_of_name(name):
+    n = _norm(name)
+    hit = next((x for x in SERVICES if _norm(x['name']) == n or x['slug'] == name), None)
+    return hit['area'] if hit else ''
+def area_chip(key, label=None):
+    return f'<span class="ac-chip" style="--ac:{area_color(key)}">{E(label or AREA_LABEL.get(key, key))}</span>'
+AREA_CSS = ''.join(f'[data-key="{k}"],[data-val="{k}"],.ac-{k}{{--ac:{c}}}' for k, c in AREA_COLOR.items()) + """
+.ac-chip { display: inline-flex; align-items: center; gap: 6px; color: var(--ac); font-weight: 700; } .ac-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ac); flex: none; }
+.tabs .tab[data-val]:not([data-val="all"]) { display: inline-flex; align-items: center; gap: 8px; } .tabs .tab[data-val]:not([data-val="all"])::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ac, transparent); flex: none; }
+.tabs .tab[data-val]:not([data-val="all"])[aria-pressed="true"] { background: var(--ac, var(--fg)); color: #fff; } .tabs .tab[data-val]:not([data-val="all"])[aria-pressed="true"]::before { background: #fff; }
+.svc[data-key] { border-top: 4px solid var(--ac, rgba(255,255,255,.8)); } .svc[data-key] .meta .k { display: inline-flex; align-items: center; gap: 6px; color: var(--ac, inherit); font-weight: 700; } .svc[data-key] .meta .k::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ac, transparent); }
+.svc-hero-chip { display: inline-flex; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, #fff); border: 1px solid color-mix(in srgb, var(--ac) 40%, #fff); font-size: 14px; margin-bottom: 10px; }
+.walk-grp { border-bottom-color: var(--ac, var(--fg)) !important; } .walk-grp strong { color: var(--ac, var(--fg)); }
+.vid[style*="--ac"] { border-top: 4px solid var(--ac); } .try-card[style*="--ac"] { border-top: 4px solid var(--ac); }
+"""
 _manual_live = (SVC_LIVE or {}).get('manual_stages') or {}
 MANUAL_STAGES = dict(MANUAL_STAGES_FIXED)
 _by_norm = {_norm(x['name']): x['slug'] for x in SERVICES}
@@ -1707,6 +1727,7 @@ html.app .appbn { display: none !important; }
 .store-badge { display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-radius: 14px; background: var(--fg); color: var(--bg); font-weight: 600; font-size: 15px; opacity: .55; }
 """
 CSS = CSS + _mocks.MK_CSS
+CSS = CSS + AREA_CSS   # AI 서비스 분야별 색(2026-12-26)
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -2384,9 +2405,10 @@ def demo_card(d):
     media = f'<img src="{d["thumb"]}" alt="" loading="lazy">' if d.get('thumb') else f'<span class="vid-ph"><span>{E(d["name"])}</span></span>'
     vs = d.get('videos') or []
     btns = ''.join(vbtn(d['name'], v, label=('영상 보기' if len(vs) == 1 else v['label'])) for v in vs)
-    return (f'<div class="vid" id="demo-{d["id"]}">'
+    _ak = area_of_name(d['name']) or _area_key(d.get('category', ''))
+    return (f'<div class="vid" id="demo-{d["id"]}" style="--ac:{area_color(_ak)}">'
             f'<button type="button" class="vid-play" data-vmodal="{E(vs[0]["embed"])}" data-vtitle="{E(d["name"] + " · " + vs[0]["label"])}" aria-label="{E(d["name"])} 영상 보기">{media}<span class="play"></span></button>'
-            f'<div class="vid-body"><span class="m">{E(d.get("category", ""))} {st}</span><strong class="t">{name}</strong>'
+            f'<div class="vid-body"><span class="m">{area_chip(_ak, d.get("category", ""))} {st}</span><strong class="t">{name}</strong>'
             f'<span class="small muted">{E(d.get("summary", ""))}</span><div class="vbtns">{btns}</div></div></div>')
 
 # ------------------------------------------------------------------ HAI 체험관: 바로 체험(미니 체험판) + 영상으로 따라 하기
@@ -2441,7 +2463,7 @@ var t=e.target.closest('[data-trial]');if(t){try{if(window.KELI_API&&navigator.s
 def try_card(t):
     page = svc_page_of(t['name'])
     steps = ''.join(f'<li>{E(x)}</li>' for x in t['how'])
-    return (f'<div class="try-card"><div class="try-top"><span class="try-ic" aria-hidden="true">{t["icon"]}</span><span><span class="m">{E(t["what"])} · <span class="badge live">바로 체험</span></span><strong class="t">{E(t["name"])}</strong></span></div>'
+    return (f'<div class="try-card" style="--ac:{area_color(area_of_name(t["svc"]) or area_of_name(t["name"]))}"><div class="try-top"><span class="try-ic" aria-hidden="true">{t["icon"]}</span><span><span class="m">{E(t["what"])} · <span class="badge live">바로 체험</span></span><strong class="t">{E(t["name"])}</strong></span></div>'
             f'<p class="small muted">{E(t["pitch"])}</p><ol class="try-steps">{steps}</ol>'
             f'<div class="vbtns"><button type="button" class="btn sm" data-try="{t["svc"]}">바로 체험하기</button>'
             + (f'<a class="btn ghost sm" href="{page}">서비스 소개</a>' if page else '') + '</div></div>')
@@ -2473,8 +2495,9 @@ def follow_card(d, pre='try'):
     nm = f'<a href="{page}">{E(d["name"])}</a>' if page else E(d['name'])
     play = (f'<button type="button" class="vid-play" data-vmodal="{E(vs[0]["embed"])}" data-vtitle="{E(d["name"] + " · " + vs[0]["label"])}" aria-label="{E(d["name"])} 영상 보기">{media}<span class="play"></span></button>'
             if vs else f'<div class="vid-cover">{media}<span class="vid-soon">영상 준비 중</span></div>')
-    return (f'<div class="vid fcard" id="{pre}-{d["id"]}">' + play +
-            f'<div class="vid-body"><span class="m">{E(d.get("category", ""))} {st}</span><strong class="t">{nm}</strong>'
+    _ak = area_of_name(d['name']) or _area_key(d.get('category', ''))
+    return (f'<div class="vid fcard" id="{pre}-{d["id"]}" style="--ac:{area_color(_ak)}">' + play +
+            f'<div class="vid-body"><span class="m">{area_chip(_ak, d.get("category", ""))} {st}</span><strong class="t">{nm}</strong>'
             f'<span class="small muted">{E(d.get("summary", ""))}</span>{steps}<div class="vbtns">{btns}</div><div class="vbtns docs">{docs}</div>{trial_box(slug, d["name"], True) if slug else ""}</div></div>')
 
 DEMO_NOTE = f'서비스별 영상은 AI에듀테크센터 데모 영상 폴더(새 영상)와 HAI 활용 매뉴얼 사이트(haimanual.csedu4all.com)의 「영상 보기」 영상을 매일 자동으로 가져오며, 서비스 정보는 한림 AI 교육 포털(ai.hallym.ac.kr/hallym-ai)에서 가져옵니다. <span data-demo-date>{E(DEMOS.get("fetched_at", ""))}</span> 기준 {len({d["service_id"] for d in DEMO_ITEMS})}개 서비스 · 영상 {len(DEMO_ITEMS)}건.'
@@ -2854,7 +2877,7 @@ def page_service(s):
     sib = ''.join(svc_card(x) for x in siblings[:3])
     body = crumb(('services.html', 'HAI Ecosystems'), (None, s['name'])) + f'''
 <section class="hero" style="padding-top:40px;padding-bottom:40px"><div class="wrap">
-<span class="eyebrow">{E(area)}</span>
+<span class="ac-chip svc-hero-chip" style="--ac:{area_color(s['area'])}">{E(area)}</span>
 <h1>{E(s['name'])}{(' <small style="font-size:.5em;font-weight:500;color:var(--muted)">' + E(s['note']) + '</small>') if s.get('note') else ''}</h1>
 <p class="lead">{E(s['head'])}</p>
 <div class="acts">{try_btn}{(f'<a class="btn{" ghost" if try_btn else ""}" href="{demo_url(s["slug"])}">데모 신청하기</a>') if demo_url(s["slug"]) else ''}<a class="btn{' ghost' if (demo_url(s['slug']) or try_btn) else ''}" href="join.html?service={s['slug']}#inquiry">도입 문의</a>{links}</div>
@@ -3519,7 +3542,7 @@ def walk_card(x, i=0):
     w = WALKS[x['slug']]; ai = any(t['svc'] == x['slug'] for t in TRY_DEMOS)
     soon = '<span class="walk-soon">준비 중</span>' if x.get('status') == 'soon' else ''
     tag = walk_tag(x['name'])
-    return (f'<div class="walk-card" data-key="{E(x["area"])}" style="--ac:{WALK_PAL[i % len(WALK_PAL)]}">'
+    return (f'<div class="walk-card" data-key="{E(x["area"])}" style="--ac:{area_color(x["area"])}">'
             f'<button type="button" class="walk-cover" data-walk="{x["slug"]}" aria-label="{E(x["name"])} 직접 해 보기">'
             f'<span class="walk-n">미션 {len(w["steps"])}개</span>{soon}<strong class="walk-name">{E(x["name"])}</strong>'
             + (f'<span class="walk-tag">{E(tag)}</span>' if tag else '') + '</button>'
