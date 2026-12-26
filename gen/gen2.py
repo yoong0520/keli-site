@@ -1424,7 +1424,8 @@ JS = r"""
         if(need>G&&util){ var nl=cols.getBoundingClientRect().left, lastW=tw.length?(function(){ var a=qs('.nav a[data-menu="'+cs[n-1].getAttribute('data-menu')+'"]'); return a?a.getBoundingClientRect().width:0; })():0;
           var gmax=(util.getBoundingClientRect().left-24-nl-sumT-lastW)/(n-1), g2=Math.min(need,gmax);
           if(g2>G){ var mr=parseFloat(cols.style.marginRight)||0; cols.style.marginRight=Math.max(-400, mr-(g2-G)*(n-1))+'px'; G=g2; } }
-        for(var i=0;i<n-1;i++){ var m=tw[i]+G-cw[i]; if(m<16) ok=false; cs[i].style.marginRight=m+'px'; }
+        // 유은님(2026. 12. 27.): 칸 제목 밑줄 사이 가로 간격도 모두 같게(16px). 칸 너비를 늘 (상단 메뉴 글자 + 같은 간격)으로 정한다
+        ok=false;
         if(!ok){ // 펼침 메뉴의 긴 항목 때문에 칸이 넓어도 상단 메뉴 간격은 똑같이 둔다: 칸 너비를 (제목 + 같은 간격)으로 정하고 긴 항목은 줄을 바꾼다(2026. 12. 23.)
           for(var i=0;i<n-1;i++){ var c=cs[i]; c.style.marginRight='0'; c.style.width=(tw[i]+G)+'px'; c.style.boxSizing='border-box'; c.style.paddingRight='16px'; qsa('li a',c).forEach(function(a){ if(a.parentNode.classList.contains('feat')){ a.style.flexWrap='wrap'; a.style.rowGap='4px'; return; } a.style.whiteSpace='normal'; a.style.wordBreak='keep-all'; }); }
         }
@@ -4034,7 +4035,7 @@ def page_insight():
         if x.get('cat') and x['cat'] not in cats: cats.append(x['cat'])
     body = crumb(('news.html', '소식'), (None, '인사이트')) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">인사이트</span><h1>인사이트.</h1>
-<p class="lead">KELI 참여 대학 교수진의 연구회·칼럼 연재입니다. AI 시대 대학교육을 묻는 초청 세미나, 좌담, 실증 연구, 서평을 카드뉴스와 보고서로 나눕니다.</p></div></section>
+<p class="lead">KELI 참여 대학 교수진의 연구회·칼럼 연재와 AI에듀테크센터의 분석 보고서입니다.</p></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap"><h2 style="font-size:24px;margin-bottom:16px">연재</h2><div class="ins-ser">{sers}</div></div></section>
 <section class="sec" style="padding-top:0"><div class="wrap">
 <div class="row" style="margin-bottom:20px"><h2 style="font-size:24px">최신 글</h2>{tabs('ins', [(c, c) for c in cats])}</div>
@@ -4042,7 +4043,7 @@ def page_insight():
 <p class="note" style="margin-top:24px">{INS_CONTACT}</p>
 </div></section>
 '''
-    write('insight.html', '인사이트 · KELI', body, desc='KELI 참여 대학 교수진의 연구회·칼럼 연재 — 초청 세미나, 좌담, 실증 연구, 서평')
+    write('insight.html', '인사이트 · KELI', body, desc='KELI 참여 대학 교수진의 연구회·칼럼 연재와 글로컬대학30 AI에듀테크센터의 AI 튜터 분석 보고서')
     for s in INSIGHT.get('series', []):
         items = [x for x in INS_POSTS if x['series'] == s['id']]
         tb = tabs('ins', [(c, c) for c in s.get('cats', [])]) if len(s.get('cats', [])) > 1 else ''
@@ -4437,6 +4438,13 @@ def main():
     page_admin(); page_app(); write_app_files(); write_feed()
     open(os.path.join(OUT, 'assets', 'build.txt'), 'w').write(BUILD)
     n = write_sitemap()
+    # 글로컬대학30 AI 튜터 분석 보고서: 아카이브에서 인사이트로 옮김(2026-12-27 유은님 지시). 옛 주소는 새 글로 바로 넘긴다
+    _moved = {'glocal': 'insight-glocal.html', 'amx5uv27o': 'insight-glocal-202611.html', 'o126': 'insight-glocal-202610.html', 'o114': 'insight-glocal-202609.html',
+              'o115': 'insight-glocal-202608.html', 'o78': 'insight-glocal-202606.html', 'o116': 'insight-glocal-202607.html', 'amy0t6ths': 'insight-glocal-202612.html'}
+    for _o, _n in _moved.items():
+        open(os.path.join(OUT, f'archive-{_o}.html'), 'w', encoding='utf-8').write(
+            f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>인사이트로 옮겼습니다 · KELI</title>'
+            f'<link rel="canonical" href="{_n}"><meta http-equiv="refresh" content="0; url={_n}"></head><body><p><a href="{_n}">인사이트로 옮겼습니다. 여기를 누르세요.</a></p></body></html>')
     print('pages', len([f for f in os.listdir(OUT) if f.endswith('.html')]), 'sitemap urls', n)
 
 if __name__ == '__main__':

@@ -87,24 +87,6 @@
       "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>HAI(Higher-education AI) 서비스 21종을 7개 분야로 나눠, 한 쪽에 하나씩 소개한 30쪽 브로슈어</li><li>서비스마다 한 줄 소개, 데모 화면, 핵심 기능 4가지, 대상, KELI Alliance 단가(VAT 별도)를 함께 정리</li><li>국문판과 영문판(Service Brochure 2026) 두 가지, PDF로 바로 보거나 내려받을 수 있음</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026. 12. · KELI 사무국</dd><dt>형태</dt><dd>A4 세로 30쪽 · PDF · 국문 / 영문</dd><dt>용도</dt><dd>대학 도입 검토 · 기관 소개 · 해외 교류</dd></dl><p><a class=\"btn\" href=\"content/files/2026/12/mxyz3zmg_[KELI_사무국]_HAI_Ecosystems_홍보_브로슈어(국문).pdf\" target=\"_blank\" rel=\"noopener\">국문판 열기</a> <a class=\"btn ghost\" href=\"content/files/2026/12/mxyz3zmg_[KELI_사무국]_HAI_Ecosystems_홍보_브로슈어(영문).pdf\" target=\"_blank\" rel=\"noopener\">영문판 열기 (English)</a></p><div class=\"gallery\"><figure class=\"art-fig gal-item\"><img src=\"content/files/2026/12/hai-brochure/cover_ko.jpg\" alt=\"HAI Ecosystems 홍보 브로슈어 국문판 표지\"><figcaption>▲ HAI Ecosystems 홍보 브로슈어 · 국문 표지</figcaption></figure><figure class=\"art-fig gal-item\"><img src=\"content/files/2026/12/hai-brochure/cover_en.jpg\" alt=\"HAI Ecosystems 홍보 브로슈어 영문판 표지\"><figcaption>▲ HAI Ecosystems Service Brochure · 영문 (English) 표지</figcaption></figure></div><h2 class=\"art-h\">주요 내용</h2><ul class=\"art-ul\"><li>결정하시는 분께(2쪽): 한림대학교 실증 결과(AI 리터러시 +14.3%, 시험 점수 +13.79점), 업체 제시가보다 평균 46% 낮은 단가, 대표 서비스 6종을 한 쪽에 모음</li><li>길잡이(3쪽): 교수·학생·직원이 겪는 고민별로 맞는 서비스와 쪽 번호를 안내</li><li>서비스 소개(5~25쪽): AI 학습 지원, AI 교수 지원, AI 의료교육, AI 연구 지원, AI 진로·취업, AI 행정 지원, AI 플랫폼 7개 분야 21종</li><li>실제 수업 사례와 성과(26쪽): 3년 사이 실증 대학 10곳에서 46곳(협약 예정 포함), 실증 강좌 22개에서 64개, 교수진 AI 활용 수업 사례집 9편</li><li>단가와 6종 기관 패키지(27~28쪽): 학생 1,000명 기준 연 5,000만 원, 개별 구독보다 64% 절감, 첫해 초기 설치비 1,000만 원(1회) 별도</li><li>도입 절차와 문의(29쪽): 둘러보기, 데모 신청(KELI Marketplace), 정식 도입의 세 걸음</li></ul><h2 class=\"art-h\">활용 방법</h2><ul class=\"art-ul\"><li>국내 대학·기관에는 국문판을, 해외 기관에는 영문판을 사용</li><li>온라인: 아래 \"자료 파일\"의 PDF를 메일에 첨부하거나 이 페이지 주소를 공유</li><li>서비스 쪽의 QR을 찍으면 데모 영상과 매뉴얼로 바로 이동</li></ul><div class=\"art-note\">※ 단가는 기관 규모와 도입 조건에 따라 협의로 조정할 수 있으며, 수치는 브로슈어에 적힌 기준일을 따릅니다.<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>"
     },
     {
-      "id": "amx5uv27o",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 11월 선형대수학 AI 튜터 분석 보고서 – 도움 기능 활용·풀이 기록 심층 분석(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "date": "2026.11.25.",
-      "url": "",
-      "body": "<div style=\"font-family:'Malgun Gothic','맑은 고딕',Arial,sans-serif; font-size:15px; line-height:1.9; color:#222; word-break:keep-all; overflow-wrap:break-word;\">\n\n<!-- 핵심 요약 -->\n<div style=\"background:#f4f5f7; border-radius:18px; padding:22px 25px; margin-bottom:34px;\">\n  <p style=\"font-size:13px; font-weight:bold; color:#64748b; margin:0 0 12px 0;\">핵심 요약</p>\n  <ul style=\"padding-left:23px; margin:0; color:#1769ff;\">\n    <li style=\"margin-bottom:9px;\"><span style=\"color:#222;\">AI 튜터 학습경향 데이터(학생 34명)와 풀이 이미지 2,712개를 활용해 힌트·AI 질문 기능과 과제별 풀이 기록을 심층 분석한 11월 리포트</span></li>\n    <li style=\"margin-bottom:9px;\"><span style=\"color:#222;\">학생 34명 중 25명(73.5%)이 힌트 또는 AI 질문 기능의 사용 문제 비율이 0%를 초과했으며, 학생별 평균 사용 문제 비율은 힌트 1.35%, AI 1.53%</span></li>\n    <li style=\"margin-bottom:9px;\"><span style=\"color:#222;\">도움 후 정답률이 표시된 학생 25명의 평균은 64.36%, 중앙값은 78%로 나타남</span></li>\n    <li style=\"margin-bottom:0;\"><span style=\"color:#222;\">과제별 풀이 기록 310개 그룹 중 305개(98.4%)에서 복수 이미지가 확인되었으며, 133개(42.9%) 그룹에서 정답·오답 표기가 혼재</span></li>\n  </ul>\n</div>\n\n<!-- 보고서 소개 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">보고서 소개</h2>\n<p style=\"margin:0 0 13px 0;\">\n「선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구」의 11월 정기 리포트다. 9월 리포트가 시험 성취도, 10월 리포트가 풀이 시간 및 이미지 제출 현황과 기능 평가를 다루었다면, 이번에는 힌트 및 AI 질문 기능의 활용 현황과 과제별 풀이 기록을 심층적으로 분석하였다.\n</p>\n<p style=\"margin:0 0 13px 0;\">\n학생별 학습경향 화면 35장 중 유효 데이터 34명의 힌트·AI 사용 비율과 도움 후 정답률을 분석하고, 학생 34명의 풀이 이미지 2,712개를 대상으로 과제·자율학습 구성 및 정답·오답 표기 현황을 검토하였다.\n</p>\n<p style=\"margin:0 0 38px 0;\">\n이를 통해 학생별 AI 튜터 활용 특성과 학습 지원 현황을 파악하고, 맞춤형 복습 및 피드백 기능의 개선 방향을 제시하였다.\n</p>\n\n<!-- 주요 분석 결과 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">주요 분석 결과</h2>\n<ul style=\"padding-left:22px; margin:0 0 38px 0; color:#1769ff;\">\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">힌트 사용 문제 비율이 0%를 초과한 학생은 20명(58.8%), AI 사용 문제 비율이 0%를 초과한 학생은 15명(44.1%)이며, 두 기능 중 하나 이상 활용한 학생은 25명(73.5%)이었다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">도움 기능 활용 유형은 힌트만 10명(29.4%), AI만 5명(14.7%), 두 기능 모두 10명(29.4%), 두 기능 모두 0%인 학생 9명(26.5%)으로 구분되었다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">학생별 힌트 사용 문제 비율은 평균 1.35%(최대 8%), AI 사용 문제 비율은 평균 1.53%(최대 11%)로 나타났다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">도움 후 정답률이 표시된 학생 25명의 평균은 64.36%, 중앙값은 78%였으며, 정답률 100%인 학생은 10명(40%), 0%인 학생은 5명(20%)이었다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">활용 유형별 도움 후 정답률 평균은 힌트만 75.0%, AI만 53.4%, 두 기능 모두 59.2%로 나타났다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">풀이 이미지 2,712개는 과제 제출 1,989개와 자율학습 723개로 구성되었으며, 과제 13종과 자율학습 문항 112종이 확인되었다.</span></li>\n  <li style=\"margin-bottom:0;\"><span style=\"color:#222;\">학생-과제 단위 310개 그룹 중 305개(98.4%)에서 복수 이미지가, 63개(20.3%)에서 서로 다른 날짜의 이미지가 확인되었다. 133개 그룹(42.9%)에는 정답·오답 표기가 혼재되어 있었다.</span></li>\n</ul>\n\n<!-- 시사점과 제언 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">시사점과 제언</h2>\n<ul style=\"padding-left:22px; margin:0 0 38px 0; color:#1769ff;\">\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">힌트 및 AI 질문 기능의 활용 양상에 차이가 나타나므로, 문제 풀이 화면에서 각 기능의 역할과 사용 방법을 명확하게 안내한다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">도움 후 정답률의 학생별 편차를 고려하여 학습경향에 따른 취약 개념 복습과 유사 문제 추천 기능을 강화한다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">과제별 정답·오답 표기가 혼재된 풀이 기록을 활용하여 오류 검토와 단계별 피드백을 제공한다.</span></li>\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">힌트·AI 질문 활용 비율과 도움 후 정답률을 시각화하여 학생별 학습 현황을 쉽게 파악할 수 있도록 한다.</span></li>\n  <li style=\"margin-bottom:0;\"><span style=\"color:#222;\">이번 분석은 기존에 확보한 학습경향 및 풀이 이미지 자료를 활용한 것으로, 도움 기능의 교육적 효과를 직접 입증하는 데에는 한계가 있다. 12월에는 AI 튜터 사용 기록과 성적 데이터를 연계하여 튜터 활용 수준과 학업 성취도 간의 관계를 분석할 계획이다.</span></li>\n</ul>\n\n<!-- 구성 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">구성</h2>\n<ol style=\"padding-left:23px; margin:0 0 38px 0; color:#222;\">\n  <li style=\"margin-bottom:7px;\">서론 — 연구 배경·목적, 분석 데이터 개요</li>\n  <li style=\"margin-bottom:7px;\">힌트 및 AI 질문 기능 활용 현황</li>\n  <li style=\"margin-bottom:7px;\">도움 후 정답률 분석</li>\n  <li style=\"margin-bottom:7px;\">과제별 풀이 이미지 구성 분석</li>\n  <li style=\"margin-bottom:0;\">결론 — 분석 결과 요약, AI 튜터 개선 및 교육 시사점, 종합 의견</li>\n</ol>\n\n<!-- 키워드 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 18px 0;\">키워드</h2>\n<div style=\"margin:0 0 28px 0; line-height:2.8;\">\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">선형대수학 AI 튜터</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">힌트 활용</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">AI 질문</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">도움 후 정답률</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">풀이 이미지</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">맞춤형 학습</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">학습 피드백</span>\n</div>\n\n<!-- 하단 안내 -->\n<div style=\"background:#f4f5f7; border-radius:16px; padding:19px 21px; font-size:13px; color:#64748b; line-height:1.8;\">\n  <p style=\"margin:0 0 8px 0;\">※ 보고서 전문(PDF)은 위 'PDF 바로 보기' 또는 아래 '자료 파일'에서 볼 수 있습니다.</p>\n  <p style=\"margin:0 0 8px 0;\">· 인용: 김보성 · 박성민 · 조세정(2026), 「[선형대수학 AI 튜터] 11월 리포트 — AI 튜터 도움 기능 활용 및 풀이 기록 심층 분석」, 한림대학교 글로컬대학30 AI에듀테크센터</p>\n  <p style=\"margin:0;\">· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</p>\n</div>\n\n</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_에듀테크 솔루션 분석 보고서_202611_v01.pdf",
-          "url": "content/files/2026/12/mx5uwc5d_2026KELI_신범주_에듀테크_솔루션_분석_보고서_202611_v01.pdf",
-          "size": "209 KB"
-        }
-      ],
-      "published": true
-    },
-    {
       "id": "k126vol06",
       "cat": "trend",
       "type": "pdf",
@@ -143,26 +125,6 @@
       ],
       "published": true,
       "period": "2026년 11월"
-    },
-    {
-      "id": "o126",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 10월 선형대수학 AI 튜터 분석 보고서 — 학습 참여 현황·기능 평가(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "author": "김보성 · 박성민 · 조세정",
-      "date": "2026.10.28",
-      "url": "",
-      "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>AI 튜터 사용 기록(학생 34명의 평균 풀이 시간, 풀이 이미지 2,712장)과 기능 평가 설문(10명)으로 학습 참여 양상을 살핀 10월 리포트</li><li>학생별 평균 풀이 시간은 평균 7분 26초, 82.4%가 10분 미만 — 풀이 이미지의 73.3%는 과제 제출, 26.7%는 자율학습</li><li>기능 평가는 AI 활용성 4.80점·전반 만족도 4.60점으로 높았고, 개선 요구는 필기 인식·수식 입력·채점 근거 설명에 집중</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026년 10월 · 한림대학교 글로컬대학30 AI에듀테크센터</dd><dt>저자</dt><dd>김보성 · 박성민 · 조세정 (한림대학교 글로컬대학30 AI에듀테크센터)</dd><dt>분량</dt><dd>5쪽 · PDF</dd><dt>분석 자료</dt><dd>학생별 \"전체 기간 평균 풀이 시간\"(34명) · 풀이 이미지 2,712장(과제 1,989 · 자율학습 723, 2026년 3~6월 저장분) · 기능 평가 설문(2026. 9. 20.~10. 1., 응답 10명, 5점 척도 4항목 + 주관식)</dd></dl><h2 class=\"art-h\">보고서 소개</h2><p>\"선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구\"의 10월 정기 리포트다. 9월 리포트가 시험 성적 분포와 문항별 성취 특성을 다뤘다면, 이번에는 AI 튜터 사용 기록과 학생의 실제 제출물로 학습 참여 양상을 파악하고, 학생이 인식한 서비스의 장점과 개선 요구를 함께 검토해 이후 학습 지원 기능 분석의 기초 자료를 마련한다.</p><p>풀이 시간의 요약 통계와 구간별 분포, 이미지의 과제·자율학습 구성과 월별 분포, 기능 평가 항목별 평균·표준편차와 4~5점 응답 수를 산출하고 주관식 의견을 장점·개선점별로 분류했다.</p><h2 class=\"art-h\">주요 분석 결과</h2><ul class=\"art-ul\"><li>학생별 평균 풀이 시간(34명)은 평균 7분 26초, 중앙값 6분 06초, 최소 1분 29초에서 최대 18분 36초까지 17분 넘게 차이가 났다.</li><li>5분 미만 11명(32.4%), 5~10분 17명(50.0%)으로 82.4%가 10분 미만이었고, 10~15분과 15분 이상이 각 3명(8.8%)이었다.</li><li>풀이 이미지 2,712장 중 과제 제출 1,989장(73.3%), 자율학습 723장(26.7%). 파일명 기준 정답 표기 2,203장·오답 509장(문제별 정답률은 아님).</li><li>이미지 수 상위 5명(166·159·142·137·114장)이 전체의 26.5%를 차지했고, 저장 월은 4월 32.3%, 5월 31.9%, 6월 22.9%, 3월 12.9% 순이었다.</li><li>기능 평가(10명, 5점 만점)는 AI 활용성 4.80점, 전반 만족도 4.60점, 편의성 4.30점, 인식률 4.20점이었다.</li><li>주관식에서 강점은 \"필기·사진 기반 입력\"과 \"즉각적인 학습 피드백\", 개선 요구는 필기 인식 지연·풀이 공간 부족·태블릿 펜 지연(입력 편의), 행렬 입력 버튼·실행 취소 구분(수식 입력·화면), 부분 점수·채점 근거·이전 질문 기록·오답 기반 복습(채점·개인화)으로 분류됐다.</li></ul><h2 class=\"art-h\">시사점과 제언</h2><ul class=\"art-ul\"><li>풀이 시간은 문항별 시작·제출 시각과 비활동 시간을 분리 저장하고, 문항 ID·시도 ID·이미지 ID를 나눠 중복 집계를 막는다.</li><li>행렬 입력 도구·캔버스 확장·펜 입력 최적화로 손글씨·수식 입력을 개선하고, 단계별 오류 표시와 부분 점수 기준을 안내한다.</li><li>누적된 학습 경향과 풀이 기록을 취약 개념 복습·이전 질문 이력·오답 재학습과 연결해 개인별 학습을 지원한다.</li><li>풀이 시간이 요약값이고 이미지 수가 해결 문항 수와 다르며 설문 표본(10명)이 별도라는 한계가 있어, 이번 리포트는 참여 현황의 기준선 분석이다. 11월에는 답안 수정·재제출, 힌트 요청, 챗봇 질문 이력을 학생·문항 단위로 연결해 분석할 계획이다.</li></ul><h2 class=\"art-h\">구성</h2><ol class=\"art-ol\"><li>서론 — 배경·목적, 분석 데이터 개요</li><li>학생별 문제 풀이 시간 분석</li><li>문제 풀이 및 사진 제출 현황 분석</li><li>AI 튜터 기능 평가 및 학생 리뷰 분석</li><li>결론 — 요약, 개선·교육 시사점, 한계와 향후 연구</li></ol><h2 class=\"art-h\">키워드</h2><div class=\"chips\"><span class=\"chip\">선형대수학 AI 튜터</span><span class=\"chip\">풀이 시간</span><span class=\"chip\">풀이 이미지 제출</span><span class=\"chip\">기능 평가 설문</span><span class=\"chip\">필기·수식 입력</span><span class=\"chip\">학습 참여 기준선</span></div><div class=\"art-note\">※ 보고서 전문(PDF)은 위 \"PDF 바로 보기\" 또는 아래 \"자료 파일\"에서 볼 수 있습니다.<br>· 인용: 김보성 · 박성민 · 조세정(2026), [ 선형대수학 AI 튜터 ] 10월 리포트 — AI 튜터 학습 참여 현황 및 학생 기능 평가 분석, 한림대학교 글로컬대학30 AI에듀테크센터<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_에듀테크 솔루션 분석 보고서_202610_v01.pdf",
-          "url": "content/files/archive/126/2026KELI_신범주_에듀테크_솔루션_분석_보고서_202610_v01.pdf",
-          "size": "430 KB"
-        }
-      ],
-      "published": true,
-      "source": "https://keliedu.org/keli/contents/archive/policy (이관 seq 126)"
     },
     {
       "id": "symp2026",
@@ -263,26 +225,6 @@
       "period": "2026년 9월"
     },
     {
-      "id": "o114",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 9월 선형대수학 AI 튜터 분석 보고서 — 시험 정답률·성적 분포(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "author": "김보성 · 박성민 · 조세정",
-      "date": "2026.09.28",
-      "url": "",
-      "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>2026년 1학기 선형대수학 중간·기말고사 답안과 최종 성적을 결합해 문제 유형별 정답률과 성적 분포를 분석한 9월 리포트</li><li>중간 평균 36.4점 → 기말 평균 10.5점으로 25.9점 하락, 기말은 전 문항 정답률 30% 미만, 20점 미만이 78.8%</li><li>행렬식·역행렬 같은 \"계산 정형형\"은 AI 과제 성취가 시험으로 이어졌지만 그람-슈미트 등 \"추상 구성형\"은 전이 실패 → 힌트 페이딩·모의시험 모드 제안</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026년 9월 · 한림대학교 글로컬대학30 AI에듀테크센터</dd><dt>저자</dt><dd>김보성 · 박성민 · 조세정 (한림대학교 글로컬대학30 AI에듀테크센터)</dd><dt>분량</dt><dd>9쪽 · PDF</dd><dt>분석 자료</dt><dd>2026년 1학기 중간고사(응시 35명, 서술형 6문항)·기말고사(응시 33명, 서술형 5문항) 답안지와 최종 성적표(36명) · 결시자는 통계에서 제외</dd></dl><h2 class=\"art-h\">보고서 소개</h2><p>\"선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구\"의 9월 정기 리포트다. 중간고사와 기말고사의 점수 차이가 어떤 문제 유형에서 비롯됐는지, 전반부 기초 개념과 후반부 심화 개념의 성취 편차가 어느 정도인지 분석하는 것이 목표다.</p><p>시험별 기초 통계(평균·중앙값·표준편차·구간 비율)와 중간-기말 상관계수를 산출하고, 문항별 정답률은 답안지 전수 검토와 성적 데이터에서 역산한 추정치로 제시했다. 학점 그룹별 중간·기말·합계 평균도 비교했다.</p><h2 class=\"art-h\">주요 분석 결과</h2><ul class=\"art-ul\"><li>중간고사 평균 36.4점(35명), 기말고사 평균 10.5점(33명)으로 25.9점 하락했다. 중앙값은 40.0점에서 2.0점으로, 최고점은 80점에서 67점으로 낮아졌다.</li><li>80점 이상은 중간 2명(5.7%)에서 기말 0명으로, 20점 미만은 중간 9명(25.7%)에서 기말 26명(78.8%)으로 급증했다. 중간·기말 점수의 상관계수는 r=0.51이다.</li><li>중간고사 문항별 추정 정답률은 행렬식 71%, 역행렬 62%, 연립방정식(가우스 소거) 55%, 크래머 공식 48%, QR분해 38%, 정사영·내적기하 34%였다.</li><li>기말고사는 정사영·내적 28%, QR분해 22%, 그람-슈미트 18%, 선형변환 표현행렬 15%, 고유값·대각화 12%로 모든 문항이 30% 미만이었다. 중간 6번과 같은 정사영 문제를 기말 1번에 다시 냈는데도 정답률은 34%→28%로 오히려 낮아졌다.</li><li>최종 학점(36명)은 A+ 3명, A0 6명, B+ 6명, B0 9명, C+ 12명(33.3%). 기말 평균이 50점을 넘은 그룹은 A+(51.0점)뿐이었고, A0 그룹은 중간 61.7점에서 기말 17.2점으로 급락했다.</li><li>역행렬·행렬식은 AI 과제 정답률 80% 이상이 시험 62~71%로 이어졌지만(전이 성공), 그람-슈미트는 AI 과제 92.9%가 기말 18%로 떨어졌다(전이 실패). \"계산 정형형\"과 \"추상 구성형\"에서 정답률이 뚜렷이 갈렸다.</li></ul><h2 class=\"art-h\">시사점과 제언</h2><ul class=\"art-ul\"><li>과제 후반부 힌트를 단계적으로 줄이는 \"힌트 페이딩\" 모드를 도입한다(그람-슈미트·선형변환 기말 정답률 15~18%가 근거).</li><li>힌트 없이 전 문항을 혼자 푸는 \"모의시험 모드\"로 실전 역량을 훈련한다.</li><li>QR분해·정사영·그람-슈미트·선형변환·고유값·대각화 5개 취약 유형을 다음 학기 콘텐츠 보강의 우선 대상으로 삼고, 개념 설명 → 부분 힌트 → 독립 풀이의 3단계로 재편한다.</li><li>중간고사 뒤 개인별 오답 유형 분석 리포트를 AI 튜터가 자동 제공한다. 향후 이용 시간·접속 빈도·풀이 횟수와 성적의 관계를 분석할 예정이다.</li></ul><h2 class=\"art-h\">구성</h2><ol class=\"art-ol\"><li>서론 — 배경·목적, 분석 데이터 개요</li><li>중간·기말고사 문항 구성 개요</li><li>시험별 점수 분포 및 기초 통계</li><li>문항별 정답률 분석</li><li>문제 유형별 종합 정답률 비교</li><li>최종 학점 분포 분석</li><li>결론 — 요약, AI 튜터 개선과 교육 시사점, 한계와 향후 연구</li></ol><h2 class=\"art-h\">키워드</h2><div class=\"chips\"><span class=\"chip\">선형대수학 AI 튜터</span><span class=\"chip\">시험 정답률</span><span class=\"chip\">성적 분포</span><span class=\"chip\">학점 분포</span><span class=\"chip\">계산 정형형 · 추상 구성형</span><span class=\"chip\">힌트 페이딩</span></div><div class=\"art-note\">※ 보고서 전문(PDF)은 위 \"PDF 바로 보기\" 또는 아래 \"자료 파일\"에서 볼 수 있습니다.<br>· 인용: 김보성 · 박성민 · 조세정(2026), [ 선형대수학 AI 튜터 ] 9월 리포트 — 중간·기말고사 문제 유형별 정답률 및 성적 분포 분석, 한림대학교 글로컬대학30 AI에듀테크센터<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_에듀테크 솔루션 분석 보고서_202609_v01.pdf",
-          "url": "content/files/archive/114/2026KELI_신범주_에듀테크_솔루션_분석_보고서_202609_v01.pdf",
-          "size": "549 KB"
-        }
-      ],
-      "published": true,
-      "source": "https://keliedu.org/keli/contents/archive/policy (이관 seq 114)"
-    },
-    {
       "id": "o120",
       "cat": "trend",
       "type": "pdf",
@@ -304,26 +246,6 @@
       "period": "2026년 8월"
     },
     {
-      "id": "o115",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 8월 선형대수학 AI 튜터 분석 보고서 — 과제 참여·수행 현황(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "author": "김보성 · 박성민 · 조세정",
-      "date": "2026.08.21",
-      "url": "",
-      "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>AI 튜터가 수집한 과제 로그(수강생 33명, 11개 과제 78문항, 제출 1,928건)로 주차별 참여·수행 현황을 분석한 8월 리포트</li><li>전체 문항 완료율 74.9%, 정답률 80.9%. 6주차(참여율 90.9%)가 최고, 15문항이 몰린 14주차(참여율 60.6%·완료율 55.2%)가 최저</li><li>11주차부터 참여가 하락해 7월 리포트의 \"후반부 과제 부담\" 호소가 로그에서도 확인됨 → 과제량 분산·이탈 조기 감지 제안</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026년 8월 · 한림대학교 글로컬대학30 AI에듀테크센터</dd><dt>저자</dt><dd>김보성 · 박성민 · 조세정 (한림대학교 글로컬대학30 AI에듀테크센터)</dd><dt>분량</dt><dd>9쪽 · PDF</dd><dt>분석 자료</dt><dd>수강생 36명 중 LMS 제출 기록이 있는 33명 · 3~7주차와 9~14주차 11개 과제 78문항 · 제출 1,928건 · 과제 관리표(푼 문제 수)와 이름 기준 연결</dd></dl><h2 class=\"art-h\">보고서 소개</h2><p>\"선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구\"의 8월 정기 리포트다. 설문을 분석한 6·7월 리포트에 이어, 플랫폼이 직접 수집한 과제 로그로 주차별 문제 구성과 실제 참여·수행 현황을 파악하고, 7월에 확인된 \"후반부 과제량 부담\" 호소를 로그로 교차 검증한다.</p><p>참여율(주차에 1문항 이상 제출한 비율), 문항 완료율(제출 건수 ÷ 학생 수×문항 수), 정답률(정답 ÷ 제출)을 33명 기준으로, 관리표 수행률은 36명 기준으로 산출해 주차별 흐름을 비교했다.</p><h2 class=\"art-h\">주요 분석 결과</h2><ul class=\"art-ul\"><li>78문항은 벡터·공간기하 21.8%, 행렬식·역행렬 19.2%, 연립방정식·행연산 17.9%, 내적공간·직교화 16.7%, 선형변환 15.4% 순으로 구성되었고, 14주차에 단일 주차 최다인 15문항이 배정됐다.</li><li>11개 과제의 문항 완료율은 74.9%. 6주차가 참여율 90.9%·완료율 91.9%로 최고, 14주차가 참여율 60.6%·완료율 55.2%로 최저였으며 두 주차의 참여율 격차는 30.3%p다.</li><li>참여율은 11주차(11문항)를 기점으로 하락했고, 13~14주차에는 참여는 했지만 전 문항을 끝내지 못한 학생이 늘어 참여율과 완료율의 격차가 벌어졌다.</li><li>제출 1,928건 중 1,559건이 정답으로 전체 정답률 80.9%. 10주차(직교화) 92.9%가 최고, 3주차(연립방정식) 62.2%가 최저였고, 14주차(고유값·대각화)는 오답 74건으로 가장 많았다.</li><li>과제 관리표(36명) 기준 푼 문제 비율은 63.4%. 배정 전 문항을 완료한 학생이 6주차 30명에서 11주차 6명, 14주차 4명으로 급감했고 14주차 평균 풀이 수는 15문항 중 6.31개였다.</li><li>수강생 36명 중 3명은 LMS 로그와 이름이 연결되지 않아 미제출인지 표기 차이인지 구분할 수 없었다.</li></ul><h2 class=\"art-h\">시사점과 제언</h2><ul class=\"art-ul\"><li>14주차 15문항을 13~14주차 2회, 각 7~8문항으로 나눠 후반부 과제량을 분산한다.</li><li>정답률이 낮은 3주차(62.2%)·6주차(71.4%) 같은 신개념 도입 주차에 단계별 힌트와 예시 문항을 강화한다.</li><li>11~14주차 참여 하락에 대응해 미제출 자동 알림, 짧은 복습 문항 세트, 중간 저장 기능을 켠다.</li><li>참여율·완료율·정답률이 서로 다르게 움직이므로 대시보드에 세 지표를 함께 보여 교강사가 개입 시점을 바로 찾도록 한다. 향후 익명 학생 ID와 풀이 시간·힌트 사용·재시도 횟수를 모아 과제량 조정 전후를 비교할 필요가 있다.</li></ul><h2 class=\"art-h\">구성</h2><ol class=\"art-ol\"><li>서론 — 배경·목적, 분석 대상과 지표</li><li>주차별 문제 유형 및 문항 구성</li><li>주차별 과제 참여 현황</li><li>주차별 과제 수행 결과(정답률)</li><li>과제 관리표 기반 주차별 수행 현황</li><li>결론 — 요약, 과제 운영 개선 제안, 한계와 향후 방향</li></ol><h2 class=\"art-h\">키워드</h2><div class=\"chips\"><span class=\"chip\">선형대수학 AI 튜터</span><span class=\"chip\">과제 로그 분석</span><span class=\"chip\">주차별 참여율</span><span class=\"chip\">문항 완료율</span><span class=\"chip\">정답률</span><span class=\"chip\">후반부 과제 부담</span></div><div class=\"art-note\">※ 보고서 전문(PDF)은 위 \"PDF 바로 보기\" 또는 아래 \"자료 파일\"에서 볼 수 있습니다.<br>· 인용: 김보성 · 박성민 · 조세정(2026), [ 선형대수학 AI 튜터 ] 8월 리포트 — 주차별 문제 유형 및 과제 참여·수행 현황 분석, 한림대학교 글로컬대학30 AI에듀테크센터<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_에듀테크 솔루션 분석 보고서_202608_v01.pdf",
-          "url": "content/files/archive/115/2026KELI_신범주_에듀테크_솔루션_분석_보고서_202608_v01.pdf",
-          "size": "412 KB"
-        }
-      ],
-      "published": true,
-      "source": "https://keliedu.org/keli/contents/archive/policy (이관 seq 115)"
-    },
-    {
       "id": "o119",
       "cat": "trend",
       "type": "pdf",
@@ -343,47 +265,6 @@
       "published": true,
       "source": "https://keliedu.org/keli/contents/archive/technic (이관 seq 119)",
       "period": "2026년 7월"
-    },
-    {
-      "id": "o78",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 6월 선형대수학 AI 튜터 분석 보고서 — 만족도 설문 정량 분석(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "author": "김보성 · 박성민 · 조세정",
-      "date": "2026.07.24",
-      "url": "",
-      "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>선형대수학 AI 튜터를 기말에 실제 사용한 수강생 31명의 설문(5개 영역 22문항, 5점 척도)으로 학습 효과를 정량 분석한 6월 리포트</li><li>전 영역 평균 3.48점, \"자기주도 학습 자신감\" 3.71점이 최고, 시스템 성능 영역이 3.34점으로 최저</li><li>학습 효과는 인정하지만 수식 인식 일관성(2.94점) 등 기술 안정성 개선이 선결 과제</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026년 6월 · 한림대학교 글로컬대학30 AI에듀테크센터</dd><dt>저자</dt><dd>김보성 · 박성민 · 조세정 (한림대학교 글로컬대학30 AI에듀테크센터)</dd><dt>분량</dt><dd>7쪽 · PDF</dd><dt>분석 자료</dt><dd>기말 시험에 AI 튜터를 실제 사용한 한림대학교 선형대수학 수강생 31명 · 5개 영역 22문항(5점 리커트) + 이용 행태 6문항(객관식) · 온라인 자기기입식 설문</dd></dl><h2 class=\"art-h\">보고서 소개</h2><p>한림대학교 글로컬대학30 사업의 \"선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구\"의 6월 정기 리포트다. 5월 리포트가 학생 UX 피드백과 개선 건의 분석에 초점을 맞췄다면, 6월 리포트는 학기 말 설문 응답을 바탕으로 학생이 인지한 학습 효과를 정량적으로 분석한다.</p><p>영역별·문항별 평균 점수(5점 만점)와 응답 비율을 산출해 학생이 인지한 학습 효과를 분석했다. 주관식 응답의 텍스트 마이닝은 7월 리포트에서 다룬다.</p><h2 class=\"art-h\">주요 분석 결과</h2><ul class=\"art-ul\"><li>이용 시간은 \"30~60분\"이 45.2%(14명)로 가장 많았고, 30분 이상 사용한 학생이 64.5%였다.</li><li>활용 목적 1위는 \"과제 풀이 중 단계별 힌트 획득\" 51.6%(16명), 반면 \"거의 이용하지 않음\"도 25.8%(8명)로 참여 편차가 있었다.</li><li>주요 기기는 태블릿(터치·펜 필기) 74.2%(23명), PC·노트북 16.1%(5명)이며, 가장 많이 쓴 시기는 기말 직전 13~16주차(32.3%)였다.</li><li>학습 효과·성취도 인지 영역 평균 3.53점 — 과제 정답률 향상 3.65, 문제해결 시도 증가 3.61, 개념 이해 향상 3.58, 풀이 시간 단축 3.39(최저).</li><li>시스템 성능·품질 영역 평균 3.34점으로 5개 영역 중 최저, 수식 인식 일관성은 2.94점으로 유일하게 3점 미만. UI 직관성 3.55, 답변 정확도 3.42, 응답 속도 3.35.</li><li>오개념 교정 영역 평균 3.55점(자기 수정 유도 3.65, 기술 오류 자체 대처 3.42), 자기주도 학습 영역에서 \"자기주도적 학습 자신감\" 3.71점이 전 문항 최고, 타 교과목 확장 의향은 3.29점.</li><li>영역별 종합: 학습 효과 3.53 · 시스템 성능 3.34 · 오개념 교정 3.55 · 자기주도 3.49, 전 영역 평균 3.48점(5점 만점).</li></ul><h2 class=\"art-h\">시사점과 제언</h2><ul class=\"art-ul\"><li>자기주도 학습 자신감, 과제 정답률 향상, 오개념 자기 수정 유도 등 핵심 교육 목표에서 긍정적 효과가 확인됐다.</li><li>시스템 성능 평균(3.34점)과 수식 인식 일관성(2.94점)이 낮아, 기술 안정성 개선이 학습 효과 추가 향상의 선결 조건이다.</li><li>태블릿 사용이 74.2%이므로 팜 리젝션 미지원·필기 인식률 저하 등 모바일 필기 환경 최적화가 핵심 과제다.</li><li>기술 오류 시 학생 스스로 대처하는 능력(3.42점)을 높일 안내 자료가 필요하다.</li><li>7월 리포트에서 주관식 응답과 강의평가의 텍스트 마이닝으로 개선 우선순위를 정할 예정이다.</li></ul><h2 class=\"art-h\">구성</h2><ol class=\"art-ol\"><li>서론 — 리포트의 배경·목적, 설문조사 개요</li><li>AI 튜터 기본 이용 행태 분석</li><li>학습 효과성 및 성취도 인지 평가</li><li>시스템 성능 및 품질 평가</li><li>오개념 교정 및 자기주도 학습 평가</li><li>영역별 종합 평균 점수 비교</li><li>결론 — 6월 정량 분석 요약과 시사점, 7월 리포트 예고</li></ol><h2 class=\"art-h\">키워드</h2><div class=\"chips\"><span class=\"chip\">선형대수학 AI 튜터</span><span class=\"chip\">만족도 설문</span><span class=\"chip\">학습 효과 정량 분석</span><span class=\"chip\">자기주도 학습</span><span class=\"chip\">수식 인식 일관성</span></div><div class=\"art-note\">※ 보고서 전문(PDF)은 위 \"PDF 바로 보기\" 또는 아래 \"자료 파일\"에서 볼 수 있습니다.<br>· 인용: 김보성 · 박성민 · 조세정(2026), [ 선형대수학 AI 튜터 ] 6월 리포트, 한림대학교 글로컬대학30 AI에듀테크센터<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_수업적용·설계·운영 사례_202606_v01.pdf",
-          "url": "content/files/archive/78/2026KELI_신범주_수업적용·설계·운영_사례_202606_v01.pdf",
-          "size": "517 KB"
-        }
-      ],
-      "published": true,
-      "source": "https://keliedu.org/keli/contents/archive/business (이관 seq 78)",
-      "period": "2026년 6월"
-    },
-    {
-      "id": "o116",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 7월 선형대수학 AI 튜터 분석 보고서(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "author": "김보성 · 박성민 · 조세정",
-      "date": "2026.07.23",
-      "url": "",
-      "body": "<div class=\"art-sum\"><span class=\"k\">핵심 요약</span><ul class=\"art-ul\"><li>6월 설문(31명)의 주관식 응답을 텍스트마이닝으로 분석하고 1학기 강의평가(06분반)와 교차 분석한 7월 리포트</li><li>개선 요구의 58.1%가 \"필기·수식 인식 정확도\", 장점 1위는 \"즉각적 정오답 확인·피드백\"(23.8%)</li><li>강의평가 종합 4.12점이나 수업 만족도(3.84)·수업 방법 효과성(3.80)은 학과·대학 평균보다 낮아 과제 설계 재검토 필요</li></ul></div><dl class=\"art-kv\"><dt>발행</dt><dd>2026년 7월 · 한림대학교 글로컬대학30 AI에듀테크센터</dd><dt>저자</dt><dd>김보성 · 박성민 · 조세정 (한림대학교 글로컬대학30 AI에듀테크센터)</dd><dt>분량</dt><dd>9쪽 · PDF</dd><dt>분석 자료</dt><dd>6월 설문과 같은 표본 31명의 주관식 6문항(유효 응답: 장점 21건 · 개선점 31건 · 자유의견 13건 · 교수님 의견 20건) + 2026학년도 1학기 강의평가 결과보고서(선형대수학 06분반, 수강 34명 중 25명 응답, 자유의견 25건)</dd></dl><h2 class=\"art-h\">보고서 소개</h2><p>\"선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구\"의 7월 정기 리포트다. 6월 리포트가 설문의 객관식·리커트 응답을 정량 분석했다면, 7월 리포트는 같은 설문의 주관식 응답을 텍스트마이닝으로 질적 분석하고, 1학기 강의평가 결과와 교차 분석한다.</p><p>주관식 응답을 키워드 기반 테마 분류·감성 분류·단어 빈도로 분석하고, 강의평가의 항목별 점수(본인·학과·단과대학·대학 전체)와 자유의견을 AI 튜터 설문 결과와 교차 분석했다.</p><h2 class=\"art-h\">주요 분석 결과</h2><ul class=\"art-ul\"><li>\"AI 튜터가 후배들에게 도움이 될까\"에 71.0%(22명)가 \"조금 도움\", 3.2%(1명)가 \"크게 도움\", 9.7%(3명)가 \"역효과\"라고 답했다.</li><li>적정 과제 문항 수는 \"4~6개\"가 61.3%(19명)로 다수였다.</li><li>장점(유효 응답 21건)은 \"즉각적 정오답 확인·피드백\" 23.8%, \"과제 수행 편의성\" 19.0%, \"단계별 힌트·풀이 방향 제시\"와 \"반복학습·복습 효과\" 각 14.3% 순이었다.</li><li>개선 요구(31건 전원 응답)는 \"필기·수식 인식 정확도\" 58.1%(18건)가 압도적이며, \"잦은 버그·오류\" 12.9%, \"기능 추가 요청\" 9.7%가 뒤를 이었다. 6월 정량 분석에서 유일하게 3점 미만이던 \"수식 인식 일관성\"(2.94점)과 일치한다.</li><li>자유의견 13건은 긍정 4건·부정 4건으로 같았고, \"AI를 항상 쓰게 되니 제 실력이 느는지 AI 실력이 느는지 모르겠다\"는 응답처럼 AI 의존도 심화 우려가 제기됐다.</li><li>1학기 강의평가(선형대수학 06분반, 응답 25명/34명) 종합 평균은 4.12점. \"수업 방법의 효과성\" 3.80점과 \"수업 전반 만족도\" 3.84점은 학과(4.44·4.43)와 대학 전체(4.46·4.45)보다 낮았고, \"난이도 인식\" 4.28점은 대학 평균(3.74)보다 크게 높았다.</li><li>강의평가 자유의견 25건에는 \"튜터가 상당히 좋은 시스템이었다\"는 긍정과 \"무분별한 과제 부과는 불편을 초래한다\"는 부정이 함께 나타났다.</li></ul><h2 class=\"art-h\">시사점과 제언</h2><ul class=\"art-ul\"><li>필기·수식 인식 정확도 개선이 설문과 강의평가 모두에서 요구되는 최우선 기술 과제다.</li><li>정답 제공 중심 기능에서 학생 스스로 사고하도록 유도하는 방향으로 플랫폼을 고도화할 필요가 있다.</li><li>수업 만족도와 수업 방법 효과성이 평균보다 낮은 점은 AI 튜터 과제 방식이 일부 학생에게 부담이었음을 시사하므로 과제 문항 수와 난이도 설계를 재검토해야 한다.</li><li>AI 튜터가 수업 경험의 주요 요소로 자리 잡은 만큼, 성능 개선이 강의평가 전반의 만족도 향상으로 이어질 수 있다.</li></ul><h2 class=\"art-h\">구성</h2><ol class=\"art-ol\"><li>서론 — 리포트의 배경·목적, 분석 개요</li><li>후배 추천 인식 및 적정 과제량 분석</li><li>\"장점\" 응답 텍스트마이닝</li><li>\"개선 요구사항\" 응답 텍스트마이닝</li><li>자유의견 감성 분석</li><li>2026학년도 1학기 강의평가 결과 분석</li><li>결론 — 정성 분석 요약, 강의평가 연계 시사점</li></ol><h2 class=\"art-h\">키워드</h2><div class=\"chips\"><span class=\"chip\">선형대수학 AI 튜터</span><span class=\"chip\">텍스트마이닝</span><span class=\"chip\">주관식 설문</span><span class=\"chip\">강의평가 교차 분석</span><span class=\"chip\">수식 인식 정확도</span><span class=\"chip\">AI 의존도</span></div><div class=\"art-note\">※ 보고서 전문(PDF)은 위 \"PDF 바로 보기\" 또는 아래 \"자료 파일\"에서 볼 수 있습니다.<br>· 인용: 김보성 · 박성민 · 조세정(2026), [ 선형대수학 AI 튜터 ] 7월 리포트 — AI 튜터 학습 효과 정성 분석 및 1학기 강의평가 결과 분석, 한림대학교 글로컬대학30 AI에듀테크센터<br>· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_에듀테크 솔루션 분석 보고서_202607_v01.pdf",
-          "url": "content/files/archive/116/2026KELI_신범주_에듀테크_솔루션_분석_보고서_202607_v01.pdf",
-          "size": "493 KB"
-        }
-      ],
-      "published": true,
-      "source": "https://keliedu.org/keli/contents/archive/policy (이관 seq 116)"
     },
     {
       "id": "o68",
@@ -635,24 +516,6 @@
           "size": "768 KB"
         }
       ]
-    },
-    {
-      "id": "amy0t6ths",
-      "cat": "glocal",
-      "type": "pdf",
-      "title": "2026년 12월 선형대수학 AI 튜터 분석 보고서 – AI 튜터 활용과 학업 성취도 간 상관관계 분석(신범주)",
-      "org": "한림대학교 글로컬대학30 AI에듀테크센터",
-      "date": "2026.12.24",
-      "url": "",
-      "body": "<div style=\"font-family:'Malgun Gothic','맑은 고딕',Arial,sans-serif; font-size:15px; line-height:1.9; color:#222; word-break:keep-all; overflow-wrap:break-word;\">\n\n<!-- 핵심 요약 -->\n<div style=\"background:#f4f5f7; border-radius:18px; padding:22px 25px; margin-bottom:34px;\">\n  <p style=\"font-size:13px; font-weight:bold; color:#64748b; margin:0 0 12px 0;\">핵심 요약</p>\n  <ul style=\"padding-left:23px; margin:0; color:#1769ff;\">\n    <li style=\"margin-bottom:9px;\"><span style=\"color:#222;\">선형대수학 수강생의 AI 튜터 활용 기록과 실제 성적을 연계하여 학습 활동과 학업 성취도 간의 상관관계를 분석한 12월 리포트</span></li>\n    <li style=\"margin-bottom:9px;\"><span style=\"color:#222;\">수강생 36명 중 유효 AI 튜터 데이터 34명과 풀이 이미지 2,712개를 분석하고, 중간·기말시험 및 과제 성적과 비교</span></li>\n    <li style=\"margin-bottom:9px;\"><span style=\"color:#222;\">과제 이미지 수와 과제 점수는 강한 양의 상관관계(r=0.904)를 보였으나, 시험 성취도와의 관계는 통계적으로 유의하지 않음</span></li>\n    <li style=\"margin-bottom:0;\"><span style=\"color:#222;\">AI 튜터의 과제 수행 지원 효과를 넘어 개념 이해와 시험 대비 학습을 강화하기 위한 자율학습·맞춤형 복습 및 학습 분석 개선 방향 제안</span></li>\n  </ul>\n</div>\n\n<!-- 보고서 소개 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">보고서 소개</h2>\n\n<p style=\"margin:0 0 13px 0;\">\n「선형대수학 AI 튜터 학습 데이터를 활용한 AI 튜터 성능 향상 연구」의 12월 정기 리포트다. 9월 리포트가 시험 성취도, 10월 리포트가 풀이 시간과 이미지 제출 현황 및 기능 평가, 11월 리포트가 힌트·AI 질문 기능과 과제별 풀이 기록을 다루었다면, 이번에는 학생별 AI 튜터 활용 지표를 실제 수강 성적과 연계하여 분석하였다.\n</p>\n\n<p style=\"margin:0 0 13px 0;\">\n선형대수학 수강생 36명의 성적 자료를 바탕으로, 유효한 AI 튜터 학습 기록이 확인된 34명의 풀이 이미지 2,712개와 평균 풀이 시간, 힌트 및 AI 질문 활용 비율, 도움 후 정답률을 분석하였다.\n</p>\n\n<p style=\"margin:0 0 38px 0;\">\n학생별 튜터 활용 지표와 중간·기말시험, 과제 점수 및 총점 사이의 관계를 Pearson 및 Spearman 상관분석으로 검토하고, AI 튜터의 학습 지원 기능 개선과 교육적 효과 검증을 위한 기초자료를 마련하였다.\n</p>\n\n<!-- 주요 분석 결과 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">주요 분석 결과</h2>\n\n<ul style=\"padding-left:22px; margin:0 0 38px 0; color:#1769ff;\">\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">선형대수학 수강생 36명 중 유효한 AI 튜터 활용 자료가 확인된 학생은 34명이었다. 전체 풀이 이미지 2,821개 중 외부 계정의 이미지 109개를 제외한 2,712개를 분석하였다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">학생 34명의 풀이 이미지 수는 평균 79.76개였으며, 과제 이미지 1,989개와 자율학습 이미지 723개로 구성되었다. 평균 문제 풀이 시간은 약 7.44분이었다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">힌트 또는 AI 질문 기능의 사용 문제 비율이 0%를 초과한 학생은 25명(73.5%)이었다. 도움 후 정답률이 표시된 25명의 평균은 64.36%로 나타났다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">도움 기능 활용 집단의 총점 평균은 36.80점으로 두 기능 모두 사용 비율이 0%로 표시된 집단의 32.48점보다 높았다. 다만 표본 규모와 학생별 학업 수준 등의 차이로 인해 도움 기능의 직접적인 효과로 해석하기는 어렵다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">과제 이미지 수와 과제 점수 사이에는 강한 양의 상관관계(r=0.904, p&lt;0.001)가 나타났다. 이는 과제 수행 기록과 과제 평가가 구조적으로 연결되어 있기 때문일 가능성이 있다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">자율학습 이미지 수와 시험 가중합 사이에는 약한 양의 상관관계(r=0.264, p=0.144)가 나타났으나, 통계적으로 유의하지 않았다. 시험 성취도에 대한 8개 지표의 다중검정 보정 결과에서도 유의한 관계는 확인되지 않았다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">전체 이미지 수와 총점 사이에는 양의 상관(r=0.381)이 나타났으나, 총점에 과제 점수가 포함되어 있어 이를 시험 성취도 향상으로 해석하기는 어렵다.</span></li>\n\n  <li style=\"margin-bottom:0;\"><span style=\"color:#222;\">중간시험 점수를 반영한 추가 분석에서도 전체 이미지 수, 자율학습 이미지 수, AI 사용 비율과 기말시험 성적 사이에 통계적으로 유의한 관련성은 확인되지 않았다.</span></li>\n</ul>\n\n<!-- 시사점과 제언 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">시사점과 제언</h2>\n\n<ul style=\"padding-left:22px; margin:0 0 38px 0; color:#1769ff;\">\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">AI 튜터의 과제 수행 지원을 넘어 학생의 개념 이해와 시험 대비 학습을 강화할 수 있도록, 과제 완료 이후 개념별 유사 문제와 맞춤형 복습 콘텐츠를 제공한다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">단순한 정답 여부 안내에서 나아가 학생의 오류 유형과 풀이 단계, 재학습이 필요한 개념을 분석하여 구체적인 학습 피드백을 제공한다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">과제와 자율학습 기록을 구분하고, 시험 이전의 AI 튜터 사용 로그와 기능별 이용 횟수 등 원자료를 체계적으로 수집하여 학습 분석의 정확성을 높인다.</span></li>\n\n  <li style=\"margin-bottom:14px;\"><span style=\"color:#222;\">학생의 사전 학업 성취도, 시험 난이도 및 학습량을 고려한 종단 분석과 비교 집단 설계를 통해 AI 튜터의 실제 교육적 효과를 검증할 필요가 있다.</span></li>\n\n  <li style=\"margin-bottom:0;\"><span style=\"color:#222;\">이번 연구에서는 AI 튜터 풀이 기록과 과제 점수의 높은 상관관계가 확인되었으나, 시험 성취도와의 관련성은 명확하게 나타나지 않았다. 향후 AI 튜터가 학생의 독립적인 문제 해결 능력까지 지원할 수 있도록 자율학습과 개인화 기능을 강화하는 방향을 제안한다.</span></li>\n</ul>\n\n<!-- 구성 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 20px 0;\">구성</h2>\n\n<ol style=\"padding-left:23px; margin:0 0 38px 0; color:#222;\">\n  <li style=\"margin-bottom:7px;\">서론 — 연구 배경·목적, 분석 대상 및 데이터 선별, 분석 방법</li>\n  <li style=\"margin-bottom:7px;\">수강생의 AI 튜터 활용 및 성적 현황</li>\n  <li style=\"margin-bottom:7px;\">도움 기능 활용 여부별 성적 비교</li>\n  <li style=\"margin-bottom:7px;\">튜터 활용 지표와 시험 성취도의 상관관계</li>\n  <li style=\"margin-bottom:7px;\">중간·기말 및 과제·총점별 상관관계</li>\n  <li style=\"margin-bottom:7px;\">시험 성적 변화 및 추가 분석</li>\n  <li style=\"margin-bottom:0;\">결론 — 분석 결과 요약, AI 튜터 개선 및 교육 시사점, 분석의 한계와 종합 의견</li>\n</ol>\n\n<!-- 키워드 -->\n<h2 style=\"font-size:21px; font-weight:bold; color:#111; border-left:4px solid #1769ff; padding-left:14px; margin:0 0 18px 0;\">키워드</h2>\n\n<div style=\"margin:0 0 28px 0; line-height:2.8;\">\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">선형대수학 AI 튜터</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">학업 성취도</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">상관관계 분석</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">풀이 이미지</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">AI 질문</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">자율학습</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">맞춤형 학습</span>\n  <span style=\"display:inline-block; background:#f3f4f6; border-radius:22px; padding:3px 13px; margin:0 5px 6px 0; font-size:13px;\">교육적 효과</span>\n</div>\n\n<!-- 하단 안내 -->\n<div style=\"background:#f4f5f7; border-radius:16px; padding:19px 21px; font-size:13px; color:#64748b; line-height:1.8;\">\n  <p style=\"margin:0 0 8px 0;\">※ 보고서 전문(PDF)은 위 'PDF 바로 보기' 또는 아래 '자료 파일'에서 볼 수 있습니다.</p>\n  <p style=\"margin:0 0 8px 0;\">· 인용: 김보성 · 박성민 · 조세정(2026), 「[선형대수학 AI 튜터] 12월 리포트 — AI 튜터 활용과 학업 성취도 간 상관관계 분석」, 한림대학교 글로컬대학30 AI에듀테크센터</p>\n  <p style=\"margin:0;\">· 문의: KELI 사무국 +82 033-248-3246, 3242, 3044 / contact@keliedu.org</p>\n</div>\n\n</div>",
-      "files": [
-        {
-          "name": "2026KELI_신범주_에듀테크_솔루션_분석_보고서_202612_v01.pdf",
-          "url": "content/files/2026/12/my0t7fvp_2026KELI_신범주_에듀테크_솔루션_분석_보고서_202612_v01.pdf",
-          "size": "418 KB"
-        }
-      ],
-      "published": true
     }
   ]
 }
