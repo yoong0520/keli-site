@@ -1942,6 +1942,9 @@ CSS = CSS + r"""
   .walk-side .walk-hint { margin-top: 6px; font-size: 13px; padding: 5px 12px; }
   .walk-side .walk-nav { padding-top: 6px; box-shadow: none; border-top: 1px solid var(--line); }
   .walk-side .walk-nav .btn { font-size: 14px; padding: 8px 16px; }
+  .walk-main { grid-template-rows: minmax(0, 1fr) auto !important; } .walk-side { max-height: 50vh; max-height: 50dvh; }
+  .walk-side .fd-bubble p.walk-h { text-wrap: balance; }
+  .walk-shot.ui .mk { height: 100%; min-height: 0 !important; overflow-y: auto; align-content: flex-start; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; } .walk-shot.ui .mk-main { max-height: none !important; overflow: visible; }
   .walk-panel .try-head { padding-top: 10px; padding-bottom: 10px; } .walk-panel .try-head h2 { font-size: 21px !important; }
 }
 """
@@ -3848,7 +3851,7 @@ WALK_JS = r"""(function(){
     var s=w.steps[i], z=S[i]||(S[i]={}), k=kind(s), open=(k==='view'||z.ok), isUi=(k==='ui');
     shot.classList.toggle('ui',isUi); main.classList.toggle('uimode',isUi); if(s.img) big.href=s.img; if(isUi&&s.img){ orig.href=s.img; orig.hidden=false; }
     if(isUi){ if(!keepUi){ ui.innerHTML=s.ui; shot.scrollTop=0; shot.classList.remove('zoom'); each('input[data-ro]',function(x){ x.value=''; var un=function(){ x.removeAttribute('readonly'); }; x.addEventListener('pointerdown',un); x.addEventListener('focus',un); }); setTimeout(function(){ each('input[data-ro]',function(x){ if(x.hasAttribute('readonly')) x.value=''; }); },300); } }
-    else { ui.innerHTML=''; if(img.getAttribute('src')!==s.img) img.src=s.img; img.alt=s.title; }
+    else { ui.innerHTML=''; if(img.getAttribute('src')!==s.img){ img.src=s.img; img.onload=function(){ setTimeout(showGoal,60); }; } img.alt=s.title; }
     shot.classList.toggle('play',!open&&k==='tap'); shot.classList.toggle('solved',!!z.ok&&k==='tap'); shot.classList.toggle('hinted',!!z.hint&&!z.ok&&k==='tap');
     av.src=(i%2?'media/mascot/irumi.png':'media/mascot/eumi.png');
     if(open){ sn.textContent=who()+' · '+(i+1)+'/'+n+'단계'+(z.ok?' · 성공! '+(z.star?'★':''):''); h.textContent=s.title; t.textContent=(s.text||'')+(isUi&&z.ok?'\n화면은 계속 눌러 볼 수 있어요.':''); next.textContent=(i===n-1?'완료 →':'다음 →'); next.className='btn sm walk-next'; each('.mk-hint',function(x){ x.classList.remove('mk-hint'); }); }
@@ -3856,7 +3859,9 @@ WALK_JS = r"""(function(){
       if(k==='tap'){ hint.hidden=!!z.hint; hot.setAttribute('aria-label', s['do']||'여기를 누르세요'); }
       else if(k==='ui'){ hint.hidden=!!z.hint; if(z.hint){ var g=goalEl(); if(g) g.classList.add('mk-hint'); } }
       else { opts.hidden=false; opts.innerHTML=s.q.opts.map(function(o,j){ return '<button type="button" class="btn ghost sm" data-o="'+j+'">'+esc(o)+'</button>'; }).join(''); } }
-    end.hidden=true; next.hidden=false; prev.disabled=(i===0); place(); }
+    end.hidden=true; next.hidden=false; prev.disabled=(i===0); place(); if(!keepUi&&!open) setTimeout(showGoal,120); }
+  // 미션이 시작되면 눌러야 할 곳이 체험 화면 안에 보이도록 그 자리까지 내려 준다(휴대폰에서 잘리지 않게, 2026-12-27 유은님)
+  function showGoal(){ var st=D[cur].steps[i]; if(!st) return; var el=st.ui?goalEl():(hot.hidden?null:hot); if(!el) return; var sc=el.parentElement; while(sc&&sc!==shot){ var oy=getComputedStyle(sc).overflowY; if((oy==='auto'||oy==='scroll')&&sc.scrollHeight>sc.clientHeight+1) break; sc=sc.parentElement; } if(!sc) sc=shot; var sr=sc.getBoundingClientRect(), gr=el.getBoundingClientRect(), d=gr.bottom-(sr.bottom-14); if(d>0) sc.scrollTop+=Math.max(0,Math.min(d, gr.top-sr.top-14)); }
   function fin(keep){ var z=S[i]; z.ok=true; z.star=!z.hint&&!z.miss; keepUi=!!keep; render(); keepUi=false; if(!ui.contains(document.activeElement)) next.focus(); }
   function solve(){ var s=D[cur].steps[i], z=S[i]; if(z.ok||busy) return;
     if(s.type){ busy=true; var k=0; typ.textContent=''; typ.hidden=false; shot.classList.remove('hinted'); tmr=setInterval(function(){ k++; typ.textContent=s.type.slice(0,k); if(k>=s.type.length){ clearInterval(tmr); setTimeout(function(){ fin(); }, 700); } }, 45); }
