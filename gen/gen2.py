@@ -615,10 +615,15 @@ html[lang=en] .nowrap { white-space: normal; }
 .fd-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; } .fd-pick { display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: #fff; } .fd-pick strong { font-size: 18px; } .fd-pick .vbtns { margin-top: auto; padding-top: 8px; }
 .fd-rank { font-size: 12px; font-weight: 700; color: #b45309; } .fd-end { display: flex; gap: 16px; align-items: center; margin-top: 16px; }
 @media (max-width: 760px) { .fd-intro { flex-direction: column; text-align: center; } .fd-opts { grid-template-columns: 1fr; margin-left: 0; } .fd-back { margin-left: 0; } .fd-picks { grid-template-columns: 1fr; } }
-.walk-grid { gap: 22px; } .walk-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; }
-.walk-thumb { position: relative; display: block; border: 0; padding: 0; aspect-ratio: 16 / 10; background: #eef2f8; cursor: pointer; overflow: hidden; } .walk-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .3s; } .walk-thumb:hover img { transform: scale(1.03); }
-.walk-n { position: absolute; left: 12px; top: 12px; padding: 3px 10px; border-radius: 999px; background: rgba(11,92,255,.92); color: #fff; font-size: 12px; font-weight: 700; }
-.walk-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 18px; flex: 1; } .walk-body .m { font-size: 13px; color: var(--muted); } .walk-body .t { font-size: 18px; } .walk-body .vbtns { margin-top: auto; padding-top: 10px; }
+.walk-grid { gap: 22px; } .walk-card { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; transition: box-shadow .2s, transform .2s; } .walk-card:hover { box-shadow: 0 10px 28px rgba(15,30,61,.12); transform: translateY(-2px); }
+.walk-cover { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; min-height: 150px; padding: 18px 22px 20px; border: 0; text-align: left; color: #fff; cursor: pointer; background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 1px, transparent 1.5px) 0 0 / 14px 14px, linear-gradient(135deg, var(--ac), color-mix(in srgb, var(--ac) 60%, #0a1f66)); font: inherit; }
+.walk-n { position: absolute; left: 20px; top: 18px; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--ac); font-size: 12px; font-weight: 800; }
+.walk-soon { position: absolute; right: 18px; top: 18px; padding: 3px 10px; border-radius: 999px; background: #FBBF24; color: #3b2a00; font-size: 12px; font-weight: 800; }
+.walk-name { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; word-break: keep-all; }
+.walk-tag { font-size: 16px; font-weight: 700; color: rgba(255,255,255,.92); word-break: keep-all; }
+.walk-cover:hover .walk-name { text-decoration: underline; text-underline-offset: 4px; }
+.walk-grp { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 12px; padding: 6px 0 2px; border-bottom: 2px solid var(--fg); margin-top: 18px; } .walk-grp:first-child { margin-top: 0; } .walk-grp strong { font-size: 22px; font-weight: 800; } .walk-grp span { color: var(--muted); font-size: 14px; }
+.walk-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px; flex: 1; border-top: 4px solid var(--ac); } .walk-lead { font-size: 15px; color: var(--fg); line-height: 1.55; word-break: keep-all; text-wrap: pretty; } .walk-body .vbtns { margin-top: auto; padding-top: 4px; align-items: center; } .walk-body .btn:not(.ghost) { background: var(--ac); border-color: var(--ac); }
 .walk-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; } .walk-modal[hidden] { display: none; }
 .walk-panel { position: relative; width: min(1360px, 100%); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; flex-direction: column; background: #fff; border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.35); overflow: hidden; }
 .walk-sub { font-size: 12px; font-weight: 700; color: var(--accent); }
@@ -1108,7 +1113,7 @@ JS = r"""
     var target=qs('[data-items="'+bar.getAttribute('data-tabs')+'"]'); if(!target) return;
     var count=qs('[data-count="'+bar.getAttribute('data-tabs')+'"]');
     function apply(key){
-      var n=0; qsa('[data-key]',target).forEach(function(el){ var on=(key==='all'||el.getAttribute('data-key')===key); el.hidden=!on; if(on)n++; });
+      var n=0; qsa('[data-key]',target).forEach(function(el){ var on=(key==='all'||el.getAttribute('data-key')===key); el.hidden=!on; if(on&&!el.hasAttribute('data-grp'))n++; });
       qsa('.tab',bar).forEach(function(t){ t.setAttribute('aria-pressed',String(t.getAttribute('data-val')===key)); });
       if(count) count.textContent=n+'개';
     }
@@ -3498,14 +3503,42 @@ def walk_data(only=None):
                           'video': (vs[0]['embed'] if vs else ''), 'demo': demo_url(x['slug']), 'trial': (tr['url'] if tr else ''),
                           'ai': x['slug'] if any(t['svc'] == x['slug'] for t in TRY_DEMOS) else ''}
     return out
-def walk_card(x):
+# 체험관 「바로 체험」 카드 (2026-12-26 유은님: 눈에 잘 띄고 서비스별로 또렷이 구분되게)
+# - 화면 캡처 대신 서비스마다 다른 색 표지 + 서비스 이름 + 짧은 한글 설명(HAI Ecosystems 서비스 브로슈어 2026 목차 표기)
+# - 전체 보기에서는 분야 제목 줄로 묶어 보여 준다(분야 탭을 누르면 그 분야 제목과 카드만)
+WALK_PAL = ['#0B5CFF', '#7C3AED', '#0E9F6E', '#D97706', '#0891B2', '#E11D48', '#4F46E5', '#0F766E', '#C2410C', '#9333EA', '#2563EB', '#059669']
+WALK_TAG = {'HAI-MathTutor': 'AI 수학 튜터', 'HAI-Tutor': '강의자료 기반 AI 조교', 'HAI-Mate': '예습·복습 문제 생성', 'HAI-Sync': 'AI 요약 노트·퀴즈',
+            'HAI-Forum': '참여형 화상수업', 'HAI-Check': 'AI 적응형 진단평가', 'HAI-Coder': 'AI 코딩 코스웨어', 'HAI-Security': '보안 실습 코스웨어',
+            'HAI-Fist': '과학수사 AI 코스웨어', 'LXP': '학습 경험 플랫폼', 'HAI-BDPI': '한국형 다차원 성격검사', 'HAI-Lens': 'AI 강의 분석·코칭',
+            'HAI-PBL': '프로젝트 수업(PBL)', 'HAI-EpiLearn': '사회의학 AI 코스웨어', 'HAI-MedLearnX': '의학교육 콘텐츠 생성', 'HAI-Research': 'AI 연구자 매칭',
+            'HAI-Way': 'AI 진로 설계', 'HAI-Docs': 'AI 행정 지원', 'HAI-GPT': '멀티 LLM 생성형 AI', 'HAI-LRS': '학습데이터 분석', 'SmartLEAD': '통합 학습 플랫폼',
+            'HAI-Korean': '한국어 교육 코스웨어', 'HAI-Tag': 'KELI 서비스 이용 분석'}
+def walk_tag(name):
+    return WALK_TAG.get(name) or WALK_TAG.get(re.sub(r'\(.*?\)', '', name).strip()) or ''
+def walk_card(x, i=0):
     w = WALKS[x['slug']]; ai = any(t['svc'] == x['slug'] for t in TRY_DEMOS)
-    img = w['steps'][1 if len(w['steps']) > 1 else 0]['img']; soon = ' · <span class="badge soon">준비 중</span>' if x.get('status') == 'soon' else ''
-    return (f'<div class="walk-card" data-key="{E(x["area"])}"><button type="button" class="walk-thumb" data-walk="{x["slug"]}" aria-label="{E(x["name"])} 직접 해 보기"><img src="{img}" alt="" loading="lazy"><span class="walk-n">미션 {len(w["steps"])}개</span></button>'
-            f'<div class="walk-body"><span class="m">{E(AREA_LABEL.get(x["area"], x["area"]))}{soon}</span>'
-            f'<strong class="t"><a href="service-{x["slug"]}.html">{E(x["name"])}</a></strong><span class="small muted">{E(w.get("lead") or x.get("head") or x.get("one") or "")}</span>'
+    soon = '<span class="walk-soon">준비 중</span>' if x.get('status') == 'soon' else ''
+    tag = walk_tag(x['name'])
+    return (f'<div class="walk-card" data-key="{E(x["area"])}" style="--ac:{WALK_PAL[i % len(WALK_PAL)]}">'
+            f'<button type="button" class="walk-cover" data-walk="{x["slug"]}" aria-label="{E(x["name"])} 직접 해 보기">'
+            f'<span class="walk-n">미션 {len(w["steps"])}개</span>{soon}<strong class="walk-name">{E(x["name"])}</strong>'
+            + (f'<span class="walk-tag">{E(tag)}</span>' if tag else '') + '</button>'
+            f'<div class="walk-body"><span class="walk-lead">{E(w.get("lead") or x.get("head") or x.get("one") or "")}</span>'
             f'<div class="vbtns"><button type="button" class="btn sm" data-walk="{x["slug"]}">직접 해 보기</button>'
-            + (f'<button type="button" class="btn ghost sm" data-try="{x["slug"]}">AI 미니 체험</button>' if ai else '') + '</div></div></div>')
+            + (f'<button type="button" class="btn ghost sm" data-try="{x["slug"]}">AI 미니 체험</button>' if ai else '')
+            + f'<a class="more" href="service-{x["slug"]}.html">서비스 소개</a></div></div></div>')
+def walk_grid_html():
+    out, i = '', 0
+    for a in AREAS:
+        xs = [x for x in SERVICES if x['area'] == a[0] and x['slug'] in WALKS]
+        if not xs: continue
+        out += f'<div class="walk-grp" data-grp data-key="{E(a[0])}"><strong>{E(a[1])}</strong><span>{len(xs)}개 서비스</span></div>'
+        for x in xs:
+            out += walk_card(x, i); i += 1
+    rest = [x for x in SERVICES if x['slug'] in WALKS and x['area'] not in {a[0] for a in AREAS}]
+    for x in rest:
+        out += walk_card(x, i); i += 1
+    return out
 def walk_modal_html(only=None):
     return f"""<div class="walk-modal" hidden role="dialog" aria-modal="true" aria-labelledby="walk-title"><div class="try-bg" data-wclose></div><div class="walk-panel">
 <div class="try-head"><div><span class="walk-sub">바로 체험 · 직접 해 보기</span><h2 id="walk-title">직접 해 보기</h2></div><button type="button" class="vmodal-x" data-wclose aria-label="닫기">&times;</button></div>
@@ -3645,7 +3678,7 @@ def page_experience():
 <div class="row" style="margin-bottom:8px"><h2 style="font-size:28px">바로 체험</h2><span class="muted small">직접 해 보기 <span data-count="walk">{len(WALKS)}개</span></span></div>
 <p class="note" style="margin:0 0 18px">이음이·이루미가 내는 미션에 따라, 서비스 화면에서 단추를 누르고 글을 입력하며 직접 써 봅니다. 화면은 서비스 매뉴얼·소개자료에 실린 화면을 본떠 다시 만든 체험용이라 실제 서비스와 연결되어 있지 않고, 입력한 내용은 저장되거나 전송되지 않습니다. 「AI 미니 체험」이 있는 서비스는 KELI 사무국이 만든 체험용 축소판으로 핵심 기능을 직접 써 볼 수 있습니다(실제 서비스와 다르며, 개인정보는 입력하지 마세요).</p>
 <div class="row" style="margin-bottom:20px">{tabs('walk', [(a[0], a[1]) for a in AREAS if any(x['area'] == a[0] and x['slug'] in WALKS for x in SERVICES)])}</div>
-<div class="grid g3 walk-grid" data-items="walk">{''.join(walk_card(x) for x in SERVICES if x['slug'] in WALKS) or '<div class="empty">직접 해 보기를 준비하고 있습니다.</div>'}</div>
+<div class="grid g3 walk-grid" data-items="walk">{walk_grid_html() or '<div class="empty">직접 해 보기를 준비하고 있습니다.</div>'}</div>
 </div></section>
 <section class="sec" id="real" style="padding-top:0"><div class="wrap">
 <div class="row" style="margin-bottom:8px"><h2 style="font-size:28px">실제 서비스 체험{'' if TRIALS else ' <span class="badge soon later">추후 공개</span>'}</h2><span class="muted small">{(str(len(TRIALS)) + '개 서비스') if TRIALS else '준비 중'}</span></div>
