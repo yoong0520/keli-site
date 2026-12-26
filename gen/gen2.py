@@ -510,6 +510,12 @@ a.card:hover { background: color-mix(in srgb, var(--bg2) 85%, var(--fg) 6%); }
 .svc .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
 .svc .thumb.logo img { object-fit: contain; padding: 28px; }
 .svc .thumb .word { font-size: 26px; font-weight: 800; color: #b8c0cc; letter-spacing: .02em; }
+.svc .thumb.cover { aspect-ratio: auto; min-height: 150px; position: relative; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; padding: 18px 22px 20px; border: 0; color: #fff; text-align: left; background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 1px, transparent 1.5px) 0 0 / 14px 14px, linear-gradient(135deg, var(--ac, #0B5CFF), color-mix(in srgb, var(--ac, #0B5CFF) 60%, #0a1f66)); }
+.cv-k { position: absolute; left: 20px; top: 18px; padding: 3px 10px; border-radius: 999px; background: #fff; color: var(--ac, #0B5CFF); font-size: 12px; font-weight: 800; }
+.cv-name { font-size: 28px; font-weight: 800; line-height: 1.15; letter-spacing: -.01em; word-break: keep-all; }
+.cv-tag { font-size: 16px; font-weight: 700; color: rgba(255,255,255,.92); word-break: keep-all; text-wrap: balance; }
+.svc[data-key]:has(.thumb.cover) { border-top: 1px solid rgba(255,255,255,.8); } .svc:has(.thumb.cover) .body { padding-top: 4px; } .svc:hover .cv-name { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 640px) { .svc .thumb.cover { min-height: 0; aspect-ratio: 1 / 1; padding: 10px 12px 12px; gap: 3px; } .svc .thumb.cover .cv-k { left: 10px; top: 10px; padding: 2px 8px; font-size: 10px; } .cv-name { font-size: 17px; } .cv-tag { font-size: 12px; } .svc .thumb.cover .walk-soon { display: none; } }
 .svc .body { padding: 16px 8px 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .svc .meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 12px; border-top: 1px solid rgba(0,0,0,.07); }
 .svc .badge { background: rgba(255,255,255,.7); } .svc .badge.live { background: rgba(224,245,232,.9); }
@@ -1995,9 +2001,16 @@ def svc_thumb(s, lazy=True):
         return f'<div class="thumb{logo}"><img src="assets/img/services/{s["img"]}" alt="{E(s["name"])} 화면"{lz}></div>'
     return f'<div class="thumb"><span class="word">{E(s["name"])}</span></div>'
 
+def svc_cover(s):
+    """서비스 카드 표지: 분야 색 바탕 + 서비스 이름 + 짧은 한글 설명 (체험관 카드와 같은 모양, 2026. 12. 26. 유은님 지시)"""
+    tag = walk_tag(s['name']) or s.get('one', '')
+    soon = '<span class="walk-soon">준비 중</span>' if s.get('status') == 'soon' else ''
+    return (f'<div class="thumb cover">{soon}'
+            f'<strong class="cv-name">{E(s["name"])}</strong>' + (f'<span class="cv-tag">{E(tag)}</span>' if tag else '') + '</div>')
+
 def svc_card(s):
     note = f' <small class="muted">{E(s["note"])}</small>' if s.get('note') else ''
-    return f'''<a class="svc" href="service-{s['slug']}.html" data-key="{E(s['area'])}">{svc_thumb(s)}<div class="body"><strong>{E(s['name'])}{note}</strong><p>{E(s['one'])}</p><div class="meta"><span class="k">{E(AREA_LABEL.get(s['area'], s['area']))}</span>{status_badge(s)}</div>{stage_bar(s)}</div></a>'''
+    return f'''<a class="svc" href="service-{s['slug']}.html" data-key="{E(s['area'])}">{svc_cover(s)}<div class="body">{f'<small class="muted">{E(s["note"])}</small>' if s.get('note') else ''}<p>{E(s.get('head') or s.get('one') or '')}</p><div class="meta"><span class="k">{E(AREA_LABEL.get(s['area'], s['area']))}</span>{status_badge(s)}</div>{stage_bar(s)}</div></a>'''
 
 def tabs(name, items, all_label='전체'):
     btns = f'<button type="button" class="tab" data-val="all" aria-pressed="true">{all_label}</button>' + ''.join(f'<button type="button" class="tab" data-val="{k}" aria-pressed="false">{v}</button>' for k, v in items)
@@ -4040,7 +4053,7 @@ ONE_EN = {'keli': 'Higher-education AI sharing platform', 'hai-ai': 'Integrated 
           'hai-llm': 'Generative AI for universities: ask, compare and create documents', 'hai-epilearn': 'AI courseware for social medicine at the College of Medicine',
           'hai-medlearn-x': 'AI medical education platform', 'hai-docs': 'AI administration platform', 'hai-tag': 'KELI service usage, read through data'}
 def page_en():
-    svc = ''.join(f'<a class="svc" href="service-{s["slug"]}.html"><div class="body"><span class="k">{E(AREA_EN.get(s["area"], s["area"]))}</span><strong>{E(s["name"])}</strong><p>{E(ONE_EN.get(s["slug"], ""))}</p></div></a>' for s in SERVICES)
+    svc = ''.join(f'<a class="svc" href="service-{s["slug"]}.html" data-key="{E(s["area"])}"><div class="thumb cover"><span class="cv-k">{E(AREA_EN.get(s["area"], s["area"]))}</span><strong class="cv-name">{E(s["name"])}</strong></div><div class="body"><p>{E(ONE_EN.get(s["slug"], ""))}</p></div></a>' for s in SERVICES)
     body = f'''
 <section class="hero"><div class="wrap"><span class="eyebrow">K-University AI EdTech and Learning Initiative</span><h1 class="en">A higher-education AI ecosystem,<br>built together by universities.</h1><p class="lead">KELI is a national-level shared platform. Hallym University develops and classroom-tests AI education services — HAI (Higher-education AI) Ecosystems — and provides them to universities and institutions in Korea and abroad.</p><div class="acts"><a class="btn" href="#contact">Contact us</a><a class="more" href="index.html" lang="ko">한국어</a></div></div></section>
 <section class="sec alt"><div class="wrap"><div class="head"><h2>What KELI offers.</h2></div><div class="grid g3">
