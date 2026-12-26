@@ -267,7 +267,7 @@ BOT_DEFAULT = {
     'faq': [
         {'url': 'about.html', 'q_ko': 'KELI가 뭐예요?', 'q_en': 'What is KELI?', 'a_ko': 'KELI(K-University AI EdTech and Learning Initiative)는 한림대학교가 개발하고 수업에서 검증한 AI 교육 서비스 HAI Ecosystems를 국내외 대학·기관·기업에 제공하고, 함께 실증하고 확산하는 고등교육 AI 공유 플랫폼이에요. 주관은 한림대학교 KELI 사무국(AI교육혁신원 AI교육확산센터)이에요.', 'a_en': 'KELI (K-University AI EdTech and Learning Initiative) is a higher-education AI sharing platform. Hallym University provides HAI Ecosystems — AI education services it developed and validated in real classes — to universities, institutions and companies in Korea and abroad, and they test and scale them together. It is run by the KELI Secretariat at Hallym University.'},
         {'url': 'services.html', 'q_ko': 'HAI는 무슨 뜻인가요?', 'q_en': 'What does HAI stand for?', 'a_ko': 'HAI는 Higher-education AI, 곧 고등교육을 위한 AI라는 뜻이에요. 대학 수업과 연구·행정을 돕는 AI 교육 서비스 묶음을 HAI Ecosystems라고 불러요. 인사말처럼 \'Hi, AI\'로 읽기도 해요.', 'a_en': 'HAI stands for Higher-education AI — AI for higher education. HAI Ecosystems is the family of AI education services that support university teaching, research and administration. It is also read as a greeting: "Hi, AI".'},
-        {'url': 'join.html', 'q_ko': '도입은 어떻게 하나요?', 'q_en': 'How can we adopt a service?', 'a_ko': '네 단계예요. ① 도입 문의 폼이나 이메일(contact@keliedu.org)로 기관명·관심 서비스·적용 교과목을 알려 주세요. ② 사무국이 무상으로 시연하고 적용 방법을 안내해요. ③ 1개 교과목 × 1개 서비스 × 1개 학기부터 시범 도입해 효과를 확인해요. ④ 교과목·범위·기간을 정해 정식 도입하고, 이용 조건은 사무국과 협의해요.', 'a_en': 'Four steps. 1) Tell us your institution, the services you are interested in and the course via the inquiry form or contact@keliedu.org. 2) The secretariat gives a free demo and explains how to apply it. 3) Pilot it — one course × one service × one semester — and see the effect. 4) Adopt it formally; terms are agreed with the secretariat.'},
+        {'url': 'join.html', 'q_ko': '도입은 어떻게 하나요?', 'q_en': 'How can we adopt a service?', 'a_ko': '네 단계예요. ① 도입 문의 폼이나 이메일(contact@keliedu.org)로 기관명·관심 서비스·적용 교과목을 알려 주세요. ② 사무국이 무상으로 시연하고 적용 방법을 안내해요. ③ 실제 수업에 시범 도입해 효과를 확인해요. ④ 교과목·범위·기간을 정해 정식 도입하고, 이용 조건은 사무국과 협의해요.', 'a_en': 'Four steps. 1) Tell us your institution, the services you are interested in and the course via the inquiry form or contact@keliedu.org. 2) The secretariat gives a free demo and explains how to apply it. 3) Pilot it in a real class and see the effect. 4) Adopt it formally; terms are agreed with the secretariat.'},
         {'url': 'join.html', 'q_ko': '비용이 드나요?', 'q_en': 'Is there a cost?', 'a_ko': '시범 도입은 무상 또는 협의로 진행하고, 정식 도입은 유상이며 기관별로 사무국과 협의해요.', 'a_en': 'Pilots are free or by agreement; formal adoption is paid and negotiated per institution with the secretariat.'},
         {'url': 'join.html#inquiry', 'q_ko': '사무국 연락처', 'q_en': 'Contact the secretariat', 'a_ko': '한림대학교 KELI 사무국(AI교육혁신원 AI교육확산센터)은 전화 +82 033-248-3246, 3242, 3044, 이메일 contact@keliedu.org 예요. 주소는 (24252) 강원특별자치도 춘천시 한림대학길 1 한림대학교이고, 인스타그램은 @hallym_keli 예요.', 'a_en': 'KELI Secretariat (Center for AI Education Advancement, Hallym University): phone +82 033-248-3246, 3242, 3044, email contact@keliedu.org, address 1 Hallymdaehak-gil, Chuncheon, Gangwon State 24252, Republic of Korea. Instagram @hallym_keli.'},
     ],
@@ -1734,6 +1734,54 @@ html.app .appbn { display: none !important; }
 """
 CSS = CSS + _mocks.MK_CSS
 CSS = CSS + AREA_CSS   # AI 서비스 분야별 색(2026-12-26)
+CSS = CSS + r"""
+/* ===== 모던 정리 (2026. 12. 27. 유은님 「세련되고 모던하게」) =====
+   원칙: 흰 바탕 + 가는 선(1px) 카드, 그림자는 마우스를 올릴 때만, 유리 효과·회색 덩어리 없앰,
+   제목은 네이비, 강조는 KELI 파랑 하나, 분야 색은 서비스에만. 상단 메뉴 간격·분야 색·서비스 표지는 그대로 유지 */
+:root { --bg2: #F5F7FB; --line: #E3E8F0; --navy: #0F1E3D; --muted: #5B6475;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+body { color: #1F2937; letter-spacing: -0.003em; }
+h1, h2 { color: var(--navy); font-weight: 800; letter-spacing: -0.035em; }
+h3 { color: var(--navy); }
+.sec.dark h1, .sec.dark h2, .sec.dark h3 { color: #fff; }
+.eyebrow { color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: .01em; }
+.sec.dark .eyebrow { color: #8FB6FF; }
+.lead { color: var(--muted); }
+/* 카드: 흰 바탕 + 가는 선, 같은 모양으로 통일 */
+.card, .sec.alt .card, .sec.glass .card, .step, .sec.alt .step, .stat, .form, .sec.alt .form { background: #fff; border: 1px solid var(--line); box-shadow: none; }
+.card, .step { border-radius: 20px; }
+a.card, .stat { transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+a.card:hover, a.stat:hover { transform: translateY(-3px); border-color: #C9D5EA; box-shadow: 0 14px 36px rgba(15, 30, 61, .08); }
+.card .k { color: var(--accent); font-weight: 700; }
+/* 서비스 카드: 유리 효과 대신 흰 카드 */
+.svc { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid var(--line); box-shadow: none; }
+.svc[data-key]:has(.thumb.cover) { border-top: 1px solid var(--line); }
+.svc:hover { background: #fff; border-color: #C9D5EA; box-shadow: 0 16px 40px rgba(15, 30, 61, .10); }
+.svc .meta { border-top-color: var(--line); }
+/* 수업 단계 띠: 무지개 대신 분야 색 한 가지 */
+.svc[data-key] .stbar span.on { background: var(--ac, var(--accent)) !important; opacity: 1; }
+.svc[data-key] .stbar span { background: #E8ECF3; opacity: 1; }
+/* 단계 번호: 색 채운 동그라미로 통일 */
+.step .n { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 14px; font-weight: 800; }
+.step strong { color: var(--navy); }
+/* 탭·작은 단추: 흰 바탕 + 가는 선 */
+.tab, .sec.alt .tab, .sec.glass .tab { background: #fff; border: 1px solid var(--line); font-weight: 600; color: #374151; }
+.tab[aria-pressed="true"], .sec.glass .tab[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tabs .tab[data-val]:not([data-val="all"])[aria-pressed="true"] { border-color: var(--ac, var(--navy)); }
+.btn.ghost, a.btn.ghost { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 1px var(--line); }
+.btn.ghost:hover { filter: none; box-shadow: inset 0 0 0 1px #C9D5EA; background: #F8FAFD; }
+.chip, .sec.alt .chip { background: #fff; border: 1px solid var(--line); }
+/* 목록 줄 */
+.li { border-bottom-color: var(--line); }
+.li:hover { background: #F8FAFD; text-decoration: none; }
+.li .t { color: var(--navy); }
+/* 바닥글: 검정 대신 KELI 네이비 */
+.ftr { background: var(--navy); color: #C3CDE0; }
+.ftr strong { color: #fff; }
+.ftr a { color: #C3CDE0; } .ftr a:hover { color: #fff; }
+.ftr .bot { border-top-color: rgba(255,255,255,.12); color: #8F9BB5; }
+.ftr .copy button { border-color: rgba(255,255,255,.22); color: #C3CDE0; }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -1872,6 +1920,7 @@ def doc(fname, title, body, desc='한림대학교 KELI 플랫폼(K-University AI
 <meta name="color-scheme" content="light">
 <meta name="description" content="{E(desc)}">
 {seo_head(fname, title, desc)}
+<link rel="stylesheet" href="assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="assets/site.css?v={CSS_V}">{'' if fname == 'admin.html' else STALE_JS}"""
     is_admin = fname == 'admin.html'
@@ -2026,7 +2075,7 @@ def steps4():
     return '''<div class="steps">
 <div class="step"><span class="n">1</span><strong>문의</strong><p>도입 문의 폼 또는 사무국 이메일로 기관명·관심 서비스·적용 교과목을 알려 주세요.</p></div>
 <div class="step"><span class="n">2</span><strong>상담·시연</strong><p>사무국이 무상으로 서비스를 시연하고 적용 방법을 안내합니다.</p></div>
-<div class="step"><span class="n">3</span><strong>시범 도입</strong><p><span class="nowrap">1개 교과목 × 1개 서비스 × 1개 학기부터</span><br>수업 효과를 확인합니다.</p></div>
+<div class="step"><span class="n">3</span><strong>시범 도입</strong><p>실제 수업에 적용해 효과를 확인합니다.</p></div>
 <div class="step"><span class="n">4</span><strong>정식 도입</strong><p>교과목·범위·기간을 정해 운영하며 이용 조건은 사무국과 협의합니다.</p></div>
 </div>'''
 
@@ -2695,7 +2744,7 @@ def page_index():
 </div></section>
 
 <section class="sec alt"><div class="wrap">
-<div class="head"><span class="eyebrow">참여 방법</span><h2>모든 참여는 KELI 사무국을 통해 시작합니다.</h2><p class="lead">첫걸음은 1개 교과목 × 1개 서비스 × 1개 학기. 시범 도입은 무상 또는 협의, 정식 도입은 기관별 협의입니다.</p></div>
+<div class="head"><span class="eyebrow">참여 방법</span><h2>모든 참여는 KELI 사무국을 통해 시작합니다.</h2><p class="lead">첫걸음은 도입 문의와 상담·시연입니다. 시범 도입은 무상 또는 협의, 정식 도입은 기관별 협의입니다.</p></div>
 {steps4()}
 <div class="cta" style="margin-top:40px"><div class="acts"><a class="btn" href="join.html#inquiry">도입 문의</a><a class="more" href="join.html">참여 방법 자세히</a></div></div>
 </div></section>
@@ -2750,7 +2799,7 @@ def page_about():
 <div class="head"><span class="eyebrow">KELI 협의체</span><h2>대학·기업·기관이 함께 만드는 협의체.</h2><p class="lead">KELI 협의체는 주관기관 한림대학교와 참여기관이 「KELI 협의체 참여 협약」을 맺고, AI 교육 서비스를 공동 실증·공동 개발하고 국내외로 확산하는 협력체입니다. 참여는 협약 체결로 시작하고, 개별 과제는 과제 확인서로 정합니다.</p></div>
 <div class="grid g3">
 <div class="card"><span class="k">참여 주체</span><h3>국내외 대학 · 에듀테크 기업 · 유관기관</h3><p>현재 대학 <span data-stat="universities">{STATS['universities']}</span>곳, 에듀테크 기업 <span data-stat="companies">{STATS['companies']}</span>곳이 함께합니다.</p><a class="more" href="join.html#members">참여 기관 보기</a></div>
-<div class="card"><span class="k">참여 방식</span><h3>공동 실증 · 공동 개발 · Marketplace 등재</h3><p>첫걸음은 1개 교과목 × 1개 서비스 × 1개 학기의 공동 실증입니다. 시범 도입은 무상 또는 협의, 정식 도입은 기관별 협의로 정합니다.</p><a class="more" href="join.html">참여 방법 · 절차</a></div>
+<div class="card"><span class="k">참여 방식</span><h3>공동 실증 · 공동 개발 · Marketplace 등재</h3><p>첫걸음은 실제 수업에서 함께하는 공동 실증입니다. 시범 도입은 무상 또는 협의, 정식 도입은 기관별 협의로 정합니다.</p><a class="more" href="join.html">참여 방법 · 절차</a></div>
 <div class="card"><span class="k">함께 하는 일</span><h3>협약서 제4조의 협력 사항</h3><p>AI 결합 교과목·코스웨어 공동 개발, 학습데이터 표준·오픈 API 공동 정립, 교수자·학습자·행정직원 AI 역량 연수, 국제 심포지엄·매칭데이·해커톤 등 공동 행사.</p><a class="more" href="join.html#inquiry">도입 문의</a></div>
 </div>
 </div></section>
@@ -2912,7 +2961,7 @@ def page_service(s):
 <p class="note" style="margin-top:12px">{stage_note} <a href="curriculum.html">AI 융합교육과정 보기</a></p>
 </div></section>
 {svc_detail_html(s)}{'<section class="sec glass"><div class="wrap"><div class="row" style="margin-bottom:20px"><h2 style="font-size:28px">같은 영역의 서비스</h2><a class="more" href="services.html#' + E(s['area']) + '">' + E(area) + ' 전체</a></div><div class="grid g3">' + sib + '</div></div></section>' if sib else ''}
-<section class="sec"><div class="wrap"><div class="cta"><h2>내 교과목에 적용하려면.</h2><p class="lead">첫걸음은 1개 교과목 × 1개 서비스 × 1개 학기입니다.</p><div class="acts"><a class="btn" href="join.html?service={s['slug']}#inquiry">도입 문의</a><a class="more" href="archive.html#case">실증 사례 보기</a></div></div></div></section>
+<section class="sec"><div class="wrap"><div class="cta"><h2>내 교과목에 적용하려면.</h2><p class="lead">사무국 상담과 시연부터 시작합니다.</p><div class="acts"><a class="btn" href="join.html?service={s['slug']}#inquiry">도입 문의</a><a class="more" href="archive.html#case">실증 사례 보기</a></div></div></div></section>
 '''
     if _t: body += try_modal_html()
     if _w: body += walk_modal_html([s['slug']])
@@ -2952,7 +3001,7 @@ def page_curriculum():
 <a class="card" href="{GUIDE % '29aa9e48e59f49b695c81b09c000caa6'}" target="_blank" rel="noopener"><span class="k">PDF</span><h3>교수자를 위한 AI 활용 가이드라인</h3><p>교육혁신센터</p></a>
 </div>
 </div></section>
-<section class="sec"><div class="wrap"><div class="cta"><h2>내 교과목에 적용하려면.</h2><p class="lead">첫걸음은 1개 교과목 × 1개 서비스 × 1개 학기입니다.</p><div class="acts"><a class="btn" href="join.html#inquiry">도입 문의</a><a class="more" href="archive.html#case">실증 사례 보기</a></div></div></div></section>
+<section class="sec"><div class="wrap"><div class="cta"><h2>내 교과목에 적용하려면.</h2><p class="lead">사무국 상담과 시연부터 시작합니다.</p><div class="acts"><a class="btn" href="join.html#inquiry">도입 문의</a><a class="more" href="archive.html#case">실증 사례 보기</a></div></div></div></section>
 '''
     write('curriculum.html', 'AI 융합교육과정 · KELI', body)
 
@@ -2988,7 +3037,7 @@ def page_join():
 <section class="sec alt"><div class="wrap">
 <div class="head"><h2>참여하면 이런 일이 생깁니다.</h2></div>
 <div class="grid g3">
-<div class="card"><span class="k">국내외 대학</span><h3>HAI 서비스를 수업에 도입하고, 시범 운영 후 정식 도입</h3><p>첫걸음: 1교과목 · 1서비스 · 1학기</p></div>
+<div class="card"><span class="k">국내외 대학</span><h3>HAI 서비스를 수업에 도입하고, 시범 운영 후 정식 도입</h3><p>첫걸음: 도입 문의와 상담·시연</p></div>
 <div class="card"><span class="k">에듀테크 기업</span><h3>Marketplace 등재 후 수업에서 효과 검증</h3><p>첫걸음: 서비스 등재 신청</p></div>
 <div class="card"><span class="k">유관기관</span><h3>공동 연구·실증 참여, 정책·표준 근거 확보</h3><p>첫걸음: 공동 과제 제안</p></div>
 </div>
@@ -2998,7 +3047,7 @@ def page_join():
 <div class="head"><h2>도입 절차.</h2></div>
 {steps4()}
 <div class="grid g2" style="margin-top:40px">
-<div class="card"><div class="row"><h3>시범 도입 · 실증</h3><span class="badge">무상 또는 협의</span></div><p><span class="nowrap">1개 교과목 × 1개 서비스 × 1개 학기부터</span><br>수업 효과를 확인합니다.</p></div>
+<div class="card"><div class="row"><h3>시범 도입 · 실증</h3><span class="badge">무상 또는 협의</span></div><p>실제 수업에 적용해 효과를 확인합니다.</p></div>
 <div class="card"><div class="row"><h3>정식 도입</h3><span class="badge">유상 · 기관별 협의</span></div><p>교과목·범위·기간을 정해 운영하며 이용 조건은 KELI 사무국과 협의합니다.</p></div>
 </div>
 </div></section>
@@ -3609,7 +3658,7 @@ WALK_JS = r"""(function(){
     if(done){ hot.hidden=true; shot.classList.remove('play','solved','hinted','ui'); main.classList.remove('uimode'); ui.innerHTML=''; var ms=0, ok=0, stars=0; w.steps.forEach(function(s,k){ if(kind(s)!=='view'){ ms++; if(S[k]&&S[k].ok){ ok++; if(S[k].star) stars++; } } });
       av.src='media/mascot/irumi.png'; sn.textContent='이루미 · 완료!'; h.textContent=w.name+' 체험을 마쳤어요!'; var EN=document.documentElement.lang==='en'; t.textContent=(ms?((EN?(ok+' of '+ms+' missions done'+(stars?' · '+stars+' without hints '+new Array(stars+1).join('★'):'')):('미션 '+ms+'개 중 '+ok+'개 성공'+(stars?' · 힌트 없이 '+stars+'개 '+new Array(stars+1).join('★'):'')))+'\n'):'')+'이제 직접 써 볼 차례예요.'; next.hidden=true;
       end.innerHTML=(w.trial?'<a class="btn sm" href="'+esc(w.trial)+'" target="_blank" rel="noopener">실제 서비스 체험 ↗</a>':'')+(w.ai?'<button type="button" class="btn sm" data-try="'+w.ai+'">AI 미니 체험</button>':'')+(w.video?'<button type="button" class="btn ghost sm" data-vmodal="'+esc(w.video)+'" data-vtitle="'+esc(w.name)+' · 영상'+'"'+'>'+'▶ 영상 보기'+'</button>':'')+(w.demo?'<a class="btn sm btn-demo" href="'+w.demo+'">데모 신청</a>':'')+(w.manual?'<a class="btn ghost sm" href="'+esc(w.manual)+'" target="_blank" rel="noopener">매뉴얼(PDF)</a>':'')+'<a class="btn ghost sm" href="'+w.page+'">서비스 소개</a><button type="button" class="btn ghost sm walk-again">처음부터</button>';
-      var L=EN?{h:'What you tried',ok:'Done',sk:'Skipped',re:'Revisit',nx:'Next step',nt:'Start small: 1 course × 1 service × 1 semester. Watch the video or read the manual, then request a demo.',m:'missions',st:'without hints'}:{h:'오늘 해 본 것',ok:'성공',sk:'건너뜀',re:'다시 보기',nx:'다음 단계',nt:'첫걸음은 1개 교과목 × 1개 서비스 × 1개 학기예요. 영상과 매뉴얼로 더 살펴본 뒤 데모를 신청해 보세요.',m:'미션',st:'힌트 없이'};
+      var L=EN?{h:'What you tried',ok:'Done',sk:'Skipped',re:'Revisit',nx:'Next step',nt:'Watch the video or read the manual, then request a demo.',m:'missions',st:'without hints'}:{h:'오늘 해 본 것',ok:'성공',sk:'건너뜀',re:'다시 보기',nx:'다음 단계',nt:'영상과 매뉴얼로 더 살펴본 뒤 데모를 신청해 보세요.',m:'미션',st:'힌트 없이'};
       ui.innerHTML='<div class="walk-recap"><div class="wr-head"><div><small>'+esc(w.name)+'</small><b>'+L.h+'</b></div><div class="wr-score"><span><b>'+ok+'</b>/'+ms+' '+L.m+'</span>'+(stars?'<span>'+(EN?'★ '+stars+' '+L.st:L.st+' ★'+stars)+'</span>':'')+'</div></div><ol class="wr-list">'+w.steps.map(function(s,k){ var z=S[k]||{}, v=(kind(s)==='view'); return '<li class="'+(z.ok||v?'ok':'')+'"><span class="wr-n">'+(z.ok||v?'✓':(k+1))+'</span><span class="wr-t">'+esc(s.title)+(z.star?' <i>★</i>':'')+(!z.ok&&!v?' <em>'+L.sk+'</em>':'')+'</span><button type="button" class="wr-go walk-goto" data-k="'+k+'">'+L.re+'</button></li>'; }).join('')+'</ol><div class="wr-next"><b>'+L.nx+'</b><span>'+L.nt+'</span></div></div>';
       shot.classList.add('ui'); main.classList.add('uimode');
       end.hidden=false; prev.disabled=false; return; }
@@ -4009,7 +4058,7 @@ def build_kb():
     add('about', 'KELI 소개', 'KELI(K-University AI EdTech and Learning Initiative)는 한림대학교가 개발하고 수업에서 검증한 AI 교육 서비스 HAI Ecosystems를 국내외 대학·기관·기업에 제공하고, 함께 실증하고 확산하는 고등교육 AI 공유 플랫폼. 주관: 한림대학교 KELI 사무국(AI교육혁신원 AI교육확산센터). 운영 사이클: 발견 → 연결 → 실증 → 확산. 조직: 총회, 운영위원회, 기술·표준위원회, 품질·윤리위원회, KELI 사무국. 참여 주체: 국내 대학, 해외 대학·기관, 에듀테크 기업, 유관기관.', SITE_URL + 'about.html')
     add('about-en', 'About KELI', 'KELI (K-University AI EdTech and Learning Initiative) is a higher-education AI sharing platform: Hallym University provides HAI Ecosystems, AI education services it developed and validated in real classes, to universities, institutions and companies in Korea and abroad, which test and scale them together. Run by the KELI Secretariat (Center for AI Education Advancement, Hallym University). Cycle: discover → connect → validate → scale.', SITE_URL + 'en.html', 'en')
     add('contact', 'KELI 사무국 연락처', f'한림대학교 KELI 사무국(AI교육혁신원 AI교육확산센터). 전화 +82 033-248-3246, 3242, 3044, 이메일 {EMAIL}, 주소 (24252) 강원특별자치도 춘천시 한림대학길 1 한림대학교, Instagram @hallym_keli, 사이트 {SITE_URL}. 메일 제목 앞에 [서비스 도입 문의]를 붙이면 빠름.', SITE_URL + 'join.html#inquiry')
-    add('join', 'KELI 협의체 참여·도입 절차', '도입 4단계: 1 문의(도입 문의 폼 또는 이메일로 기관명·관심 서비스·적용 교과목) → 2 상담·시연(사무국이 무상 시연·적용 방법 안내) → 3 시범 도입(1개 교과목 × 1개 서비스 × 1개 학기부터, 무상 또는 협의) → 4 정식 도입(교과목·범위·기간을 정해 운영, 유상·기관별 협의). 에듀테크 기업은 도입 문의 폼에서 참여 유형을 "에듀테크 기업"으로 선택하고 등재 희망 서비스명을 적으면 Marketplace 등재 절차를 안내.', SITE_URL + 'join.html')
+    add('join', 'KELI 협의체 참여·도입 절차', '도입 4단계: 1 문의(도입 문의 폼 또는 이메일로 기관명·관심 서비스·적용 교과목) → 2 상담·시연(사무국이 무상 시연·적용 방법 안내) → 3 시범 도입(실제 수업에 적용해 효과 확인, 무상 또는 협의) → 4 정식 도입(교과목·범위·기간을 정해 운영, 유상·기관별 협의). 에듀테크 기업은 도입 문의 폼에서 참여 유형을 "에듀테크 기업"으로 선택하고 등재 희망 서비스명을 적으면 Marketplace 등재 절차를 안내.', SITE_URL + 'join.html')
     add('members', '참여 기관', f'참여 대학({len(UNIV)}): {", ".join(UNIV)}. 참여 에듀테크 기업({len(CORP)}): {", ".join(CORP)}. 홈 숫자: AI 교육 서비스 {svc_stat()[0]}, 참여 기관 {STATS["universities"] + STATS["companies"]}, AI 결합 강좌 {LIVE["courses"]}.', SITE_URL + 'join.html#members')
     add('stages', '수업 6단계와 서비스', '수업 6단계: 01 설계, 02 콘텐츠 생성, 03 수업·상호작용, 04 실습·학습, 05 평가, 06 분석·개선. ' + ' / '.join(f'{v}: ' + ', '.join(x['name'] for x in SERVICES if k in x['stage']) for k, v in STAGES), SITE_URL + 'curriculum.html')
     for x in SERVICES:
@@ -4061,7 +4110,7 @@ def page_en():
 <div class="card"><h3>KELI Marketplace</h3><p>An online portal to browse services and request adoption.</p></div>
 <div class="card"><h3>Pilot and training support</h3><p>One-semester pilot operation, faculty training and an effectiveness report.</p></div>
 </div></div></section>
-<section class="sec"><div class="wrap"><div class="head"><h2>How to join.</h2><p class="lead">Every participation starts with the KELI Secretariat. First step: one course, one service, one semester.</p></div>
+<section class="sec"><div class="wrap"><div class="head"><h2>How to join.</h2><p class="lead">Every participation starts with the KELI Secretariat. First step: an inquiry and a demo.</p></div>
 <div class="steps"><div class="step"><span class="n">1</span><strong>Inquiry</strong><p>Email the secretariat with your institution, service of interest and target course.</p></div><div class="step"><span class="n">2</span><strong>Consultation & demo</strong><p>Free demonstration and guidance.</p></div><div class="step"><span class="n">3</span><strong>Pilot</strong><p>One-semester trial in a real course.</p></div><div class="step"><span class="n">4</span><strong>Adoption</strong><p>Subscription or license agreed with the secretariat.</p></div></div>
 <div class="grid g3" style="margin-top:32px"><div class="card"><h3>Universities</h3><p>Join as a KELI consortium member.</p></div><div class="card"><h3>Overseas universities & institutions</h3><p>Localised licence and international programmes.</p></div><div class="card"><h3>EdTech companies</h3><p>Marketplace listing and co-development.</p></div></div>
 </div></section>
