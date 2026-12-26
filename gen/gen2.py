@@ -1948,6 +1948,18 @@ CSS = CSS + r"""
   .walk-panel .try-head { padding-top: 10px; padding-bottom: 10px; } .walk-panel .try-head h2 { font-size: 21px !important; }
 }
 """
+CSS = CSS + r"""
+/* 체험 목업(휴대폰): 「왼쪽 메뉴에서 …」 미션은 숨어 있던 왼쪽 메뉴를 위쪽 가로 메뉴로 보여 준다(2026-12-27) */
+@container (max-width: 560px) {
+  .mk:has(.mk-side [data-goal]) { flex-direction: column; flex-wrap: nowrap; }
+  .mk:has(.mk-side [data-goal]) .mk-top { display: none; }
+  .mk-side:has([data-goal]) { display: flex; flex-direction: row; align-items: center; width: auto; flex: none; gap: 4px; padding: 8px 10px; overflow-x: auto; scrollbar-width: none; }
+  .mk-side:has([data-goal]) > :not(.mk-nav) { display: none; }
+  .mk-side:has([data-goal]) .mk-nav { flex: none; width: auto; white-space: nowrap; padding: 7px 11px; }
+  .mk-side:has([data-goal]) span.mk-nav { display: none; }
+  .mk-tbl { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } .mk-tbl th, .mk-tbl td { white-space: nowrap; }
+}
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -3823,7 +3835,7 @@ WALK_JS = r"""(function(){
   var q=function(s){ return m.querySelector(s); };
   var main=q('.walk-main'), shot=q('.walk-shot'), img=q('.walk-shot img'), ui=q('.walk-ui'), hot=q('.walk-hot'), miss=q('.walk-miss'), typ=q('.walk-type'), big=q('.walk-big'), zb=q('.walk-zoomb'), orig=q('.walk-orig'), dots=q('.walk-dots'), h=q('.walk-h'), t=q('.walk-t'), sn=q('.walk-step'), av=q('.walk-av'), opts=q('.walk-opts'), hint=q('.walk-hint'), end=q('.walk-end'), prev=q('.walk-prev'), next=q('.walk-next'), tt=q('#walk-title'), bub=q('.walk-side .fd-bubble');
   // 「…」로 묶은 이름(단추·알림 이름)은 줄 중간에서 끊지 않는다(2026-12-27 유은님 줄바꿈 기준)
-  (function(){ var busy2=false; function kq(){ if(busy2||h.querySelector('span')) return; var tx=h.textContent; if(tx.indexOf('「')<0) return; busy2=true; h.innerHTML=tx.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}).replace(/「[^」]{1,30}」[을를이가은는의에과와도로]?/g,function(m){return '<span style="white-space:nowrap">'+m+'</span>';}); busy2=false; }
+  (function(){ var busy2=false; function kq(){ if(busy2||h.querySelector('span')) return; var tx=h.textContent; if(tx.indexOf('왼쪽 메뉴')>=0&&ui.querySelector('.mk-side')&&getComputedStyle(ui.querySelector('.mk-side')).flexDirection==='row'){ tx=tx.replace('왼쪽 메뉴','위쪽 메뉴'); if(tx.indexOf('「')<0){ busy2=true; h.textContent=tx; busy2=false; return; } } if(tx.indexOf('「')<0) return; busy2=true; h.innerHTML=tx.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}).replace(/「[^」]{1,30}」[을를이가은는의에과와도로]?/g,function(m){return '<span style="white-space:nowrap">'+m+'</span>';}); busy2=false; }
     if(window.MutationObserver) new MutationObserver(kq).observe(h,{childList:true,characterData:true,subtree:true}); })();
   function esc(s){ return String(s||'').replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function kind(s){ return s.ui?'ui':(s.hot?'tap':(s.q?'quiz':'view')); }
@@ -3861,7 +3873,8 @@ WALK_JS = r"""(function(){
       else { opts.hidden=false; opts.innerHTML=s.q.opts.map(function(o,j){ return '<button type="button" class="btn ghost sm" data-o="'+j+'">'+esc(o)+'</button>'; }).join(''); } }
     end.hidden=true; next.hidden=false; prev.disabled=(i===0); place(); if(!keepUi&&!open) setTimeout(showGoal,120); }
   // 미션이 시작되면 눌러야 할 곳이 체험 화면 안에 보이도록 그 자리까지 내려 준다(휴대폰에서 잘리지 않게, 2026-12-27 유은님)
-  function showGoal(){ var st=D[cur].steps[i]; if(!st) return; var el=st.ui?goalEl():(hot.hidden?null:hot); if(!el) return; var sc=el.parentElement; while(sc&&sc!==shot){ var oy=getComputedStyle(sc).overflowY; if((oy==='auto'||oy==='scroll')&&sc.scrollHeight>sc.clientHeight+1) break; sc=sc.parentElement; } if(!sc) sc=shot; var sr=sc.getBoundingClientRect(), gr=el.getBoundingClientRect(), d=gr.bottom-(sr.bottom-14); if(d>0) sc.scrollTop+=Math.max(0,Math.min(d, gr.top-sr.top-14)); }
+  function showGoal(){ var st=D[cur].steps[i]; if(!st) return; var el=st.ui?goalEl():(hot.hidden?null:hot); if(!el) return; var sc=el.parentElement; while(sc&&sc!==shot){ var oy=getComputedStyle(sc).overflowY; if((oy==='auto'||oy==='scroll')&&sc.scrollHeight>sc.clientHeight+1) break; sc=sc.parentElement; } var hs=el.closest('.mk-side'); if(hs&&hs.scrollWidth>hs.clientWidth) hs.scrollLeft=Math.max(0,el.offsetLeft-(hs.clientWidth-el.offsetWidth)/2); if(!sc) sc=shot; var sr=sc.getBoundingClientRect(), gr=el.getBoundingClientRect(), d=gr.bottom-(sr.bottom-14); if(d>0) sc.scrollTop+=Math.max(0,Math.min(d, gr.top-sr.top-14));
+    var hx=el.parentElement; while(hx&&hx!==shot){ var ox=getComputedStyle(hx).overflowX; if((ox==='auto'||ox==='scroll')&&hx.scrollWidth>hx.clientWidth+1&&!hx.classList.contains('mk-side')) break; hx=hx.parentElement; } if(hx&&hx!==shot){ var hr=hx.getBoundingClientRect(), g2=el.getBoundingClientRect(), dx=g2.right-(hr.right-10); if(dx>0) hx.scrollLeft+=Math.max(0,Math.min(dx, g2.left-hr.left-10)); } }
   function fin(keep){ var z=S[i]; z.ok=true; z.star=!z.hint&&!z.miss; keepUi=!!keep; render(); keepUi=false; if(!ui.contains(document.activeElement)) next.focus(); }
   function solve(){ var s=D[cur].steps[i], z=S[i]; if(z.ok||busy) return;
     if(s.type){ busy=true; var k=0; typ.textContent=''; typ.hidden=false; shot.classList.remove('hinted'); tmr=setInterval(function(){ k++; typ.textContent=s.type.slice(0,k); if(k>=s.type.length){ clearInterval(tmr); setTimeout(function(){ fin(); }, 700); } }, 45); }
@@ -3894,7 +3907,7 @@ WALK_JS = r"""(function(){
     if(si.hasAttribute('data-goal')&&S[i]&&!S[i].ok){ clearTimeout(tmr2); if(v) tmr2=setTimeout(function(){ fin(true); },900); } });
   function uiClick(e){ if(busy) return; var gg=e.target.closest('[data-go]'); if(gg){ i=+gg.getAttribute('data-go'); render(); return; } var tg=e.target.closest('[data-tg]'); if(tg){ var ton=tg.classList.toggle('on'), sm=tg.querySelector('small'); if(sm) sm.textContent=ton?'ON':'OFF'; return; }
     var fl=e.target.closest('[data-fill]'); if(fl){ var f=ui.querySelector('form[data-form]'), inp=f&&f.querySelector('[data-in]'); if(inp){ inp.value=fl.getAttribute('data-fill'); inp.focus(); } return; }
-    var el=e.target.closest('[data-on],[data-filter],[data-set],[data-show],[data-hide],[data-step],[data-check],[data-req],[data-allon],[data-clear],[data-goal]'); if(el&&ui.contains(el)&&el.tagName!=='FORM'&&!el.matches('input,textarea,select,label,canvas')) act(el,null); }
+    var el=e.target.closest('[data-on],[data-filter],[data-set],[data-show],[data-hide],[data-step],[data-check],[data-req],[data-allon],[data-clear],[data-goal]'); if(el&&ui.contains(el)&&el.tagName!=='FORM'&&!el.matches('input,textarea,select,label,canvas')){ act(el,null); if(S[i]&&!S[i].ok) setTimeout(showGoal,80); } }
   // 손글씨 칸: canvas[data-draw] 에 손가락·마우스로 그린다(목표면 조금 그렸을 때 성공)
   var pen=null;
   ui.addEventListener('pointerdown',function(e){ var c=e.target.closest('canvas[data-draw]'); if(!c) return; e.preventDefault(); var r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(!c._ok){ c.width=r.width*d; c.height=r.height*d; c._ok=true; c._len=0; }
