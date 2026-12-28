@@ -1903,7 +1903,7 @@ CSS = CSS + r"""
 @media (min-width: 1025px) { .mega-col li a { font-size: 14px; padding: 5px 0; } .mega-col ul ul a { font-size: 13px; padding: 3px 0; } .mega-col li.feat > a { font-size: 14px; } }
 """
 CSS = CSS + r"""
-.cl { display: inline-block; }   /* 쉼표 단위 줄바꿈: 덩어리 안에서는 되도록 끊지 않음 */
+.cl { display: inline-block; } .cl-s { display: block; text-wrap: balance; } .cl-s .cl { display: inline; } @media (min-width: 601px) { .cl-s .cl { display: inline-block; } }   /* 쉼표 단위 줄바꿈: 덩어리 안에서는 되도록 끊지 않음 */
 """
 CSS = CSS + r"""
 /* 게시글 목록 줄맞춤 (2026-12-27 유은님): 제목이 두 줄이 되면 둘째 줄도 제목 첫 글자 세로선에서 시작. 요약 줄은 왼쪽 끝 */
@@ -1959,6 +1959,15 @@ CSS = CSS + r"""
   .mk-side:has([data-goal]) span.mk-nav { display: none; }
   .mk-tbl { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; } .mk-tbl th, .mk-tbl td { white-space: nowrap; }
 }
+"""
+CSS = CSS + r"""
+/* 펼침 메뉴 강조 항목(2026-12-28 유은님 「눈에 잘 안 띄고 촌스러워」): 옅은 바탕 대신 진한 색을 채운 단추로 또렷하게 */
+.mega-col li.feat > a, .mnav .msub > a.feat { background: #1E3F8F !important; color: #fff !important; border-radius: 10px; box-shadow: 0 1px 2px rgba(15,30,61,.18); }
+.mega-col li.feat.mkt > a, .mnav .msub > a.feat.mkt { background: #0F766E !important; }
+.mega-col li.feat > a:hover, .mega-col li.feat > a:focus-visible, .mnav .msub > a.feat:hover { background: #162F6B !important; }
+.mega-col li.feat.mkt > a:hover, .mega-col li.feat.mkt > a:focus-visible, .mnav .msub > a.feat.mkt:hover { background: #0B5A54 !important; }
+.mega-col li.feat .mtag, .mnav .msub > a.feat .mtag { background: rgba(255,255,255,.18) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.45); }
+.mega-intro a.more.feat.mkt, .mega-intro a.more.mkt { color: #0F766E; }
 """
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
@@ -2151,6 +2160,7 @@ def _join_words(t, en=False):
         t = re.sub(r'(?<=\d) (?=(?:universities|companies|services|courses|semester|course|service)\b)', '\u00a0', t)
         t = re.sub(r'\(([A-Za-z-]+) ([A-Za-z-]+)\)', lambda m: '(' + m.group(1) + '\u00a0' + m.group(2) + ')', t)   # (HAI Ecosystems)
     t = t.replace('·', WJ + '·' + WJ)                                   # 대학·기관
+    if not en: t = re.sub(r'(?<![A-Za-z])AI (?=(?:튜터|시대|교육|서비스|활용|리터러시|기반|에듀테크|교수|학습|윤리|도구)(?![A-Za-z]))', 'AI\u00a0', t)   # 「AI 튜터」처럼 붙여 읽는 말은 한 덩어리(2026-12-28)
     t = re.sub(r'(?<=[A-Za-z0-9가-힣])-(?=[A-Za-z0-9가-힣])', WJ + '-' + WJ, t)         # HAI-AI, K-에듀테크
     t = t.replace('\u2026', WJ + '\u2026' + WJ)                                          # 출범…AI
     t = re.sub(r'(?<=[▲■●◆▶※])\s*', WJ, t)                                               # ▲항목              # HAI-AI, K-University
@@ -2176,13 +2186,33 @@ def _cl_balanced(t):
     opens = re.findall(r'<([a-z0-9]+)(?:\s[^>]*)?>', t); closes = re.findall(r'</([a-z0-9]+)>', t)
     opens = [o for o in opens if o not in ('br', 'img', 'wbr')]
     return sorted(opens) == sorted(closes)
+# 줄바꿈(2026-12-28 유은님 「줄바꿈 원칙대로」): ① 문장이 여럿이면 문장마다 줄을 바꾼다 ② 긴 문장은 이어 주는 말(~며, ~고, ~서, 등) 뒤 쉼표에서만 바꾼다.
+#   「AI와 정보, 지능을」처럼 낱말을 나열하는 쉼표에서는 끊지 않는다
+_CL_SENT = re.compile(r'(?<=[다요]\.)\s+(?=\S)')
+_CL_CLAUSE = re.compile(r'(며|고|서|면|등|지만|는데|어|아|여|해|도|니|든|나)$')
+def _cl_plain(x): return re.sub(r'<[^>]+>', '', x)
+def _cl_sentence(x):
+    if len(_cl_plain(x)) < 34 or ', ' not in x: return x
+    parts = x.split(', ')
+    if not all(_cl_balanced(p) for p in parts): return x
+    out, cur = [], parts[0]
+    for nx in parts[1:]:
+        left = _cl_plain(cur).strip()
+        if _CL_CLAUSE.search(left) and len(left) >= 8 and len(_cl_plain(nx)) >= 8:
+            out.append(cur + ','); cur = nx
+        else:
+            cur = cur + ', ' + nx
+    out.append(cur)
+    return x if len(out) < 2 else ' '.join(f'<span class="cl">{y}</span>' for y in out)
 def comma_lines(html_):
     def rep(m):
         open_, inner, close = m.group(1), m.group(3), m.group(4)
-        if '<br' in inner or 'class="cl"' in inner or ', ' not in inner: return m.group(0)
-        parts = inner.split(', ')
-        if len(parts) < 2 or not all(_cl_balanced(x) for x in parts): return m.group(0)
-        return open_ + ' '.join(f'<span class="cl">{x}{"," if i < len(parts) - 1 else ""}</span>' for i, x in enumerate(parts)) + close
+        if '<br' in inner or 'class="cl"' in inner: return m.group(0)
+        sents = _CL_SENT.split(inner.strip())
+        if len(sents) > 1 and all(_cl_balanced(x) for x in sents):
+            return open_ + ' '.join(f'<span class="cl cl-s">{_cl_sentence(x)}</span>' for x in sents) + close
+        y = _cl_sentence(inner)
+        return m.group(0) if y == inner else open_ + y + close
     return _CL_TAG.sub(rep, html_)
 
 def nb(html_, en=False):
