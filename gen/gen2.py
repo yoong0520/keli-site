@@ -3341,7 +3341,37 @@ def page_archive():
 '''
     write('archive.html', '아카이브 · KELI', body)
 
+# 분류 안 묶음(2026-12-28 유은님): 기술 동향·연구를 인사이트처럼 자료 종류별로 나눠 본다. archive.json 의 "sub" 가 있으면 그것을, 없으면 제목으로 정한다
+ARCH_SUBS = {'trend': [
+    ('monthly', '월간 솔루션 분석 보고서', '매달 에듀테크 도구 하나를 골라, 기능과 수업 활용을 분석합니다.'),
+    ('research', '연구 보고서', '대학 AI 교육의 수요와 운영 모델을 분석한 연구 보고서입니다.'),
+    ('paper', '학술 논문', 'KELI 사무국 연구진이 학술지에 발표한 논문입니다.')]}
+def arch_sub(a):
+    if a.get('sub'): return a['sub']
+    t = a.get('title', '')
+    if t.startswith('월간 에듀테크 솔루션 분석 보고서'): return 'monthly'
+    if a.get('id') == 'ai-literacy-paper' or t.startswith('[논문]') or a.get('kind') == 'paper': return 'paper'
+    return 'research'
+CSS = CSS + r"""
+.list [hidden] { display: none !important; }
+.ins-ser.arc-ser { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; } .ins-ser.arc-ser a { padding: 22px; } .ins-ser.arc-ser b { font-size: 18px; } .ins-ser a[data-tabgo] { cursor: pointer; } .ins-ser a[data-tabgo].on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+"""
 def page_archive_cat(key, label, items, row):
+    subs = [(k, l, d) for k, l, d in ARCH_SUBS.get(key, []) if any(arch_sub(a) == k for a in items)]
+    if subs:
+        rows = ''.join(row(a).replace('<a class="li"', f'<a class="li" data-key="{arch_sub(a)}"', 1) for a in items)
+        cards = ''.join(f'<a href="#list" data-tabgo="arc|{k}"><small>{sum(1 for a in items if arch_sub(a) == k)}건</small><b>{E(l)}</b><span class="muted">{E(d)}</span></a>' for k, l, d in subs)
+        body = crumb(('archive.html', '아카이브'), (None, label)) + f'''
+<section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">아카이브</span><h1>{E(label)}.</h1><p class="lead">{E(ARCH_CAT_LEAD.get(key, ''))}</p></div></section>
+<section class="sec" style="padding-top:0;padding-bottom:48px"><div class="wrap narrow" style="max-width:900px"><h2 style="font-size:24px;margin-bottom:16px">자료 종류</h2><div class="ins-ser arc-ser">{cards}</div></div></section>
+<section class="sec" style="padding-top:0" id="list"><div class="wrap narrow" style="max-width:900px">
+<div class="row" style="margin-bottom:16px"><h2 style="font-size:24px">전체 자료 <span class="muted small" data-count="arc">{len(items)}개</span></h2>{tabs('arc', [(k, l.replace('솔루션 분석 ', '')) for k, l, d in subs])}</div><div class="list" data-items="arc">{rows}</div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px"><p class="note">자료는 새 창 또는 자료 페이지에서 열립니다. 다른 분류: {' · '.join(f'<a href="archive-{k}.html">{l}</a>' for k, l in ARCH_CATS if k != key)}</p></div></section>
+<script>document.querySelectorAll('[data-tabgo]').forEach(function(a){{ a.addEventListener('click',function(){{ var p=a.getAttribute('data-tabgo').split('|'), b=document.querySelector('[data-tabs="'+p[0]+'"] .tab[data-val="'+p[1]+'"]'); if(b) b.click(); document.querySelectorAll('[data-tabgo]').forEach(function(x){{ x.classList.toggle('on',x===a); }}); }}); }}); document.querySelectorAll('[data-tabs="arc"] .tab').forEach(function(t){{ t.addEventListener('click',function(){{ var v=t.getAttribute('data-val'); document.querySelectorAll('[data-tabgo]').forEach(function(x){{ x.classList.toggle('on',x.getAttribute('data-tabgo')==='arc|'+v); }}); }}); }});</script>
+'''
+        write(f'archive-{key}.html', f'{label} · KELI 아카이브', body)
+        return
     rows = ''.join(row(a) for a in items) if items else '<p class="muted" style="padding:20px 4px;border-bottom:1px solid var(--line)">아직 등록된 자료가 없습니다.</p>'
     body = crumb(('archive.html', '아카이브'), (None, label)) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:40px"><div class="wrap"><span class="eyebrow">아카이브</span><h1>{E(label)}.</h1><p class="lead">{E(ARCH_CAT_LEAD.get(key, ''))}</p></div></section>
