@@ -1142,6 +1142,9 @@ JS = r"""
     var h=''; try{ h=decodeURIComponent(location.hash.replace('#','')); }catch(e){ h=location.hash.replace('#',''); }
     if(h && qs('.tab[data-val="'+h+'"]',bar)) init=h;
     apply(init);
+    // 같은 페이지에서 메뉴의 하위 항목(#분류)을 눌러도 그 분류로 바꾸고 목록으로 내려간다 (2026-12-29: 서비스 페이지에서 메뉴가 안 눌리는 것처럼 보이던 문제)
+    window.addEventListener('hashchange',function(){ var k=''; try{ k=decodeURIComponent(location.hash.replace('#','')); }catch(e){ k=location.hash.replace('#',''); }
+      if(k && qs('.tab[data-val="'+k+'"]',bar)){ apply(k); var y=bar.getBoundingClientRect().top+window.pageYOffset-110; window.scrollTo({top:Math.max(0,y),behavior:'smooth'}); } });
   });
   // 보도자료 출처 탭(뉴스레터): 전체 · 한림대학교(기본) · 한국대학신문 · 교수신문 · 주요 언론 (2026-12-07, 12-21 유은님 지시)
   (function(){
@@ -1449,6 +1452,8 @@ JS = r"""
     hdr.addEventListener('focusout', function(e){ if(!hdr.contains(e.relatedTarget)) close(); });
     document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeNow(); });
     document.addEventListener('click', function(e){ if(!hdr.contains(e.target)) closeNow(); });
+    // 메가 메뉴 항목을 누르면 바로 닫는다(같은 페이지 안 이동일 때 메뉴가 열린 채 남아 눌리지 않은 것처럼 보이던 문제, 2026-12-29)
+    mega.addEventListener('click', function(e){ var a=e.target.closest('a'); if(a){ closeNow(); if(a.blur) a.blur(); } });
   })();
   // home hero: 점 파도 (prefers-reduced-motion이면 정지 화면 한 장만)
   (function(){
@@ -3083,7 +3088,7 @@ def svc_source_note():
         n = len([x for x in SERVICES if x.get('portal_id')])
         return (f'서비스 목록·분류·운영 상태·한 줄 설명·주소·로고·데모 영상·매뉴얼은 <a href="{PORTAL_DEMOS}" target="_blank" rel="noopener">한림 AI 교육 포털</a>에 등록된 정보를 '
                 f'그대로 가져옵니다(매일 새벽 자동 갱신, <span data-svc-date>{E((SVC_LIVE or {}).get("fetched_at", ""))}</span> 기준 {n}개). '
-                f'KELI와 통합 포털(HAI-AI)은 플랫폼 자체라 사무국이 직접 관리합니다.')
+                f'포털에 없는 HAI-Korean은 사무국이 받은 소개 자료로 더했고, 한림대학교가 개발하지 않은 외부 서비스는 목록에서 뺐습니다.')
     return 'KELI Marketplace 등재 기준 목록입니다.'
 
 def page_services():
