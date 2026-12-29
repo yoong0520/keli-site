@@ -1996,6 +1996,24 @@ CSS = CSS + r"""
 CSS = CSS + r"""
 .walk-grp.grp-h { margin: 0 0 20px; padding-bottom: 8px; }
 """
+CSS = CSS + r"""
+/* 행사 상세: 보도자료가 아닌 행사 안내형(2026-12-29) */
+.ev-card { display: flex; gap: 28px; align-items: stretch; padding: 26px 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+.ev-date { flex: none; width: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 16px; background: #1E3F8F; color: #fff; padding: 16px 8px; }
+.ev-date .y { font-size: 14px; opacity: .8; font-weight: 600; } .ev-date b { font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; } .ev-date .w { font-size: 15px; font-weight: 700; opacity: .92; }
+.ev-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; justify-content: center; }
+.ev-info dl { display: grid; grid-template-columns: 88px 1fr; gap: 8px 16px; margin: 0; font-size: 16px; }
+.ev-info dt { color: var(--muted); font-weight: 600; } .ev-info dd { margin: 0; font-weight: 600; color: var(--fg); word-break: keep-all; }
+.ev-pts { margin-top: 28px; } .ev-pts h2 { font-size: 22px; margin: 0 0 12px; }
+.ev-pts ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ev-pts li { position: relative; padding: 18px 18px 18px 50px; border: 1px solid var(--line); border-radius: 16px; background: #F5F7FB; font-weight: 600; line-height: 1.5; word-break: keep-all; text-wrap: pretty; }
+.ev-pts li::before { content: ""; position: absolute; left: 18px; top: 20px; width: 20px; height: 20px; border-radius: 50%; background: #1E3F8F url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat; }
+.ev-gal { margin-top: 28px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .ev-gal.one { grid-template-columns: 1fr; }
+.ev-gal figure { margin: 0; } .ev-gal img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 14px; } .ev-gal.one img { aspect-ratio: 16 / 9; }
+.ev-gal figcaption { margin-top: 6px; font-size: 14px; color: var(--muted); text-align: center; }
+.ev-more { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 16px; } .ev-more summary { cursor: pointer; font-weight: 700; color: #1E3F8F; list-style: none; } .ev-more summary::-webkit-details-marker { display: none; } .ev-more summary::after { content: " ▾"; } .ev-more[open] summary::after { content: " ▴"; } .ev-more .art { margin-top: 16px; }
+@media (max-width: 640px) { .ev-card { flex-direction: column; gap: 16px; padding: 18px; } .ev-date { width: auto; flex-direction: row; gap: 10px; padding: 12px; } .ev-date b { font-size: 24px; } .ev-info dl { grid-template-columns: 76px 1fr; font-size: 15px; } .ev-pts ul { grid-template-columns: 1fr; } .ev-gal { grid-template-columns: 1fr; } }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -3697,6 +3715,7 @@ def title_nb(t):
     """제목 속 「낱말(약어)」을 한 덩어리로 묶어 괄호가 다음 줄로 떨어지지 않게 한다"""
     return re.sub(r'(\S+\([^()\s]{1,20}\))', r'<span style="white-space:nowrap">\1</span>', E(t))
 
+EV_FACTS = {k: v for k, v in _load_json(os.path.join(CONTENT, 'event_facts.json'), {}).items() if isinstance(v, dict)}
 def page_feed_event(it):
     k, t = ev_status(it)
     posted = it.get('posted') or (it.get('start') or '')[:10].replace('-', '.')
@@ -3708,20 +3727,34 @@ def page_feed_event(it):
     # 이 행사 페이지를 '관련 페이지'로 둔 공지(행사 사진·결과 보고 등)를 자동으로 잇는다
     rel = ''.join(f'<a class="li" href="notice-{n["id"]}.html"><span><span class="badge" style="margin-right:8px">{E(n["cat"])}</span><span class="t">{E(n["title"])}</span></span><span class="d">{E(n.get("date", ""))}</span></a>' for n in NOTICES if (n.get('link') or '') == ev_href(it))
     related = f'<div class="head" style="margin-top:40px"><h2>관련 소식.</h2></div><div class="list">{rel}</div>' if rel else ''
+    fx = EV_FACTS.get(str(it['id'])) or {}
+    _st = it.get('start') or ''
+    _wd = re.search(r'\(([월화수목금토일])\)', it.get('when') or '')
+    tile = (f'<div class="ev-date"><span class="y">{_st[:4]}</span><b>{int(_st[5:7])}. {int(_st[8:10])}.</b><span class="w">{_wd.group(1) + "요일" if _wd else ""}</span></div>') if len(_st) >= 10 else ''
+    _when = re.sub(r'^\d{4}\.\d{1,2}\.\d{1,2}\([^)]*\)\s*', '', it.get('when') or '') if ' ~ ' not in (it.get('when') or '') else (it.get('when') or '')
+    places = [x.strip() for x in (it.get('place') or '').split(' / ') if x.strip()]
+    rows = (f'<dt>시간</dt><dd>{E(_when)}</dd>' if _when else '') + (f'<dt>장소</dt><dd>{"<br>".join(E(x) for x in places)}</dd>' if places else '') + (f'<dt>함께한 곳</dt><dd>{E(fx["who"])}</dd>' if fx.get('who') else '') + (f'<dt>형태</dt><dd>{E(fx["kind"])}</dd>' if fx.get('kind') else '')
+    pts = ''.join(f'<li>{E(x)}</li>' for x in fx.get('points') or [])
+    _photos = it.get('photos') or [{'src': m, 'caption': ''} for m in re.findall(r'<img src="([^"]+)"', it.get('body_html') or '')] or ([{'src': it['thumb'], 'caption': ''}] if it.get('thumb') else [])
+    gal = ''.join(f'<figure><img src="{E(ph["src"])}" alt="{E(ph.get("caption") or it["title"])}" loading="lazy">' + (f'<figcaption>{E(ph["caption"])}</figcaption>' if ph.get('caption') else '') + '</figure>' for ph in _photos[:4])
+    one = fx.get('one') or (it.get('summary') or '')
     body = crumb(('news.html', '소식'), ('events.html', '행사'), (None, it['title'])) + f'''
-<section class="hero" style="padding-top:40px;padding-bottom:40px"><div class="wrap">
-<span class="eyebrow">{E((it.get("badges") or ["행사"])[0])}</span>
-<h1 data-fit="22" style="font-size:clamp(28px,3.6vw,48px)">{headline(it['title'])}</h1>{share_btn()}
-<div class="chips" style="flex-direction:column;align-items:center;gap:8px">{ev_badge(it)}<span class="chip">{E(it.get('when') or '')}</span>{''.join(f'<span class="chip">{E(x.strip())}</span>' for x in (it.get('place') or '').split(' / ') if x.strip())}</div>
+<section class="hero" style="padding-top:40px;padding-bottom:28px"><div class="wrap narrow" style="max-width:900px">
+<span class="eyebrow">KELI 행사{(" · " + E(fx["kind"])) if fx.get("kind") else ""}</span>
+<h1 data-fit="22" style="font-size:clamp(26px,3.4vw,42px)">{headline(it['title'])}</h1>{share_btn()}
+<p class="lead" style="margin-top:6px">{E(one)}</p>
 </div></section>
-<section class="sec" style="padding-top:16px"><div class="wrap narrow" style="max-width:900px">
-{''.join('<figure class="cover"><img src="' + E(ph["src"]) + '" alt="' + E(ph.get("caption") or it["title"]) + '"' + (' loading="lazy"' if i else '') + '>' + ('<figcaption class="cover-src">' + E(ph["caption"]) + '</figcaption>' if ph.get('caption') else '') + '</figure>' for i, ph in enumerate(it['photos'])) if it.get('photos') else ('<figure class="cover"><img src="' + it["thumb"] + '" alt="' + E(it["title"]) + ' 대표 사진">' + ('<figcaption class="cover-src">사진: 보도자료 <a href="' + it["thumb_from"]["href"] + '">「' + E(it["thumb_from"]["title"]) + '」</a></figcaption>' if it.get('thumb_from') else '') + '</figure>') if it.get('thumb') else ''}
-<dl class="kv"><dt>게시일</dt><dd>{E(posted)}</dd><dt>일시</dt><dd>{E(it.get('when') or '')}</dd><dt>장소</dt><dd>{E(it.get('place') or '')}</dd><dt>출처</dt><dd>AI교육확산센터 소식 · <a href="{it['url']}" target="_blank" rel="noopener">원문 보기</a></dd></dl>
-{body_html}
+<section class="sec" style="padding-top:0"><div class="wrap narrow" style="max-width:900px">
+<div class="ev-card">{tile}<div class="ev-info"><div class="ev-st">{ev_badge(it)}</div><dl>{rows}</dl></div></div>
+{('<div class="ev-pts"><h2>이런 자리였습니다</h2><ul>' + pts + '</ul></div>') if pts else ''}
+{('<div class="ev-gal' + (' one' if len(_photos[:4]) == 1 else '') + '">' + gal + '</div>') if gal else ''}
+<details class="ev-more"><summary>원문 전체 보기</summary>{body_html}<p class="note">출처: AI교육확산센터 소식 · <a href="{it['url']}" target="_blank" rel="noopener">원문 열기</a> · 게시일 {E(posted)}</p></details>
 {related}
 {('<div class="head" style="margin-top:40px"><h2>첨부파일.</h2></div><div class="list">' + files + '</div>') if files else ''}
 </div></section>
-<section class="sec alt"><div class="wrap narrow" style="max-width:900px">
+'''
+    if not closed:
+        body += f'''<section class="sec alt"><div class="wrap narrow" style="max-width:900px">
 <div class="head"><h2>참가 신청.</h2><p class="lead">{'이 행사는 접수가 마감되었습니다. 다음 행사에서는 같은 양식으로 신청합니다.' if closed else '아래 양식으로 신청하면 접수번호와 확인 메일을 받습니다.'}</p></div>
 <form class="form" data-demo="evt" novalidate>
 <div class="field"><label for="e-type">참가 대상</label><select id="e-type"{dis}><option>교원·교육관계자</option><option>기업·기관</option><option>정부·공공</option><option>학생</option></select></div>
@@ -3736,8 +3769,9 @@ def page_feed_event(it):
 <div class="done"><span>신청이 접수되었습니다. 접수번호 <code></code> · 확인 메일을 보내 드립니다. (시연 화면)</span></div>
 </form>
 </div></section>
-<section class="sec"><div class="wrap narrow" style="max-width:900px">
-<div class="row" style="margin-bottom:16px"><h2 style="font-size:28px">다른 행사</h2><a class="more" href="events.html">전체 보기</a></div><div class="list">{others}</div>
+'''
+    body += f'''<section class="sec alt"><div class="wrap narrow" style="max-width:900px">
+<div class="row" style="margin-bottom:16px"><h2 style="font-size:26px">다른 행사</h2><a class="more" href="events.html">전체 보기</a></div><div class="list">{others}</div>
 </div></section>
 '''
     write(ev_href(it), f'{it["title"]} · KELI', body)
