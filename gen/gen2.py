@@ -356,7 +356,7 @@ ARCH_CAT_LEAD = {c['key']: c.get('lead', '') for c in _cats('archive')}
 CSS = r"""
 /* 레이아웃: 1200px 컨테이너, 섹션 여백으로 구분, 흰 바탕·검정 글·KELI 블루 하나 */
 :root {
-  --bg: #ffffff; --bg2: #f5f5f7; --fg: #1d1d1f; --muted: #6e6e73; --line: #d2d2d7;
+  --bg: #ffffff; --bg2: #f5f5f7; --fg: #16181d; --muted: #4b5059; --line: #d2d2d7;
   --accent: #1E3F8F; --accent-fg: #ffffff; --pink: #ef8aa5; --ok: #1a6b30; --ok-bg: #e3f3e7; --soon: #7a5200; --soon-bg: #fff1cc;
   --s1: #1E3F8F; --s1-bg: #E8EDF8; --s2: #0e6b55; --s2-bg: #e1f4ee; --s3: #a14a00; --s3-bg: #fff0dc; --s4: #4b2fbf; --s4-bg: #ece8ff; --s5: #b02457; --s5-bg: #fde6ee; --s6: #3b6b10; --s6-bg: #ebf5df;
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
@@ -367,7 +367,7 @@ CSS = r"""
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 ::selection { background: #d7fd73; color: #111625; } ::-moz-selection { background: #d7fd73; color: #111625; } img::selection { background: rgba(215, 253, 115, .45); }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.75; -webkit-font-smoothing: antialiased; word-break: keep-all; overflow-wrap: break-word; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.75; -webkit-font-smoothing: auto; -moz-osx-font-smoothing: auto; text-rendering: optimizeLegibility; font-synthesis: none; word-break: keep-all; overflow-wrap: break-word; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent); text-decoration: none; }
@@ -1759,11 +1759,11 @@ CSS = CSS + r"""
 /* ===== 모던 정리 (2026. 12. 27. 유은님 「세련되고 모던하게」) =====
    원칙: 흰 바탕 + 가는 선(1px) 카드, 그림자는 마우스를 올릴 때만, 유리 효과·회색 덩어리 없앰,
    제목은 네이비, 강조는 KELI 파랑 하나, 분야 색은 서비스에만. 상단 메뉴 간격·분야 색·서비스 표지는 그대로 유지 */
-:root { --bg2: #F5F7FB; --line: #E3E8F0; --navy: #0F1E3D; --muted: #5B6475;
-  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
+:root { --bg2: #F5F7FB; --line: #E3E8F0; --navy: #0F1E3D; --muted: #475164;
+  --font: Pretendard, "Pretendard Variable", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; }
 body { color: #1F2937; letter-spacing: -0.003em; }
 h1, h2 { font-weight: 800; letter-spacing: -0.035em; }
-body { color: #1B2436; }
+body { color: #141B2A; }
 .sec.dark h1, .sec.dark h2, .sec.dark h3 { color: #fff; }
 .eyebrow { color: var(--accent); font-size: 14px; font-weight: 700; letter-spacing: .01em; }
 .sec.dark .eyebrow { color: #8FB6FF; }
@@ -2131,8 +2131,7 @@ def doc(fname, title, body, desc='한림대학교 KELI 플랫폼(K-University AI
 <meta name="color-scheme" content="light">
 <meta name="description" content="{E(desc)}">
 {seo_head(fname, title, desc)}
-<link rel="stylesheet" href="assets/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/fonts/pretendard-static/pretendard-static.css">
 <link rel="stylesheet" href="assets/site.css?v={CSS_V}">{'' if fname == 'admin.html' else STALE_JS}"""
     is_admin = fname == 'admin.html'
     inner = f"""{head_bits}
