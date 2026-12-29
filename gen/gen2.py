@@ -1577,7 +1577,7 @@ AREA_CSS = ''.join(f'[data-key="{k}"],[data-val="{k}"],.ac-{k}{{--ac:{c}}}' for 
 .svc[data-key] { border-top: 4px solid var(--ac, rgba(255,255,255,.8)); } .svc[data-key] .meta .k { display: inline-flex; align-items: center; gap: 6px; color: var(--ac, inherit); font-weight: 700; } .svc[data-key] .meta .k::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ac, transparent); }
 .svc-hero-chip { display: inline-flex; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--ac) 12%, #fff); border: 1px solid color-mix(in srgb, var(--ac) 40%, #fff); font-size: 14px; margin-bottom: 10px; }
 .walk-grp { border-bottom-color: var(--ac, var(--fg)) !important; } .walk-grp strong { color: var(--ac, var(--fg)); }
-.vid[style*="--ac"] { border-top: 4px solid var(--ac); } .try-card[style*="--ac"] { border-top: 4px solid var(--ac); }
+/* 데모 영상 카드 위 분야 색 선은 둥근 그림 위에 따로 떠 보여서 뺌(2026-12-29 유은님 지적). 분야는 카드 안 분야 칩으로 보여 줌 */ .try-card[style*="--ac"] { border-top: 4px solid var(--ac); }
 """
 _manual_live = (SVC_LIVE or {}).get('manual_stages') or {}
 MANUAL_STAGES = dict(MANUAL_STAGES_FIXED)
@@ -1992,6 +1992,9 @@ CSS = CSS + r"""
 .svc-hero { margin: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 40, 80, .12); }
 .svc-hero img { display: block; width: 100%; height: auto; }
 @media (max-width: 640px) { .svc-hero { border-radius: 14px; } }
+"""
+CSS = CSS + r"""
+.walk-grp.grp-h { margin: 0 0 20px; padding-bottom: 8px; }
 """
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
@@ -3791,7 +3794,7 @@ def page_demos():
         items = [d for d in DEMO_ITEMS if d.get('category') == cat]
         secs += f'''
 <section class="sec" style="padding-top:0"><div class="wrap">
-<div class="row" style="margin-bottom:16px"><h2 style="font-size:26px">{E(cat)}</h2><span class="muted small">{len(items)}건</span></div>
+<div class="walk-grp grp-h" style="--ac:{area_color(_area_key(cat))}"><strong>{E(cat)}</strong><span>{len(items)}개 서비스</span></div>
 <div class="grid g3 vids fgrid">{''.join(follow_card(d, 'demo') for d in items)}</div>
 </div></section>'''
     _c = (DRIVE_DEMOS.get('common') or [])
@@ -4064,7 +4067,7 @@ def page_experience():
     secs = ''
     for cat in DEMO_CATS:
         items = [d for d in DEMO_ITEMS if d.get('category') == cat]
-        secs += (f'<div class="row" style="margin:28px 0 14px"><h3 style="font-size:22px">{E(cat)}</h3><span class="muted small">{len(items)}건</span></div>'
+        secs += (f'<div class="walk-grp grp-h" style="--ac:{area_color(_area_key(cat))};margin-top:32px"><strong>{E(cat)}</strong><span>{len(items)}개 서비스</span></div>'
                  f'<div class="grid g3 vids fgrid">{"".join(follow_card(d) for d in items)}</div>')
     body = crumb(('services.html', 'HAI Ecosystems'), (None, 'HAI 체험관')) + f"""
 <section class="hero" style="padding-top:48px;padding-bottom:36px"><div class="wrap"><span class="eyebrow">HAI Ecosystems · 체험관</span><h1>로그인 없이,<br>브라우저에서 바로 체험합니다.</h1>
