@@ -77,28 +77,37 @@ def parse_when(w):
     return start, end
 
 def parse_list(h):
+    """목록 카드 읽기. 2026-12 원본 사이트 개편 뒤로 제목 앞 [KELI]가 없어져서, 모든 카드를 읽고 KELI 글인지는 main()에서 가린다."""
     items = []
     for card in re.findall(r'<li class="StoryGrid_card__[^"]*">(.*?)</li>', h, flags=re.S):
-        m = re.search(r'href="(/news/stories/(\d+))">([^<]+)</a>', card)
+        m = re.search(r'<a[^>]*href="(/news/stories/(\d+))"[^>]*>(.*?)</a>', card, flags=re.S)
         if not m:
             continue
-        title = html.unescape(m.group(3)).strip()
-        if not title.startswith(PREFIX):
-            continue
+        title = text(re.sub(r'<!--.*?-->', '', m.group(3)))
         img = re.search(r'<img src="([^"]+)"', card)
-        dds = [text(x) for x in re.findall(r'<dd>(.*?)</dd>', card, flags=re.S)]
-        badges = [text(b) for b in re.findall(r'class="badge[^"]*">(.*?)</span>', card)]
+        dds = [text(x) for x in re.findall(r'<dd[^>]*>(.*?)</dd>', card, flags=re.S)]
+        badges = [text(b) for b in re.findall(r'<span class="(?:badge|StoryGrid_topic)[^"]*">(.*?)</span>', card, flags=re.S)]
+        t = title[len(PREFIX):].strip() if title.startswith(PREFIX) else title
+        src = img.group(1) if img else ''
+        if src.startswith('/'): src = BASE + src
         items.append({
             'id': int(m.group(2)),
             'title_raw': title,
-            'title': title[len(PREFIX):].strip(),
+            'title': t,
             'url': BASE + m.group(1),
             'badges': [b for b in badges if b not in ('새 글',)],
             'when': dds[0] if dds else '',
             'place': re.sub(r'^[●•·\-\s]+', '', dds[1]) if len(dds) > 1 else '',
-            'thumb': (BASE + img.group(1)) if img and img.group(1).startswith('/') else (img.group(1) if img else ''),
+            'thumb': src,
         })
     return items
+
+KELI_TOPICS = {'확산·협력'}
+def is_keli(it):
+    """KELI 행사: 제목이 [KELI]로 시작하거나 제목·본문에 KELI가 있거나, 분류가 확산·협력인 글"""
+    if it.get('title_raw', '').startswith(PREFIX): return True
+    if set(it.get('badges') or []) & KELI_TOPICS: return True
+    return 'KELI' in it.get('title', '') or 'KELI' in (it.get('summary') or '') or 'KELI' in (it.get('body_html') or '')
 
 def parse_detail(h, it):
     body = re.search(r'<main.*?</main>', h, flags=re.S)
@@ -107,6 +116,9 @@ def parse_detail(h, it):
     if m:
         it['posted'] = m.group(1).strip()
     i = s.find('class="PostView_body__')
+    if i < 0 and not globals().get('_diag_done'):
+        globals()['_diag_done'] = True
+        print('diag detail no PostView_body', it.get('url'), re.findall(r'class="([A-Za-z]+_[a-z]+__)', s)[:60], file=sys.stderr)
     j = min([k for k in (s.find('PostView_files__', i), s.find('PostView_adjacent__', i), s.find('PostView_actions__', i)) if k > 0] or [len(s)])
     if i > 0:
         inner = s[i:j]
@@ -145,6 +157,15 @@ def main():
                     seen.add(g['id']); items.append(g)
             if len(re.findall(r'<li class="StoryGrid_card__', h)) < 5:
                 break
+        cand = items
+        from media import localize
+        for it in cand:
+            try:
+                parse_detail(get(it['url']), it)
+            except Exception as e:  # 상세 실패는 목록 정보만으로 진행
+                print('detail failed', it['url'], e, file=sys.stderr)
+        items = [it for it in cand if is_keli(it)]
+        print('candidates', [(c['id'], c['title'][:30], c.get('badges'), is_keli(c)) for c in cand], file=sys.stderr)
         if not items:
             try:   # 진단: 원본 사이트 구조가 바뀌었는지 로그로 남긴다(2026-12-29)
                 h = get(LIST)
@@ -156,19 +177,14 @@ def main():
             except Exception as e2:
                 print('diag failed', e2, file=sys.stderr)
             raise RuntimeError('no [KELI] stories found')
-        from media import localize
         for it in items:
             if it.get('thumb'):
                 it['thumb_remote'] = it['thumb']
                 it['thumb'] = localize(it['thumb'], 'events', str(it['id']), referer=it['url']) or it['thumb']
-            try:
-                parse_detail(get(it['url']), it)
-            except Exception as e:  # 상세 실패는 목록 정보만으로 진행
-                print('detail failed', it['url'], e, file=sys.stderr)
             it['start'], it['end'] = parse_when(it.get('when', ''))
         items.sort(key=lambda x: x.get('start') or '', reverse=True)
         kst = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9)))
-        data = {'source': LIST, 'filter': f'제목이 {PREFIX}로 시작하는 글', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
+        data = {'source': LIST, 'filter': 'KELI 관련 글(제목·본문에 KELI, 또는 분류 확산·협력)', 'fetched_at': kst.strftime('%Y. %m. %d.').replace(' 0', ' '),
                 'fetched_iso': kst.isoformat(timespec='minutes'), 'count': len(items), 'items': items}
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         json.dump(data, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)

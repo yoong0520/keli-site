@@ -2504,7 +2504,7 @@ def ev_row(it):
 def ev_card(it):
     return f'<a class="card card-ev" href="{ev_href(it)}" data-ev="{it["id"]}">{ev_thumb(it, "card-thumb")}<div class="row"><span class="k">{E((it.get("badges") or ["행사"])[0])}</span>{ev_badge(it)}</div><h3>{E(it["title"])}</h3><p>{E(it.get("when") or "")}<br>{E(it.get("place") or "")}</p><span class="more">자세히 보기</span></a>'
 
-FEED_NOTE = f'AI교육확산센터 소식(aiadvcenter.csedu4all.com/news/stories) 중 제목이 [KELI]로 시작하는 글을 자동으로 가져옵니다. <span data-feed-date>{E(FEED.get("fetched_at", ""))}</span> 기준 {len(FEED_ITEMS)}건.'
+FEED_NOTE = f'AI교육확산센터 소식(aiadvcenter.csedu4all.com/news/stories) 중 KELI 관련 글(확산·협력 분류, 또는 제목·본문에 KELI가 있는 글)을 자동으로 가져옵니다. <span data-feed-date>{E(FEED.get("fetched_at", ""))}</span> 기준 {len(FEED_ITEMS)}건.'
 
 # ------------------------------------------------------------------ 뉴스레터: 한림대 보도자료 중 KELI·켈리 글 연동
 def _load_press():
