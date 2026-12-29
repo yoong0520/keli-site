@@ -146,6 +146,14 @@ def main():
             if len(re.findall(r'<li class="StoryGrid_card__', h)) < 5:
                 break
         if not items:
+            try:   # 진단: 원본 사이트 구조가 바뀌었는지 로그로 남긴다(2026-12-29)
+                h = get(LIST)
+                print('diag len', len(h), 'cards', len(re.findall(r'StoryGrid_card__', h)), file=sys.stderr)
+                print('diag links', re.findall(r'href="(/news/stories/\d+)"[^>]*>([^<]{0,80})', h)[:20], file=sys.stderr)
+                k = h.find('/news/stories/')
+                print('diag sample', h[max(0, k - 1500):k + 1500], file=sys.stderr)
+            except Exception as e2:
+                print('diag failed', e2, file=sys.stderr)
             raise RuntimeError('no [KELI] stories found')
         from media import localize
         for it in items:

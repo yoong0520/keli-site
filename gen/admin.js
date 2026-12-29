@@ -708,15 +708,15 @@
       var byDay = {}; (d.daily || []).forEach(function (r) { byDay[r.day] = r; });
       var series = []; for (var i = days - 1; i >= 0; i--) { var dt = new Date(Date.now() + 9 * 3600000 - i * 86400000).toISOString().slice(0, 10); var r = byDay[dt] || { pv: 0, uv: 0 }; series.push({ day: dt, pv: r.pv, uv: r.uv }); }
       function chart() {
-        var W = 920, H = 240, L = 40, R = 12, T = 12, B = 28, iw = W - L - R, ih = H - T - B; var max = Math.max(5, Math.max.apply(null, series.map(function (x) { return x.pv; })));
+        var W = 920, H = 270, L = 40, R = 12, T = 42, B = 28, iw = W - L - R, ih = H - T - B; var max = Math.max(5, Math.max.apply(null, series.map(function (x) { return x.pv; })));
         var step = max <= 10 ? 2 : max <= 50 ? 10 : max <= 100 ? 20 : max <= 500 ? 100 : max <= 1000 ? 200 : 500; var top = Math.ceil(max / step) * step; var y = function (v) { return T + ih - v / top * ih; };
         var bw = iw / series.length, g = Math.max(1, Math.min(6, bw * 0.3)); var out = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="날짜별 방문수와 방문자 수">';
         for (var v = 0; v <= top; v += step) out += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + '</text>';
         var every = days > 60 ? 15 : days > 20 ? 5 : 1;
         var bwid = Math.min(48, Math.max(1, bw - g));
-        series.forEach(function (p, i) { var x = L + i * bw; var h = p.pv / top * ih; out += '<rect class="bar" x="' + (x + (bw - bwid) / 2) + '" y="' + (T + ih - h) + '" width="' + bwid + '" height="' + h + '" rx="2"><title>' + p.day + ' · 방문 ' + p.pv + ' · 방문자 ' + p.uv + '</title></rect>'; if (i % every === 0 || i === series.length - 1) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + p.day.slice(5).replace('-', '/') + '</text>'; });
+        series.forEach(function (p, i) { var x = L + i * bw; var h = p.pv / top * ih; out += '<rect class="bar" x="' + (x + (bw - bwid) / 2) + '" y="' + (T + ih - h) + '" width="' + bwid + '" height="' + h + '" rx="2"><title>' + p.day + ' · 방문 ' + p.pv + ' · 방문자 ' + p.uv + '</title></rect>'; if (days <= 31 && bwid >= 14) out += '<text class="val" x="' + (x + bw / 2) + '" y="' + (T + ih - h - 6) + '" text-anchor="middle">' + fmt(p.pv) + '</text><text class="uval" x="' + (x + bw / 2) + '" y="' + (T + ih - h - 22) + '" text-anchor="middle">' + fmt(p.uv) + '명</text>'; if (i % every === 0 || i === series.length - 1) out += '<text x="' + (x + bw / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + p.day.slice(5).replace('-', '/') + '</text>'; });
         var pts = series.map(function (p, i) { return (L + i * bw + bw / 2).toFixed(1) + ',' + y(p.uv).toFixed(1); });
-        out += '<polyline class="line" points="' + pts.join(' ') + '"/>'; if (days <= 31) series.forEach(function (p, i) { out += '<circle class="dot" r="3" cx="' + (L + i * bw + bw / 2) + '" cy="' + y(p.uv) + '"><title>' + p.day + ' · 방문자 ' + p.uv + '</title></circle>'; });
+        out += '<polyline class="line" points="' + pts.join(' ') + '"/>'; if (days <= 31) series.forEach(function (p, i) { out += '<circle class="dot" r="3" cx="' + (L + i * bw + bw / 2) + '" cy="' + y(p.uv) + '"><title>' + p.day + ' · 방문자 ' + p.uv + '</title></circle>' ; });
         return out + '</svg>';
       }
       function refLabel(h) {
@@ -744,7 +744,7 @@
         '<div class="stat"><span class="k">하루 평균 방문</span><span class="num">' + fmt(Math.round((tot.pv || 0) / days)) + '</span><p>방문자당 ' + ((tot.uv ? (tot.pv / tot.uv) : 0).toFixed(1)) + '쪽 열람</p></div>' +
         '<div class="stat"><span class="k">오늘</span><span class="num">' + fmt((d.today || {}).pv) + '</span><p>방문자 ' + fmt((d.today || {}).uv) + ' · 최근 30분 ' + fmt(d.live) + '명</p></div>' +
         '</div>' +
-        '<div class="panel" style="margin-top:16px"><div class="ph"><div><h3>날짜별 방문</h3><p>막대는 방문수(페이지뷰), 선은 방문자 수입니다. 막대에 마우스를 올리면 숫자가 보입니다.</p></div></div><div class="legend"><span><i style="background:#0B5CFF"></i>방문수</span><span><i style="background:#F28C28;border-radius:50%"></i>방문자</span></div>' + chart() + '</div>' +
+        '<div class="panel" style="margin-top:16px"><div class="ph"><div><h3>날짜별 방문</h3><p>막대 위 남색 숫자는 방문수(페이지뷰), 주황 숫자는 방문자 수입니다. 선은 방문자 수의 흐름입니다.</p></div></div><div class="legend"><span><i style="background:#0B5CFF"></i>방문수</span><span><i style="background:#F28C28;border-radius:50%"></i>방문자</span></div>' + chart() + '</div>' +
         '<div class="grid2" style="margin-top:16px">' +
         '<div class="panel"><div class="ph"><div><h3>가장 많이 본 콘텐츠</h3><p>페이지별 방문수와 방문자 수입니다.</p></div></div>' + (pages ? '<table class="rank"><thead><tr><th>#</th><th>페이지</th><th style="text-align:right">방문</th><th style="text-align:right">방문자</th></tr></thead><tbody>' + pages + '</tbody></table>' : '<p class="small muted" style="margin:0">아직 기록이 없습니다.</p>') + '</div>' +
         '<div><div class="panel"><div class="ph"><div><h3>들어온 경로</h3><p>어디를 거쳐 들어왔는지입니다. "직접 입력"은 주소를 직접 치거나 즐겨찾기·메신저(카카오톡 등)에서 온 경우입니다.</p></div></div>' + bars(refRows, function (r) { return [r.k, r.h]; }, 12) + '</div>' +
