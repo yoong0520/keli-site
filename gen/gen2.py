@@ -1279,7 +1279,7 @@ JS = r"""
     }).catch(function(){}).then(function(){ return load('assets/stats.live.json'); }).then(function(l){
       if(l&&l.courses){ setStat('courses_live',l.courses); setStat('courses_date',l.fetched_at||''); if(!(manual&&manual.courses!=null&&manual.courses!=='')){ setStat('courses',l.courses); setStat('courses_note','한림 AI 교육 포털 '+(l.fetched_at||'')+' 기준'); } }
     }).catch(function(){}).then(function(){ return load('assets/services.live.json'); }).then(function(v){
-      if(v&&v.count&&!(manual&&manual.services!=null&&manual.services!=='')){ setStat('services',v.count); setStat('services_note','운영 중 '+(v.live_count||'')+' · 오픈 예정 '+(v.coming_count||'')+' · 포털 '+String(v.fetched_at||'').replace(/ /g,'\u00a0')+' 기준'); }
+      if(v&&v.count&&!(manual&&manual.services!=null&&manual.services!=='')){ var _it=hid('services', v.items||[]), _ex=window.KELI_SVC_EXTRA||[0,0], _n=_it.length+_ex[0], _l=_it.filter(function(i){ return i.status==='live'; }).length+_ex[1]; setStat('services',_n); setStat('services_note','운영 중 '+_l+' · 오픈 예정 '+(_n-_l)+' · 포털 '+String(v.fetched_at||'').replace(/ /g,'\u00a0')+' 기준'); }
     }).catch(function(){}).then(countUp);
   })();
   // 관리자가 숨긴 자동 연동 글(content/hidden.json → window.KELI_HIDDEN)은 다시 그릴 때도 뺀다
@@ -1550,6 +1550,8 @@ for _slug, _dd in SVC_DETAIL.items():
         for _k in ('one', 'head', 'desc', 'features', 'usage', 'stage', 'status', 'url', 'img'):
             if _dd.get(_k): _hit[_k] = _dd[_k]
         _hit['detail'] = _dd
+SVC_EXTRA = (sum(1 for x in SERVICES if (x.get('detail') or {}).get('extra') and x['slug'] not in PINNED),
+             sum(1 for x in SERVICES if (x.get('detail') or {}).get('extra') and x['slug'] not in PINNED and x.get('status') == 'live'))
 AREA_LABEL = {a[0]: a[1] for a in AREAS}
 AREA_EN = {a[0]: a[2] for a in AREAS}
 # AI 서비스 분야별 색 (2026-12-26 유은님 지시: 모든 화면에서 분야에 맞춘 색을 쓰고 서비스별 색을 통일)
@@ -1969,6 +1971,18 @@ CSS = CSS + r"""
 .mega-col li.feat .mtag, .mnav .msub > a.feat .mtag { background: rgba(255,255,255,.18) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.45); }
 .mega-intro a.more.feat.mkt, .mega-intro a.more.mkt { color: #0F766E; }
 """
+CSS = CSS + r"""
+.ins-h { font-size: 24px; text-align: center; margin: 0 0 20px; }
+.ins-vids { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px 18px; max-width: 1100px; margin: 0 auto; }
+.ins-vid { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.ins-vid video { width: 100%; aspect-ratio: 9 / 16; background: #0F1E3D; border-radius: 14px; display: block; object-fit: cover; }
+.ins-vid figcaption { display: flex; flex-direction: column; gap: 3px; text-align: center; }
+.ins-vid .n { font-size: 12px; font-weight: 800; color: #1E3F8F; letter-spacing: .04em; }
+.ins-vid b { font-size: 15px; line-height: 1.4; text-wrap: balance; word-break: keep-all; }
+.ins-vid small { font-size: 13px; color: var(--muted); word-break: keep-all; }
+@media (max-width: 980px) { .ins-vids { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .ins-vids { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .ins-vid b { font-size: 14.5px; } .ins-h { font-size: 21px; } }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -2119,7 +2133,7 @@ def doc(fname, title, body, desc='한림대학교 KELI 플랫폼(K-University AI
 </main>
 {'' if is_admin else (FOOTER_EN if fname == 'en.html' else FOOTER)}
 {'' if is_admin else app_tabbar(fname)}
-{'' if is_admin or not BOT.get('enabled', True) else chat_widget(fname)}<script>window.KELI_HIDDEN={json.dumps({k: [str(x) for x in HIDDEN.get(k, [])] for k in ('events', 'press', 'videos', 'unn', 'services')}, ensure_ascii=False)};window.KELI_API={json.dumps(((SITE_CFG.get('admin') or {}).get('api') or '').strip())};</script>
+{'' if is_admin or not BOT.get('enabled', True) else chat_widget(fname)}<script>window.KELI_HIDDEN={json.dumps({k: [str(x) for x in HIDDEN.get(k, [])] for k in ('events', 'press', 'videos', 'unn', 'services')}, ensure_ascii=False)};window.KELI_SVC_EXTRA={json.dumps(list(SVC_EXTRA))};window.KELI_API={json.dumps(((SITE_CFG.get('admin') or {}).get('api') or '').strip())};</script>
 <script src="assets/site.js?v={JS_V}"></script>{'<script src="assets/templates.js?v=' + ADMIN_V + '"></script><script src="assets/admin.js?v=' + ADMIN_V + '"></script>' if fname == 'admin.html' else ''}"""
     if not skeleton:
         return inner
@@ -2677,8 +2691,10 @@ def vbtn(name, v, cls='btn ghost sm', label=None):
 _portal_demo = {}
 for _d in DEMOS.get('items', []): _portal_demo.setdefault(_svc_n(_d['name']), _d)
 DEMO_ITEMS = []
+_HID_SVC_N = set(_svc_n(i['name']) for i in (SVC_LIVE or {}).get('items', []) if str(i.get('id')) in set(str(x) for x in HIDDEN.get('services', [])))
 for _d in DEMOS.get('items', []):
     if any(_svc_n(_d['name']) == _svc_n(x['name']) for x in DEMO_ITEMS): continue
+    if _svc_n(_d['name']) in _HID_SVC_N: continue   # 목록에서 뺀 서비스(외부 서비스)는 데모 영상에서도 뺀다
     _v = videos_for(_d['name'])
     DEMO_ITEMS.append(dict(_d, videos=_v, embed=(_v[0]['embed'] if _v else '')))   # 영상이 아직 없는 서비스도 '영상 준비 중'으로 보여 준다
 DEMO_CATS = []
@@ -2910,8 +2926,12 @@ def svc_stat():
     """홈 숫자 카드의 AI 교육 서비스 수: 사무국 입력값이 있으면 그 값, 없으면 포털 등록 서비스 수"""
     if STATS.get('services') not in (None, ''):
         return STATS['services'], '사무국 입력값'
-    if SVC_LIVE and SVC_LIVE.get('count'):
-        return SVC_LIVE['count'], f"운영 중 {SVC_LIVE.get('live_count', '')} · 오픈 예정 {SVC_LIVE.get('coming_count', '')} · 포털 {SVC_LIVE.get('fetched_at', '').replace(' ', chr(160))} 기준"
+    if SVC_LIVE and SVC_LIVE.get('count'):   # 숨긴 서비스(우리가 개발하지 않은 외부 서비스)는 빼고, 포털 밖 서비스(HAI-Korean 등)는 더함 (2026-12-29)
+        items = _not_hidden('services', SVC_LIVE['items'])
+        ex_n, ex_live = SVC_EXTRA
+        live = sum(1 for i in items if i.get('status') == 'live') + ex_live
+        n = len(items) + ex_n
+        return n, f"운영 중 {live} · 오픈 예정 {n - live} · 포털 {SVC_LIVE.get('fetched_at', '').replace(' ', chr(160))} 기준"
     return len(SERVICES), 'KELI Marketplace 등재 기준'
 
 def page_index():
@@ -4203,6 +4223,15 @@ def page_insight_post(x):
     wide = any(p['w'] > p['h'] for p in x.get('pages') or [])
     imgs = ''.join(f'<img src="{E(p["src"])}" width="{p["w"]}" height="{p["h"]}" alt="{E(x["title"])} ({k + 1}/{len(x.get("pages") or [])})" loading="{"eager" if k == 0 else "lazy"}">' for k, p in enumerate(x.get('pages') or []))
     links = ''.join(f'<a class="btn ghost sm" href="{E(l["url"])}" target="_blank" rel="noopener">{E(l["label"])}</a>' for l in x.get('links', []))
+    vids = x.get('videos') or []
+    vsec = ''
+    if vids:
+        vt = x.get('videos_title') or f'영상 {len(vids)}편'
+        figs = ''.join(f'<figure class="ins-vid"><video controls preload="none" playsinline poster="{E(v["poster"])}" controlsList="nodownload" title="{E(v["title"])}"><source src="{E(v["src"])}" type="video/mp4"></video>'
+                       f'<figcaption><span class="n">{k + 1:02d}</span><b>{E(v["title"])}</b><small>{E(v.get("who", ""))}</small></figcaption></figure>' for k, v in enumerate(vids))
+        vsec = (f'<section class="sec" id="videos" style="padding-top:8px"><div class="wrap"><h2 class="ins-h">{E(vt)}</h2>'
+                + (f'<p class="lead" style="text-align:center;max-width:820px;margin:0 auto 24px">{E(x["videos_lead"])}</p>' if x.get('videos_lead') else '') + f'<div class="ins-vids">{figs}</div></div></section>')
+        links = f'<a class="btn ghost sm" href="#videos">{E(vt)} 보기</a>' + links
     nav = (f'<a href="insight-{prv["id"]}.html"><small>이전 글</small>{E(prv["title"])}</a>' if prv else '<span></span>') + (f'<a class="nx" href="insight-{nxt["id"]}.html"><small>다음 글</small>{E(nxt["title"])}</a>' if nxt else '<span></span>')
     body = crumb(('news.html', '소식'), ('insight.html', '인사이트'), (f'insight-{x["series"]}.html', ser.get('short', '')), (None, x['title'])) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:24px"><div class="wrap narrow" style="max-width:900px">
@@ -4210,7 +4239,7 @@ def page_insight_post(x):
 <p class="lead" style="margin-top:4px">{E(x.get("lead", ""))}</p><p class="muted">{E(x["date"])} · {E(ser.get("org", ""))}</p>
 <div class="ins-acts"><a class="btn sm" href="{E(x["pdf"]["url"])}" target="_blank" rel="noopener">PDF 원본 보기</a><a class="btn ghost sm" href="{E(x["pdf"]["url"])}" download="{E(x["pdf"]["name"])}">내려받기 ({E(x["pdf"]["size"])})</a>{links}</div>
 </div></section>
-<section class="sec" style="padding-top:8px"><div class="wrap">
+{vsec}<section class="sec" style="padding-top:8px"><div class="wrap">{'<h2 class="ins-h">보고서 본문</h2>' if vids else ''}
 {f'<div class="ins-read{" wide" if wide else ""}">{imgs}</div>' if imgs else '<iframe class="pdf-frame" src="' + E(x['pdf']['url']) + '#view=FitH" title="' + E(x['title']) + '" loading="lazy"></iframe>'}
 <p class="note" style="max-width:900px;margin:0 auto">글자가 작게 보이면 「PDF 원본 보기」로 크게 볼 수 있습니다. 인용할 때는 출처({E(ser.get("name", ""))})를 밝혀 주세요.</p>
 </div></section>
@@ -4580,6 +4609,12 @@ def main():
         open(os.path.join(OUT, f'archive-{_o}.html'), 'w', encoding='utf-8').write(
             f'<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>인사이트로 옮겼습니다 · KELI</title>'
             f'<link rel="canonical" href="{_n}"><meta http-equiv="refresh" content="0; url={_n}"></head><body><p><a href="{_n}">인사이트로 옮겼습니다. 여기를 누르세요.</a></p></body></html>')
+    # 우리가 개발하지 않은 외부 서비스(HAI-GPT·SmartLEAD·LXP)는 목록에서 뺌(2026-12-29 유은님 지시). 옛 서비스 주소는 서비스 목록으로 넘긴다
+    for _sl in ('hai-gpt', 'smartlead', 'lxp'):
+        if not any(x['slug'] == _sl for x in SERVICES):
+            open(os.path.join(OUT, f'service-{_sl}.html'), 'w', encoding='utf-8').write(
+                '<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>AI 서비스 · KELI</title>'
+                '<link rel="canonical" href="services.html"><meta http-equiv="refresh" content="0; url=services.html"></head><body><p><a href="services.html">AI 서비스 목록으로 이동합니다.</a></p></body></html>')
     print('pages', len([f for f in os.listdir(OUT) if f.endswith('.html')]), 'sitemap urls', n)
 
 if __name__ == '__main__':

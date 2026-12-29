@@ -35,6 +35,148 @@
   ],
   "posts": [
     {
+      "id": "k125",
+      "series": "khigh",
+      "cat": "월례보고서",
+      "date": "2026.12.29",
+      "title": "[2026년 12월 월례보고서] AI 활용 학생 인터뷰 쇼츠 10편을 완성하고, 최종 연구비 집행 계획을 확정했다",
+      "lead": "광고홍보학과 학생 제작팀이 한림대학교 재학생 5명을 인터뷰해 쇼츠 10편을 완성했습니다. 12월 1일 예산 변경으로 1월까지의 연구비 집행 계획도 확정했습니다.",
+      "links": [],
+      "cover": "content/files/insight/k125/cover.jpg",
+      "pages": [
+        {
+          "src": "content/files/insight/k125/p01.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p02.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p03.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p04.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p05.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p06.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p07.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p08.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p09.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p10.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p11.jpg",
+          "w": 1100,
+          "h": 2000
+        },
+        {
+          "src": "content/files/insight/k125/p12.jpg",
+          "w": 1100,
+          "h": 153
+        }
+      ],
+      "pdf": {
+        "name": "K고등교육모델연구회_2026년_12월_월례보고서(최종본).pdf",
+        "url": "content/files/insight/k125/original.pdf",
+        "size": "2.7 MB"
+      },
+      "videos_title": "학생 인터뷰 영상 10편",
+      "videos_lead": "송영아 교수(광고홍보학과)의 지도로 학생 제작팀이 재학생 5명에게 같은 다섯 가지 질문을 했습니다.",
+      "videos": [
+        {
+          "src": "content/files/insight/k125/v01.mp4",
+          "poster": "content/files/insight/k125/v01.jpg",
+          "title": "내 생각이 들어간 과제엔 AI 금지",
+          "who": "강민수 · 미디어스쿨"
+        },
+        {
+          "src": "content/files/insight/k125/v02.mp4",
+          "poster": "content/files/insight/k125/v02.jpg",
+          "title": "AI는 내 개인 비서",
+          "who": "권오준 ① · AI의료융합전공"
+        },
+        {
+          "src": "content/files/insight/k125/v03.mp4",
+          "poster": "content/files/insight/k125/v03.jpg",
+          "title": "교수님 시점으로 봐 달라고 한다",
+          "who": "권오준 ② · AI의료융합전공"
+        },
+        {
+          "src": "content/files/insight/k125/v04.mp4",
+          "poster": "content/files/insight/k125/v04.jpg",
+          "title": "러시아어 단어는 AI 퀴즈로",
+          "who": "오수현 ① · 러시아학과"
+        },
+        {
+          "src": "content/files/insight/k125/v05.mp4",
+          "poster": "content/files/insight/k125/v05.jpg",
+          "title": "AI가 사라진다면?",
+          "who": "오수현 ② · 러시아학과"
+        },
+        {
+          "src": "content/files/insight/k125/v06.mp4",
+          "poster": "content/files/insight/k125/v06.jpg",
+          "title": "신세계였고, 허무했다",
+          "who": "임혜원 ① · 경영학과"
+        },
+        {
+          "src": "content/files/insight/k125/v07.mp4",
+          "poster": "content/files/insight/k125/v07.jpg",
+          "title": "프롬프트는 한 번에 길게",
+          "who": "임혜원 ② · 경영학과"
+        },
+        {
+          "src": "content/files/insight/k125/v08.mp4",
+          "poster": "content/files/insight/k125/v08.jpg",
+          "title": "AI가 갑이 되면 안 된다",
+          "who": "임혜원 ③ · 경영학과"
+        },
+        {
+          "src": "content/files/insight/k125/v09.mp4",
+          "poster": "content/files/insight/k125/v09.jpg",
+          "title": "출처는 링크로 받는다",
+          "who": "최아린 ① · 자연과학대학 자율전공"
+        },
+        {
+          "src": "content/files/insight/k125/v10.mp4",
+          "poster": "content/files/insight/k125/v10.jpg",
+          "title": "말 못 할 고민도 AI에게",
+          "who": "최아린 ② · 자연과학대학 자율전공"
+        }
+      ],
+      "published": true
+    },
+    {
       "id": "glocal-202611",
       "series": "glocal",
       "cat": "월간 보고서",
