@@ -3128,6 +3128,28 @@ def svc_detail_html(s):
                 + '</div>' + (f'<p class="note" style="margin-top:16px">{E(d["contact"])}. KELI 도입 문의는 사무국(033-248-3246, 3242, 3044 · contact@keliedu.org)으로 하셔도 됩니다.</p>' if d.get('contact') else '') + '</div></section>')
     return out
 
+SVC_CONTENTS = _load_json(os.path.join(OUT, 'content', 'service_contents.json'), {})
+CSS = CSS + r"""
+/* 서비스 상세: 담긴 교과목·콘텐츠(2026-12-29 유은님, 매뉴얼 기준) */
+.sc-box { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0; border: 1px solid var(--line); border-radius: 18px; background: #fff; overflow: hidden; }
+.sc-meta { padding: 28px; background: var(--bg2); display: flex; flex-direction: column; gap: 18px; border-right: 1px solid var(--line); }
+.sc-meta .k { display: block; font-size: 13px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.sc-meta p { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.55; color: var(--fg); } .sc-meta p.ex { font-size: 15px; font-weight: 500; }
+.sc-meta small { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: auto; }
+.sc-list { list-style: none; margin: 0; padding: 20px 28px; display: flex; flex-direction: column; }
+.sc-list li { position: relative; padding: 12px 0 12px 30px; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.6; } .sc-list li:last-child { border-bottom: 0; }
+.sc-list li::before { content: ""; position: absolute; left: 0; top: 17px; width: 18px; height: 18px; border-radius: 50%; background: var(--ac, var(--accent)); -webkit-mask: none; }
+.sc-list li::after { content: ""; position: absolute; left: 6px; top: 21px; width: 6px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+@media (max-width: 760px) { .sc-box { grid-template-columns: 1fr; } .sc-meta { border-right: 0; border-bottom: 1px solid var(--line); padding: 20px; } .sc-list { padding: 8px 20px; } .sc-list li { font-size: 14.5px; } .sc-meta p { font-size: 16px; } }
+"""
+def svc_contents_html(s):
+    c = SVC_CONTENTS.get(s['slug'])
+    if not c or not c.get('contents'): return ''
+    lis = ''.join(f'<li>{E(x)}</li>' for x in c['contents'])
+    ex = f'<div><span class="k">매뉴얼 속 예시</span><p class="ex">{E(c["example"])}</p></div>' if c.get('example') else ''
+    return (f'<section class="sec"><div class="wrap"><div class="head"><h2>담긴 교과목과 콘텐츠.</h2><p class="lead">이 서비스가 어떤 교과목에 쓰이고, 안에 어떤 콘텐츠가 담겨 있는지 사용 매뉴얼을 기준으로 정리했습니다.</p></div>'
+            f'<div class="sc-box" style="--ac:{area_color(s["area"])}"><div class="sc-meta"><div><span class="k">적용 교과목·분야</span><p>{E(c.get("subject", ""))}</p></div>{ex}<small>근거: {E(c.get("source", ""))}</small></div><ul class="sc-list">{lis}</ul></div></div></section>')
+
 def page_service(s):
     area = AREA_LABEL.get(s['area'], s['area'])
     if s.get('img') or s.get('icon'):
@@ -3178,7 +3200,7 @@ def page_service(s):
 </div>
 </div>
 </div></section>
-{('<section class="sec alt"><div class="wrap"><div class="head"><h2>핵심 기능.</h2>' + usage + '</div><div class="grid g3">' + feats + '</div></div></section>') if feats else ''}
+{svc_contents_html(s)}{('<section class="sec alt"><div class="wrap"><div class="head"><h2>핵심 기능.</h2>' + usage + '</div><div class="grid g3">' + feats + '</div></div></section>') if feats else ''}
 <section class="sec"><div class="wrap">
 <div class="head"><h2>수업의 어느 단계에서 쓰나요.</h2><p class="lead">설계부터 분석·개선까지 수업 6단계 중 이 서비스가 맡는 단계입니다.</p></div>
 <div class="stages">{stages}</div>
