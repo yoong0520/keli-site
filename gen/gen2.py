@@ -1988,6 +1988,11 @@ CSS = CSS + r"""
 @media (max-width: 980px) { .ins-vids { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .ins-vids { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 12px; } .ins-vid b { font-size: 14.5px; } .ins-h { font-size: 21px; } }
 """
+CSS = CSS + r"""
+.svc-hero { margin: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 10px 30px rgba(20, 40, 80, .12); }
+.svc-hero img { display: block; width: 100%; height: auto; }
+@media (max-width: 640px) { .svc-hero { border-radius: 14px; } }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -3177,7 +3182,10 @@ def svc_contents_html(s):
 
 def page_service(s):
     area = AREA_LABEL.get(s['area'], s['area'])
-    if s.get('img') or s.get('icon'):
+    _hero = f'content/files/svc-thumb/{s["slug"]}.jpg'   # 사무국이 만든 대표 그림(분야 색·이름·핵심 기능·체험판 화면, 2026-12-29 유은님 지시)
+    if os.path.exists(os.path.join(OUT, _hero)):
+        shot = f'<figure class="svc-hero"><img src="{_hero}?v=20261229" width="1280" height="880" alt="{E(s["name"])} 대표 그림: {E(walk_tag(s["name"]) or s.get("one", ""))}"></figure>'
+    elif s.get('img') or s.get('icon'):
         shot = f'<div class="svc" style="background:var(--bg2)">{svc_thumb(s, lazy=False)}</div>'
     else:
         shot = f'<div class="svc"><div class="thumb"><span class="word">{E(s["name"])}</span></div></div><p class="note" style="margin-top:8px">서비스 화면은 등록 예정입니다.</p>'
