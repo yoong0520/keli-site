@@ -2014,6 +2014,25 @@ CSS = CSS + r"""
 .ev-more { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 16px; } .ev-more summary { cursor: pointer; font-weight: 700; color: #1E3F8F; list-style: none; } .ev-more summary::-webkit-details-marker { display: none; } .ev-more summary::after { content: " ▾"; } .ev-more[open] summary::after { content: " ▴"; } .ev-more .art { margin-top: 16px; }
 @media (max-width: 640px) { .ev-card { flex-direction: column; gap: 16px; padding: 18px; } .ev-date { width: auto; flex-direction: row; gap: 10px; padding: 12px; } .ev-date b { font-size: 24px; } .ev-info dl { grid-template-columns: 76px 1fr; font-size: 15px; } .ev-pts ul { grid-template-columns: 1fr; } .ev-gal { grid-template-columns: 1fr; } }
 """
+CSS = CSS + r"""
+/* KELI 앱 화면: 안드로이드 설치 파일(APK) 내려받기 (2026-12-30) */
+.apk-card { padding: 28px; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+.apk-top { display: flex; align-items: center; gap: 20px; }
+.apk-top img { flex: none; border-radius: 18px; }
+.apk-top > div { flex: 1; min-width: 0; }
+.apk-k { display: block; font-size: 14px; font-weight: 700; color: #1E3F8F; }
+.apk-top h2 { margin: 4px 0 6px; font-size: 26px; word-break: keep-all; }
+.apk-i { margin: 0; color: var(--muted); font-size: 15px; }
+.apk-btn { flex: none; height: 52px; padding: 0 28px; font-size: 17px; }
+.apk-steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; counter-reset: apk; }
+.apk-steps li { counter-increment: apk; padding: 18px; border-radius: 16px; background: #F5F7FB; font-size: 15px; line-height: 1.55; word-break: keep-all; text-wrap: pretty; }
+.apk-steps li b { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 16px; color: var(--fg); }
+.apk-steps li b::before { content: counter(apk); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #1E3F8F; color: #fff; font-size: 13px; font-weight: 800; }
+.apk-note { display: flex; gap: 4px; margin: 16px 0 0; font-size: 14px; line-height: 1.6; color: #C62828; word-break: keep-all; }
+.apk-i span { white-space: nowrap; } .apk-i .sep { margin: 0 6px; color: #9AA3B2; }
+.apk-steps i { font-style: normal; white-space: nowrap; }
+@media (max-width: 640px) { .apk-card { padding: 20px; } .apk-top { flex-wrap: wrap; gap: 14px; } .apk-top img { width: 56px; height: 56px; } .apk-top h2 { font-size: 21px; } .apk-btn { width: 100%; text-align: center; } .apk-steps { grid-template-columns: 1fr; } }
+"""
 CSS_V = hashlib.md5(CSS.encode('utf-8')).hexdigest()[:8]
 ADMIN_V = hashlib.md5(b''.join(open(os.path.join(BASE, 'gen', f), 'rb').read() for f in ('admin.js', 'templates.js'))).hexdigest()[:8]   # 관리자 화면은 admin.js·templates.js 가 바뀔 때마다 새로 받게
 import time as _time
@@ -4483,6 +4502,25 @@ def page_en():
 
 # ------------------------------------------------------------------ KELI 앱(PWA): 설치 안내 화면 · 앱 정보(manifest) · 서비스 워커 · 오프라인 화면 (2026-12-11 유은님 지시)
 APP_SHORTCUTS = [('HAI 체험관', 'experience.html'), ('HAI Ecosystems', 'services.html'), ('소식', 'news.html'), ('도입 문의', 'join.html#inquiry')]
+ANDROID_MIN = '안드로이드 8.0 이상'
+def app_apk_block():
+    # 안드로이드 설치 파일(APK): CI(pages.yml)가 릴리스 android-latest 에서 content/files/app/ 로 받아 둔다 (2026-12-30 유은님 지시)
+    apk = os.path.join(BASE, 'content/files/app/KELI-android.apk')
+    if not os.path.exists(apk): return ''
+    meta = _load_json(os.path.join(BASE, 'content/files/app/KELI-android.json'), {}) or {}
+    mb = os.path.getsize(apk) / 1048576
+    ver = meta.get('version') or ''
+    info = '<span class="sep">·</span>'.join(f'<span>{E(x)}</span>' for x in [f'버전 {ver}' if ver else '', f'{mb:.1f} MB', (str(meta.get('built')) + ' 빌드') if meta.get('built') else '', ANDROID_MIN] if x)
+    debug = (meta.get('kind') or 'debug') != 'release'
+    note = ('<p class="apk-note"><span>※</span><span>구글 플레이 등록 전에 쓰는 시험판입니다.<br>새 판이 설치되지 않으면, 기존 KELI 앱을 지운 뒤 다시 설치합니다.</span></p>' if debug else
+            '<p class="apk-note"><span>※</span><span>구글 플레이 등록 전에 바로 설치하는 판입니다. 새 판은 덮어서 설치하면 됩니다.</span></p>')
+    v = meta.get('code') or int(os.path.getmtime(apk))
+    return f'''<div class="apk-card" id="app-apk">
+<div class="apk-top"><img src="assets/img/app/icon-512.png" alt="" width="72" height="72"><div><span class="apk-k">안드로이드 설치 파일(APK)</span><h2>KELI 앱을 바로 설치합니다.</h2><p class="apk-i">{info}</p></div>
+<a class="btn apk-btn" href="content/files/app/KELI-android.apk?v={v}" download="KELI-android.apk" data-ev="apk_download">APK 내려받기</a></div>
+<ol class="apk-steps"><li><b>내려받기</b>휴대폰에서 <i>「APK 내려받기」를</i> 누릅니다.</li><li><b>파일 열기</b>알림이나 <i>「내 파일 › 다운로드」에서</i> <i>「KELI-android.apk」를</i> 엽니다.</li><li><b>설치 허용</b><i>「출처를 알 수 없는 앱」</i> 창이 뜨면, <i>「설정」에서</i> <i>이 브라우저를</i> 허용합니다.</li><li><b>설치</b><i>「설치」를</i> 누릅니다. Play 프로텍트 창이 뜨면, <i>「세부정보 › 무시하고 설치」를</i> 누릅니다.</li></ol>
+{note}</div>'''
+
 def page_app():
     body = crumb((None, 'KELI 앱')) + f'''
 <section class="hero" style="padding-top:48px;padding-bottom:32px"><div class="wrap">
@@ -4493,6 +4531,8 @@ def page_app():
 <p class="muted small" data-app-state hidden style="margin-top:12px">지금 KELI 앱으로 보고 있습니다.</p>
 </div></section>
 <section class="sec" style="padding-top:8px"><div class="wrap narrow" style="max-width:900px">
+{app_apk_block()}
+{'<div class="head" style="margin-top:48px"><h2>홈 화면에 추가하기.</h2><p class="lead">설치 파일 없이 브라우저에서 바로 홈 화면에 추가할 수도 있습니다. 아이폰은 이 방법을 씁니다.</p></div>' if app_apk_block() else ''}
 <div class="grid g2" style="gap:24px;align-items:start">
 <div class="card" id="app-ios" style="padding:28px"><h3 style="margin-top:0">아이폰·아이패드 (Safari)</h3><ol class="app-steps"><li>Safari로 keli-aied.org를 엽니다.</li><li>아래쪽 가운데 공유 버튼(네모에 위쪽 화살표)을 누릅니다.</li><li>「홈 화면에 추가」를 누르고, 이름이 KELI인지 확인한 뒤 「추가」를 누릅니다.</li></ol></div>
 <div class="card" id="app-android" style="padding:28px"><h3 style="margin-top:0">안드로이드 (Chrome·삼성 인터넷)</h3><ol class="app-steps"><li>Chrome이나 삼성 인터넷으로 keli-aied.org를 엽니다.</li><li>화면 위쪽의 「KELI 앱」 띠에서 「설치」를 누르거나, 이 화면의 「지금 설치하기」를 누릅니다.</li><li>띠가 안 보이면 오른쪽 위 메뉴(⋮)에서 「앱 설치」 또는 「홈 화면에 추가」를 누릅니다.</li></ol></div>

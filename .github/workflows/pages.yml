@@ -50,6 +50,14 @@ jobs:
         run: python3 scripts/fetch_manual_videos.py
       - name: Fetch service list + screenshots + manual stage map from ai.hallym.ac.kr/hallym-ai (Marketplace cards, service pages, home, interest checklist)
         run: python3 scripts/fetch_services.py
+      - name: Android app install file (APK) from release android-latest → content/files/app/ (2026-12-30)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mkdir -p content/files/app
+          gh release download android-latest -p 'KELI-android.*' -D content/files/app --clobber || echo "::notice::android-latest 릴리스가 아직 없어 APK 없이 배포합니다"
+          ls -la content/files/app || true
       - name: Build site from content/*.json and live feeds (gen/gen2.py)
         run: python3 gen/gen2.py
       - name: Restore English translation cache
